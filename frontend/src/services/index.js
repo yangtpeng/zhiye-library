@@ -2,10 +2,6 @@ import apiClient from './api'
 
 export const bookService = {
   getAllBooks: () => apiClient.get('/books'),
-  getBookById: (id) => apiClient.get(`/books/${id}`),
-  createBook: (book) => apiClient.post('/books', book),
-  updateBook: (id, book) => apiClient.put(`/books/${id}`, book),
-  deleteBook: (id) => apiClient.delete(`/books/${id}`),
   getManageBooks: (params) => apiClient.get('/books/manage', { params }),
   createLibrarianBook: (formData) => apiClient.post('/books/manage', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },

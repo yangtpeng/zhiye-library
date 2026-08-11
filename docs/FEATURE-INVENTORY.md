@@ -18,6 +18,8 @@ crash markers) is intentionally NOT inventoried — it is being removed.
 - CHANGED: every window.open/raw fetch on /api/files/** becomes an authenticated apiClient blob call.
 - CHANGED: single auth storage key 'library.auth' = {token, userId, username, role} replaces 'token';
   legacy key migrated/cleared on first load.
+- CHANGED: all portal session snapshots live in sessionStorage (per-tab, cleared on browser close);
+  librarian's moved from localStorage for consistency.
 
 # Student Portal Feature Inventory
 

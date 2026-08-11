@@ -36,6 +36,13 @@ const errorAdapterFor = (status, data) => async (config) => {
   throw error
 }
 
+/** Mirrors what axios hands back for a failed `responseType: 'blob'` request:
+ * the JSON §4 envelope arrives as response.data, but wrapped in a Blob. */
+const blobErrorAdapterFor = (status, envelopeObj) => errorAdapterFor(
+  status,
+  new Blob([JSON.stringify(envelopeObj)], { type: 'application/json' }),
+)
+
 const envelope = (code, message) => ({
   success: false, code, message, timestamp: '2026-01-01T00:00:00.000Z',
 })
@@ -99,4 +106,21 @@ describe('api.js response interceptor', () => {
     expect(caught.status).toBe(404)
   })
 
+  it('reads the §4 envelope out of a Blob error body (blob-typed requests, e.g. file streams)', async () => {
+    let caught = null
+    try {
+      await apiClient.get('/files/stream', {
+        params: { filePath: 'db://book/1' },
+        responseType: 'blob',
+        adapter: blobErrorAdapterFor(403, envelope('FORBIDDEN', 'This book is not approved yet.')),
+      })
+    } catch (error) {
+      caught = error
+    }
+
+    expect(caught).toBeInstanceOf(ApiError)
+    expect(caught.code).toBe('FORBIDDEN')
+    expect(caught.message).toBe('This book is not approved yet.')
+    expect(caught.status).toBe(403)
+  })
 })

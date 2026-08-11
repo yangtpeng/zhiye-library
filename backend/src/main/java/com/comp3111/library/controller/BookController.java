@@ -36,6 +36,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -159,11 +160,9 @@ public class BookController {
         ownershipGuard.assertSelf(authorId, principal);
         logger.info("Book submission received for authorId=" + authorId + ", title=" + title);
 
-        if (!fileStorageService.validateFile(file)) {
-            throw new IllegalArgumentException("Invalid book file. Check size, type, and extension.");
-        }
-        if (!fileStorageService.validateCoverImage(coverImage)) {
-            throw new IllegalArgumentException("Invalid cover image. Upload JPG/PNG and keep size within 5MB.");
+        String validationError = validateBookSubmission(title, genres, description, file, coverImage);
+        if (validationError != null) {
+            throw new IllegalArgumentException(validationError);
         }
 
         PreparedBookFile preparedFile = fileStorageService.prepareMultipartFile(file);
@@ -215,6 +214,7 @@ public class BookController {
         if (request.getApproved()) {
             book.setStatus(Book.BookStatus.APPROVED);
             book.setPublishedDate(java.time.LocalDate.now());
+            // Safe direct write: a PENDING book cannot have been borrowed yet.
             book.setQuantity(request.getQuantity() == null ? 1 : request.getQuantity());
             book.setRejectionReason(null);
         } else {
@@ -527,6 +527,7 @@ public class BookController {
         book.setSubmittedDate(LocalDateTime.now());
         book.setPublishedDate(java.time.LocalDate.now());
         book.setStatus(Book.BookStatus.APPROVED);
+        // Safe direct write: the book row does not exist yet, so nothing can be borrowing it.
         book.setQuantity(safeQuantity(quantity));
         book.setSource(Book.BookSource.LIBRARIAN_MANUAL);
         fileStorageService.attachPreparedFileToBook(book, preparedFile);
@@ -546,6 +547,7 @@ public class BookController {
      * Update an existing book (librarian only).
      */
     @PutMapping(value = "/manage/{bookId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
     public ResponseEntity<?> updateBookByLibrarian(
             @PathVariable Long bookId,
             @RequestParam String title,
@@ -568,13 +570,11 @@ public class BookController {
         }
 
         Book snapshot = cloneBookSnapshot(book);
+        Integer requestedQuantity = quantity == null ? null : safeQuantity(quantity);
 
         book.setTitle(title.trim());
         book.setGenre(normalizeGenres(genres));
         book.setDescription(description.trim());
-        if (quantity != null) {
-            book.setQuantity(safeQuantity(quantity));
-        }
 
         if (status != null && !status.isBlank()) {
             Book.BookStatus nextStatus = Book.BookStatus.valueOf(status.trim().toUpperCase());
@@ -593,11 +593,13 @@ public class BookController {
             fileStorageService.attachPreparedCoverImageToBook(book, preparedCoverImage);
         }
 
+        refreshQuantityFromDatabase(book);
         Book saved = bookRepository.save(book);
         if (saved.getFilePath() == null || saved.getFilePath().isBlank()) {
             saved.setFilePath(fileStorageService.buildBookFileReference(saved.getId()));
             bookRepository.save(saved);
         }
+        applyExplicitQuantity(saved, requestedQuantity);
 
         recordBookChange(saved.getId(), librarianId, "UPDATE", snapshot, saved);
         return ResponseEntity.ok(saved);
@@ -633,6 +635,7 @@ public class BookController {
      * Bulk update book status/quantity (librarian only).
      */
     @PutMapping("/manage/bulk-update")
+    @Transactional
     public ResponseEntity<?> bulkUpdateBooks(@RequestBody Map<String, Object> body,
                                              @AuthenticationPrincipal LibraryPrincipal principal) {
         Long librarianId = requireLibrarianId(principal);
@@ -681,10 +684,9 @@ public class BookController {
                     book.setPublishedDate(java.time.LocalDate.now());
                 }
             }
-            if (quantity != null) {
-                book.setQuantity(safeQuantity(quantity));
-            }
+            refreshQuantityFromDatabase(book);
             bookRepository.save(book);
+            applyExplicitQuantity(book, quantity == null ? null : safeQuantity(quantity));
             recordBookChange(book.getId(), librarianId, "UPDATE", snapshot, book);
             updated.add(bookId);
         }
@@ -967,11 +969,44 @@ public class BookController {
         return joined.isEmpty() ? "Uncategorized" : joined;
     }
 
+    /**
+     * Saving a Book merges every column, so an entity loaded at the start of a request would
+     * write its stale quantity back and silently undo a borrow that decremented stock in the
+     * meantime. Re-reading immediately before the save keeps edits that do not touch stock
+     * from moving it.
+     */
+    private void refreshQuantityFromDatabase(Book book) {
+        if (book.getId() != null) {
+            bookRepository.findQuantityById(book.getId()).ifPresent(book::setQuantity);
+        }
+    }
+
+    /**
+     * Applies an explicit "set stock to N" through a targeted column update after the save,
+     * so the librarian's value wins deterministically without racing the merge.
+     */
+    private void applyExplicitQuantity(Book book, Integer requestedQuantity) {
+        if (requestedQuantity == null) {
+            return;
+        }
+        bookRepository.setQuantityAbsolute(book.getId(), requestedQuantity);
+        book.setQuantity(requestedQuantity);
+    }
+
     private int safeQuantity(Integer quantity) {
         if (quantity == null || quantity < 1) {
             return 1;
         }
         return quantity;
+    }
+
+    /**
+     * Author submissions go through the same content rules as the librarian "add book" form —
+     * the browser form is not the only client that can reach this endpoint.
+     */
+    private String validateBookSubmission(String title, List<String> genres, String description,
+                                          MultipartFile file, MultipartFile coverImage) {
+        return validateLibrarianBookInput(title, genres, description, file, coverImage);
     }
 
     private String validateLibrarianBookInput(String title, List<String> genres, String description,

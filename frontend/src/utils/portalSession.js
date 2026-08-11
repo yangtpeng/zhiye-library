@@ -6,9 +6,12 @@ export const PORTAL_SESSION_KEYS = {
   librarian: 'librarianPortalSession',
 }
 
+// Per-tab, cleared on browser close: matches the pre-rebuild student/author
+// portals. The librarian portal used localStorage originally but moves to
+// sessionStorage here too, for consistency and cleaner logout semantics.
 export const savePortalSession = (sessionKey, payload) => {
   if (!sessionKey || !payload) return
-  localStorage.setItem(sessionKey, JSON.stringify({
+  sessionStorage.setItem(sessionKey, JSON.stringify({
     version: SESSION_VERSION,
     updatedAt: new Date().toISOString(),
     ...payload,
@@ -18,7 +21,7 @@ export const savePortalSession = (sessionKey, payload) => {
 /** Returns null for anything missing, malformed or written by a newer version. */
 export const loadPortalSession = (sessionKey) => {
   if (!sessionKey) return null
-  const raw = localStorage.getItem(sessionKey)
+  const raw = sessionStorage.getItem(sessionKey)
   if (!raw) return null
 
   try {
@@ -27,16 +30,16 @@ export const loadPortalSession = (sessionKey) => {
     if (!parsed.version || parsed.version > SESSION_VERSION) return null
     return parsed
   } catch {
-    localStorage.removeItem(sessionKey)
+    sessionStorage.removeItem(sessionKey)
     return null
   }
 }
 
 export const clearPortalSession = (sessionKey) => {
   if (!sessionKey) return
-  localStorage.removeItem(sessionKey)
+  sessionStorage.removeItem(sessionKey)
 }
 
 export const clearAllPortalSessions = () => {
-  Object.values(PORTAL_SESSION_KEYS).forEach((key) => localStorage.removeItem(key))
+  Object.values(PORTAL_SESSION_KEYS).forEach((key) => sessionStorage.removeItem(key))
 }

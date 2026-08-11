@@ -13,13 +13,12 @@ public final class FileAccessRule {
     }
 
     /**
-     * @param principal the authenticated caller, or {@code null} when the security
-     *                  kill-switch (library.security.enforce=false) left the request
-     *                  unauthenticated.
+     * @param principal the authenticated caller; a {@code null} principal is never
+     *                  allowed to read book bytes.
      */
     public static boolean canReadBookFile(Book.BookStatus status, Long bookAuthorId, LibraryPrincipal principal) {
         if (principal == null) {
-            return true;
+            return false;
         }
         if (principal.isLibrarian()) {
             return true;

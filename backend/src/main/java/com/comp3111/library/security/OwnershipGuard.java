@@ -1,6 +1,5 @@
 package com.comp3111.library.security;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -15,12 +14,6 @@ public class OwnershipGuard {
 
     private static final String DEFAULT_MESSAGE = "You may only access your own data.";
 
-    private final boolean enforce;
-
-    public OwnershipGuard(@Value("${library.security.enforce:true}") boolean enforce) {
-        this.enforce = enforce;
-    }
-
     /** The caller behind the current request, or null when the request is unauthenticated. */
     public LibraryPrincipal currentPrincipal() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -32,7 +25,7 @@ public class OwnershipGuard {
 
     public LibraryPrincipal requirePrincipal() {
         LibraryPrincipal principal = currentPrincipal();
-        if (principal == null && enforce) {
+        if (principal == null) {
             throw new AccessDeniedException("Authentication is required.");
         }
         return principal;
@@ -45,10 +38,7 @@ public class OwnershipGuard {
 
     public Long actingUserId(LibraryPrincipal principal) {
         if (principal == null) {
-            if (enforce) {
-                throw new AccessDeniedException("Authentication is required.");
-            }
-            return null;
+            throw new AccessDeniedException("Authentication is required.");
         }
         return principal.userId();
     }
@@ -74,9 +64,6 @@ public class OwnershipGuard {
     }
 
     public void assertOwner(Long ownerId, LibraryPrincipal principal, String message) {
-        if (!enforce) {
-            return;
-        }
         if (principal == null) {
             throw new AccessDeniedException("Authentication is required.");
         }

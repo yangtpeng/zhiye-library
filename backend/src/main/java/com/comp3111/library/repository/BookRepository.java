@@ -118,4 +118,17 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Book b SET b.quantity = b.quantity + 1 WHERE b.id = :id")
     int incrementQuantity(@Param("id") Long id);
+
+    /**
+     * Sets stock to an absolute value, touching only the quantity column. Used for the
+     * librarian "set stock to N" action so an entity save can never write back a stale
+     * quantity read before a concurrent borrow decremented it.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Book b SET b.quantity = :quantity WHERE b.id = :id")
+    int setQuantityAbsolute(@Param("id") Long id, @Param("quantity") int quantity);
+
+    /** Live stock straight from the row, bypassing any stale in-memory entity state. */
+    @Query("SELECT b.quantity FROM Book b WHERE b.id = :id")
+    Optional<Integer> findQuantityById(@Param("id") Long id);
 }

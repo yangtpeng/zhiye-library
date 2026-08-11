@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -225,6 +226,27 @@ public class BorrowingService {
             autoReturned.add(record);
         }
         return autoReturned;
+    }
+
+    /**
+     * True when a persisted DUE_REMINDER already covers this book on the given day. The
+     * scheduled reminder job and the computed reminders in the notification feed would
+     * otherwise both fire for the same record; the persisted one wins because it carries a
+     * notificationId and can be marked read or deleted.
+     */
+    public static boolean hasPersistedDueReminder(List<StudentNotification> persisted, Long bookId, LocalDate day) {
+        if (bookId == null || persisted == null) {
+            return false;
+        }
+        for (StudentNotification notification : persisted) {
+            if ("DUE_REMINDER".equals(notification.getCategory())
+                    && bookId.equals(notification.getReferenceBookId())
+                    && notification.getCreatedAt() != null
+                    && notification.getCreatedAt().toLocalDate().equals(day)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public LocalDateTime effectiveDueDate(BorrowingRecord record) {

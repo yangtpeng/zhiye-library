@@ -49,7 +49,10 @@ Applies to: `POST /api/borrow` (body userId ignored), `POST /api/book-requests`,
 **(ii) 403-on-mismatch (path reads + resource-id writes):**
 - Path reads (`GET .../user/{userId}` family: borrowing-records, active, active-count,
   notifications, recommendations, reading-history, book-requests/user, reviews/user,
-  auth profile GET): if path `{userId}` != claim → 403 FORBIDDEN. LIBRARIAN bypass.
+  auth profile GET): if path `{userId}` != claim → 403 FORBIDDEN. LIBRARIAN bypass
+  applies only where §1 permits LIBRARIAN on the route (auth profile). The user-scoped
+  read families are STUDENT/STAFF-only at the filter chain — librarians use their own
+  aggregate endpoints (`GET /api/borrowing-records`, `/api/librarian/**`) instead.
 - Resource-id endpoints (load the resource, compare its owner to the claim, 403 on
   mismatch; LIBRARIAN bypass): `POST /api/return/{recordId}`, `POST /api/return/bulk`
   (every id checked), `PUT /api/reading-progress/{recordId}`,
@@ -165,8 +168,8 @@ stroke 1.5. Loading → Skeleton. Empty → shared EmptyState.
 - Spring Boot stays 2.7.18 (terminal OSS release — do NOT bump). Flyway
   `baseline-on-migrate`/`baseline-version` removed from application.yml.
   `application-dev.yml` DELETED (its ddl-auto:update was a schema-drift footgun).
-- Security kill-switch during frontend rebuild: env var `LIBRARY_SECURITY_ENFORCE=false`
-  (property `library.security.enforce:true` default). Removed entirely at B6/C.
+- Security kill-switch: REMOVED (existed only during the frontend rebuild window;
+  the matrix, OwnershipGuard, and FileAccessRule are now unconditional).
 - JWT: `JWT_SECRET` env var required, ≥32 bytes, fail-fast at startup with a helpful
   message. No hardcoded default. HS256. Claims: `userId` (Long), `role` (String).
 - CORS: `${CORS_ALLOWED_ORIGINS:http://localhost:3000}` comma-split. All `@CrossOrigin`

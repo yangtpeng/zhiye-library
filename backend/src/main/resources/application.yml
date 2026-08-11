@@ -61,10 +61,13 @@ gemini:
     key: ${GEMINI_API_KEY:}
     model: gemini-2.5-flash-lite
 
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:true}
+
 library:
-  security:
-    # Temporary kill-switch used only while the frontend is rebuilt; removed at B6/C.
-    enforce: ${LIBRARY_SECURITY_ENFORCE:true}
   jwt:
     # Required, at least 32 bytes, no default. Generate with: openssl rand -base64 48
     secret: ${JWT_SECRET:}

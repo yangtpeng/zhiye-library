@@ -1,5 +1,9 @@
 package com.comp3111.library.security;
 
+import com.comp3111.library.model.User;
+import com.comp3111.library.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,17 +17,26 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
- * Populates the SecurityContext from a Bearer token. A missing or invalid token
- * leaves the request unauthenticated; the entry point produces the 401 envelope.
+ * Populates the SecurityContext from a Bearer token. The token only identifies the
+ * caller — the account state (active flag) and the role are read from the database on
+ * every request, so a deactivation or a role change takes effect immediately instead of
+ * waiting for the token to expire. A missing, invalid, or stale token leaves the request
+ * unauthenticated; the entry point produces the 401 envelope.
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JwtService jwtService;
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    private final JwtService jwtService;
+    private final UserRepository userRepository;
+
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -31,13 +44,36 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String token = JwtService.extractBearerToken(request.getHeader(HttpHeaders.AUTHORIZATION));
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            jwtService.parseToken(token).ifPresent(principal -> {
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        principal, null, List.of(new SimpleGrantedAuthority("ROLE_" + principal.role())));
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            });
+            jwtService.parseToken(token)
+                    .flatMap(this::loadCurrentPrincipal)
+                    .ifPresent(principal -> authenticate(principal, request));
         }
         filterChain.doFilter(request, response);
+    }
+
+    private Optional<LibraryPrincipal> loadCurrentPrincipal(LibraryPrincipal fromToken) {
+        Optional<User> user = userRepository.findById(fromToken.userId());
+        if (user.isEmpty()) {
+            log.debug("Rejected JWT: user {} no longer exists", fromToken.userId());
+            return Optional.empty();
+        }
+        if (!user.get().isActive()) {
+            log.debug("Rejected JWT: user {} is deactivated", fromToken.userId());
+            return Optional.empty();
+        }
+        String role = user.get().getRole();
+        if (role == null || role.isBlank()) {
+            log.debug("Rejected JWT: user {} has no role", fromToken.userId());
+            return Optional.empty();
+        }
+        return Optional.of(new LibraryPrincipal(user.get().getId(), user.get().getUsername(),
+                role.trim().toUpperCase(Locale.ROOT)));
+    }
+
+    private void authenticate(LibraryPrincipal principal, HttpServletRequest request) {
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                principal, null, List.of(new SimpleGrantedAuthority("ROLE_" + principal.role())));
+        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }

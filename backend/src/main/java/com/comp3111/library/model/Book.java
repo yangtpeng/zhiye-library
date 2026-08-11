@@ -2,6 +2,7 @@ package com.comp3111.library.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.Type;
 import javax.persistence.*;
 import lombok.*;
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "books")
+@DynamicUpdate // only changed columns are written: closes the refresh-to-flush window on quantity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -137,9 +137,28 @@ const handleUnauthenticated = () => {
   window.location.assign(target)
 }
 
+/**
+ * `responseType: 'blob'` requests (file streams/downloads) get their error
+ * body back as a Blob too, even though the server still sent the JSON §4
+ * envelope — axios doesn't parse it for us. Read it out by hand so the real
+ * server message reaches the caller instead of axios's generic HTTP text.
+ */
+const resolveErrorEnvelope = async (data) => {
+  if (data instanceof Blob) {
+    if (!data.type || !data.type.includes('json')) return {}
+    try {
+      const parsed = JSON.parse(await data.text())
+      return parsed && typeof parsed === 'object' ? parsed : {}
+    } catch {
+      return {}
+    }
+  }
+  return data && typeof data === 'object' ? data : {}
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (!error.response) {
       const aborted = error.code === 'ECONNABORTED'
       const apiError = new ApiError({
@@ -154,7 +173,7 @@ apiClient.interceptors.response.use(
     }
 
     const { status, data } = error.response
-    const envelope = data && typeof data === 'object' && !(data instanceof Blob) ? data : {}
+    const envelope = await resolveErrorEnvelope(data)
     const apiError = new ApiError({
       code: envelope.code || `HTTP_${status}`,
       message: envelope.message || error.message,

@@ -10,7 +10,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.client.RestClientException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
@@ -30,8 +29,8 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.SERVICE_UNAVAILABLE, ErrorCode.AI_DISABLED, e.getMessage());
     }
 
-    @ExceptionHandler({AiUnavailableException.class, RestClientException.class})
-    public ResponseEntity<ApiError> handleAiUnavailable(Exception e) {
+    @ExceptionHandler(AiUnavailableException.class)
+    public ResponseEntity<ApiError> handleAiUnavailable(AiUnavailableException e) {
         return build(HttpStatus.SERVICE_UNAVAILABLE, ErrorCode.AI_UNAVAILABLE, "AI service is temporarily unavailable");
     }
 
@@ -69,12 +68,17 @@ public class GlobalExceptionHandler {
             MethodArgumentTypeMismatchException.class
     })
     public ResponseEntity<ApiError> handleValidation(Exception e) {
-        return build(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, e.getMessage());
+        String message = e.getMessage();
+        if (message != null && message.startsWith("No enum constant")) {
+            message = "Invalid value provided";
+        }
+        return build(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, message);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException e) {
-        return build(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN, "Access is denied");
+        String message = (e.getMessage() != null && !e.getMessage().isBlank()) ? e.getMessage() : "Access is denied";
+        return build(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN, message);
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

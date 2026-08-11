@@ -16,6 +16,7 @@ import com.comp3111.library.security.OwnershipGuard;
 import com.comp3111.library.service.BorrowingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -66,11 +67,7 @@ public class BorrowingController {
                                         @AuthenticationPrincipal LibraryPrincipal principal) {
         Long userId = ownershipGuard.actingUserId(principal);
         if (userId == null) {
-            // Only reachable while the security kill-switch is off.
-            userId = parseId(request == null ? null : request.get("userId"));
-            if (userId == null) {
-                return validationFailed("User ID is required");
-            }
+            throw new AccessDeniedException("Authentication is required.");
         }
 
         Long bookId = parseId(request == null ? null : request.get("bookId"));
@@ -236,7 +233,13 @@ public class BorrowingController {
         ownershipGuard.assertSelf(userId, principal);
         requireUser(userId);
 
-        List<BorrowingRecord> autoReturned = borrowingService.autoReturnExpiredBorrowings(userId);
+        // Auto-return persists its own "Book auto-returned" notification, so it must run
+        // before the persisted list is read. Its return value is deliberately unused —
+        // duplicating it as a computed item would produce an entry with no notificationId.
+        borrowingService.autoReturnExpiredBorrowings(userId);
+
+        List<StudentNotification> persistedNotifications = studentNotificationRepository
+                .findByUserIdOrderByCreatedAtDesc(userId);
         List<BorrowingRecord> records = borrowingRecordRepository.findByUserIdOrderByBorrowedDateDesc(userId);
         LocalDateTime now = LocalDateTime.now();
 
@@ -246,6 +249,10 @@ public class BorrowingController {
                     LocalDateTime dueDate = borrowingService.effectiveDueDate(record);
                     long daysLeft = ChronoUnit.DAYS.between(now.toLocalDate(), dueDate.toLocalDate());
                     if (daysLeft > 2) {
+                        return null;
+                    }
+                    Long bookId = record.getBook() != null ? record.getBook().getId() : null;
+                    if (BorrowingService.hasPersistedDueReminder(persistedNotifications, bookId, now.toLocalDate())) {
                         return null;
                     }
 
@@ -260,19 +267,7 @@ public class BorrowingController {
                 .filter(item -> item != null)
                 .collect(Collectors.toList());
 
-        List<StudentNotification> persistedNotifications = studentNotificationRepository
-                .findByUserIdOrderByCreatedAtDesc(userId);
         persistedNotifications.forEach(notification -> notifications.add(mapStudentNotification(notification)));
-
-        autoReturned.forEach(record -> {
-            Map<String, Object> item = new HashMap<>();
-            item.put("category", "BORROWING_UPDATE");
-            item.put("title", "Auto-return completed");
-            item.put("message", "\"" + safeBookTitle(record) + "\" was auto-returned because the borrowing period expired.");
-            item.put("timestamp", record.getReturnDate());
-            item.put("priority", "HIGH");
-            notifications.add(item);
-        });
 
         Map<String, Object> announcement = new HashMap<>();
         announcement.put("category", "ANNOUNCEMENT");

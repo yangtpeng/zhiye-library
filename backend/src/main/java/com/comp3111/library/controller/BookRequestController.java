@@ -334,6 +334,7 @@ public class BookRequestController {
         book.setSubmittedDate(LocalDateTime.now());
         book.setPublishedDate(java.time.LocalDate.now());
         book.setStatus(Book.BookStatus.APPROVED);
+        // Safe direct write: the book row does not exist yet, so nothing can be borrowing it.
         book.setQuantity(1);
         book.setSource(Book.BookSource.REQUEST_DOWNLOAD);
         fileStorageService.attachPreparedFileToBook(book, bookFile);
