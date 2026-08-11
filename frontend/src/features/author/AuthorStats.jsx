@@ -309,7 +309,7 @@ export const AuthorStats = ({ authorId }) => {
                       {book.averageRating != null ? (
                         <Group gap={4} wrap="nowrap">
                           {formatRating(book.averageRating)}
-                          <IconStarFilled size={12} color="var(--mantine-color-yellow-6)" />
+                          <IconStarFilled size={12} color="var(--app-star)" />
                         </Group>
                       ) : '—'}
                     </Table.Td>

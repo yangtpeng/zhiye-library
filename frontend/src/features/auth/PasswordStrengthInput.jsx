@@ -14,9 +14,9 @@ const REQUIREMENTS = [
 const RequirementRow = ({ meets, label }) => (
   <Group gap={6} wrap="nowrap">
     {meets ? (
-      <IconCheck size={16} stroke={1.5} color="var(--mantine-color-green-6)" />
+      <IconCheck size={16} stroke={1.5} color="var(--mantine-color-green-light-color)" />
     ) : (
-      <IconX size={16} stroke={1.5} color="var(--mantine-color-red-6)" />
+      <IconX size={16} stroke={1.5} color="var(--mantine-color-red-light-color)" />
     )}
     <Text size="xs" c={meets ? 'dimmed' : undefined}>
       {label}

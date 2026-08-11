@@ -12,14 +12,17 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconChevronDown, IconLogout } from '@tabler/icons-react'
+import { IconBooks, IconChevronDown, IconLogout } from '@tabler/icons-react'
 import { AuthImage } from '../common/AuthImage.jsx'
+import { ColorSchemeToggle } from '../common/ColorSchemeToggle.jsx'
 import { avatarPath } from '../../services/api'
 import { useAuth } from '../../auth/useAuth'
+import classes from './portalShell.module.css'
 
 /**
- * Chrome shared by all three portals: product bar, per-portal navigation and a
- * content column. Portals supply `navItems` and own everything below the header.
+ * Chrome shared by all three portals: the green identity band, per-portal
+ * navigation on a tinted rail and a content column on the paper background.
+ * Portals supply `navItems` and own everything below the header.
  */
 export const PortalShell = ({
   portalName,
@@ -47,32 +50,44 @@ export const PortalShell = ({
 
   return (
     <AppShell
-      header={{ height: 52 }}
+      header={{ height: 56 }}
       navbar={hasNav ? { width: 220, breakpoint: 'sm', collapsed: { mobile: !opened } } : undefined}
       padding="md"
     >
-      <AppShell.Header>
+      <AppShell.Header className={classes.header} withBorder={false}>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            {hasNav ? <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" /> : null}
-            <Text fw={600} size="sm">
+            {hasNav ? (
+              <Burger
+                opened={opened}
+                onClick={toggle}
+                hiddenFrom="sm"
+                size="sm"
+                className={classes.burger}
+              />
+            ) : null}
+            <Box className={classes.mark}>
+              <IconBooks size={20} stroke={1.5} />
+            </Box>
+            <Text component="span" className={classes.wordmark}>
               Library Management
             </Text>
             {portalName ? (
               <>
-                <Divider orientation="vertical" my={12} />
-                <Text size="sm" c="dimmed">
+                <Divider orientation="vertical" my={14} className={classes.divider} />
+                <Text size="sm" className={classes.portalName}>
                   {portalName}
                 </Text>
               </>
             ) : null}
           </Group>
 
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs" wrap="nowrap" className={classes.actions}>
             {headerActions}
+            <ColorSchemeToggle />
             <Menu position="bottom-end" width={200} withinPortal>
               <Menu.Target>
-                <UnstyledButton>
+                <UnstyledButton className={classes.account}>
                   <Group gap="xs" wrap="nowrap">
                     <AuthImage
                       path={userId ? avatarPath(userId) : null}
@@ -81,7 +96,7 @@ export const PortalShell = ({
                       size={28}
                     />
                     <Box visibleFrom="sm">
-                      <Text size="sm" lh={1.2}>
+                      <Text size="sm" lh={1.2} className={classes.accountName}>
                         {displayName}
                       </Text>
                     </Box>
@@ -104,18 +119,20 @@ export const PortalShell = ({
       </AppShell.Header>
 
       {hasNav ? (
-        <AppShell.Navbar p="xs">
+        <AppShell.Navbar p="xs" className={classes.navbar}>
           {navItems.map((item) => {
             const Icon = item.icon
             return (
               <NavLink
                 key={item.value}
+                variant="light"
                 active={item.value === activeTab}
+                className={classes.navLink}
                 label={item.label}
                 leftSection={Icon ? <Icon size={16} stroke={1.5} /> : null}
                 rightSection={
                   item.badge ? (
-                    <Badge size="sm" circle>
+                    <Badge size="sm" color="amber" variant="filled" circle>
                       {item.badge}
                     </Badge>
                   ) : null
@@ -130,7 +147,7 @@ export const PortalShell = ({
         </AppShell.Navbar>
       ) : null}
 
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main className={classes.main}>{children}</AppShell.Main>
     </AppShell>
   )
 }

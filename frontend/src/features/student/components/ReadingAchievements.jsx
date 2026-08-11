@@ -46,7 +46,7 @@ export const ReadingAchievements = ({ history }) => (
         <Tooltip key={achievement.id} label={achievement.desc}>
           <Paper withBorder p="sm" radius="sm" w={160} opacity={earned ? 1 : 0.55}>
             <Stack gap={4} align="center">
-              <ThemeIcon variant="light" color={earned ? 'brand' : 'gray'} size={32} radius="sm">
+              <ThemeIcon variant="light" color={earned ? 'forest' : 'gray'} size={32} radius="sm">
                 {earned ? <Icon size={18} stroke={1.5} /> : <IconLock size={18} stroke={1.5} />}
               </ThemeIcon>
               <Text size="xs" fw={600} ta="center">{achievement.label}</Text>

@@ -42,7 +42,7 @@ export const FileDropZone = ({
           </Group>
           <Group gap="xs" wrap="nowrap">
             <UnstyledButton onClick={() => inputRef.current?.click()}>
-              <Text size="xs" c="brand.7">
+              <Text size="xs" c="var(--mantine-primary-color-light-color)">
                 {replaceLabel}
               </Text>
             </UnstyledButton>
@@ -71,7 +71,7 @@ export const FileDropZone = ({
     <Paper
       withBorder
       p="lg"
-      bg={dragging ? 'var(--mantine-color-brand-0)' : undefined}
+      bg={dragging ? 'var(--mantine-color-forest-light)' : undefined}
       style={{ borderStyle: 'dashed', cursor: 'pointer' }}
       onDragOver={(event) => {
         event.preventDefault()

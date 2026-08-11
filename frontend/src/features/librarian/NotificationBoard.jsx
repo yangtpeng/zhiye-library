@@ -130,7 +130,7 @@ export const NotificationBoard = ({ onUnreadCountChange }) => {
       />
 
       <Group gap="xs">
-        <Badge color="brand">Unread: {unreadCount}</Badge>
+        <Badge color="forest">Unread: {unreadCount}</Badge>
         <Badge color="gray" variant="outline">Submissions: {categoryCounts.BOOK_SUBMISSION || 0}</Badge>
         <Badge color="gray" variant="outline">User updates: {categoryCounts.USER_ACCOUNT || 0}</Badge>
         <Badge color="gray" variant="outline">Borrowing: {categoryCounts.BORROWING || 0}</Badge>
@@ -177,7 +177,7 @@ export const NotificationBoard = ({ onUnreadCountChange }) => {
                     <Group gap={6}>
                       <Badge color="gray">{getCategoryMeta(item.category).label}</Badge>
                       <Badge color={PRIORITY_COLOR[item.priority] || 'gray'}>{item.priority || 'LOW'}</Badge>
-                      {isUnread ? <Badge color="brand" variant="dot">Unread</Badge> : null}
+                      {isUnread ? <Badge color="forest" variant="dot">Unread</Badge> : null}
                     </Group>
                     <Text fw={600} size="sm">{item.title}</Text>
                     <Text size="sm" c="dimmed">{item.message}</Text>

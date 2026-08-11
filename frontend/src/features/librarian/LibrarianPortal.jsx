@@ -56,7 +56,7 @@ export const LibrarianPortal = () => {
       notifications.show({
         title: 'Session restored',
         message: 'Picked up where you left off.',
-        color: 'brand',
+        color: 'forest',
         autoClose: 3500,
       })
     }

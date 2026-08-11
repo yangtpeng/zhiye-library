@@ -148,18 +148,63 @@ and to the CORRECT portal (by role) on role mismatch — no 403 dead-ends.
 - Lint: flat `eslint.config.js` with `files: ["**/*.{js,jsx}"]`, `ignores: ["dist/**", "node_modules/**"]`;
   package.json script is `eslint .` (NO `--ext` — invalid in flat mode).
 
-## 10. Theme contract (B0) — the anti-"AI-look" rules
+## 10. Theme contract (Theme v2) — "warm bookish", light + dark
 
-Mantine, light scheme only (`forceColorScheme="light"`). Custom desaturated slate-indigo
-`brand` palette (NOT violet/purple), `primaryShade: 7`, `defaultRadius: 'sm'`, Inter font
-stack, headings h1 24/600 h2 20/600 h3 16/600. Component defaults: Button size sm variant
-default ('filled' = the single primary action per view); Card/Paper withBorder shadow none;
-Table dense highlightOnHover withTableBorder; Modal centered radius sm overlay blur 0;
-Badge variant light; inputs size sm. HARD BANS: linear-gradients; emoji in UI chrome;
-shadow xl; radius > 8px; centered full-viewport hero; sparkle-AI affordances; >1 filled
-button visible per view. Records → dense Table (card grid only for the student book
-browser). Status → Badge light green/orange/red/gray. Icons @tabler/icons-react size 16
-stroke 1.5. Loading → Skeleton. Empty → shared EmptyState.
+Supersedes the B0 light-only contract. Identity: a modern reading room — warm paper,
+deep forest green, amber. Literary but professional.
+
+**Palettes (`src/theme.js`, all 10-shade).** `forest` = primary (NOT violet/purple),
+`primaryShade: { light: 7, dark: 4 }` — shade 7 `#1d5c46` is 7.9:1 on white, shade 4
+`#6fa189` is 5.4:1 on the dark surface. `amber` (`#c98a2d` at shade 6) is accent ONLY:
+highlights, star ratings, the active-nav marker, unread-count badges — never a second
+primary. Mantine's blue-tinted neutrals are replaced wholesale: `gray` → warm parchment
+(0 `#faf6ef` paper, 3/4 borders, 6 dimmed text), `dark` → warm charcoal-green (9
+`#151a17` page ground, 7 `#1e2420` surface, 4 `#2e372f` border). `green`/`orange`/`red`
+are hue-shifted warm but stay on Mantine's luminance ladder so the Badge contrast maths
+hold. `autoContrast: true`; `theme.black` is a warm `#221f1a`.
+
+**Colour scheme.** `forceColorScheme` is GONE. `MantineProvider` uses
+`defaultColorScheme="light"` + `localStorageColorSchemeManager({ key: 'library-color-scheme' })`;
+`index.html` stamps the stored scheme onto `<html>` before first paint. Every colour in
+`src/` must survive both schemes — hardcoded hex is allowed in exactly three declaration
+points (`theme.js` palettes, `index.css` `--app-*` tokens, `chartTheme.js` per-scheme
+series palettes); everywhere else routes through Mantine tokens, the `--app-*` variables
+or `light-dark()`. Charts re-colour on toggle because `useChartTheme()` resolves the
+palette per scheme at render time — recharts writes SVG paint attributes, so
+module-level constants and bare `var()` do not re-resolve. The PDF page canvas stays
+white in both schemes (it is paper); only the reader surround follows the scheme.
+
+**Surfaces.** Light body = `#faf6ef`, cards/Paper white with a warm `#e2d9c9` border.
+Dark body = `#151a17`, surfaces `#1e2420`. Subtle warm shadows are now allowed (the
+flat shadow-none rule is lifted): Card defaults to `shadow: 'xs'`, Paper stays flat.
+`defaultRadius: 'md'` (6px).
+
+**Typography.** Two self-hosted variable fonts via `@fontsource-variable/*`, imported in
+`main.jsx` — NO CDN or Google Fonts request. Inter Variable = body, UI, tables. Source
+Serif 4 Variable = headings, the header wordmark and `PageHeader` titles, weight 600.
+Headings h1 26 / h2 21 / h3 17.
+
+**Chrome.** `PortalShell`'s header is the identity anchor: a deep green band
+(`#22342c` light, `#1d2a24` dark) with cream text, an amber book mark, a serif wordmark
++ portal name, header actions restyled as cream outlines, a sun/moon `ColorSchemeToggle`
+(aria-labelled) and the avatar menu. Focus rings inside the band are amber, forest
+everywhere else. Navigation stays a left `NavLink` rail on a tinted strip; the active
+item gets the forest light tint plus a 3px amber inset bar. The landing page is
+left-anchored with a serif display title, a one-line tagline and three portal cards
+(amber spine, hover lift) — still NOT a centered gradient hero.
+
+**Component defaults.** Button size sm, variant default ('filled' = the single primary
+action per view); Card withBorder shadow xs radius md; Paper withBorder radius md;
+Table dense highlightOnHover withTableBorder; Modal centered radius md overlay blur 0;
+Badge variant light; Notification radius md withBorder; inputs size sm.
+
+**HARD BANS that remain:** purple/violet as the default palette; linear-gradient hero
+spam (a subtle tinted gradient on a small surface is fine); emoji in UI chrome;
+radius > 8px; centered full-viewport hero; sparkle-AI affordances; >1 filled button
+visible per view. Records → dense Table (card grid only for the student book browser).
+Status → Badge light green/orange/red/gray, stars amber (`var(--app-star)`).
+Icons @tabler/icons-react size 16 stroke 1.5. Loading → Skeleton. Empty → shared
+`EmptyState`, which renders an inline line-art shelf glyph using `currentColor`.
 
 ## 11. Build/infra facts
 

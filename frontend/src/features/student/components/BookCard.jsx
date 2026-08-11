@@ -44,7 +44,7 @@ export const BookCard = ({
               size="sm"
             />
           ) : <span />}
-          <Badge color={recommended ? 'blue' : availability.color}>
+          <Badge color={recommended ? 'amber' : availability.color}>
             {recommended ? 'Recommended' : availability.label}
           </Badge>
         </Group>

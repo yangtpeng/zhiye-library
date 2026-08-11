@@ -90,7 +90,7 @@ export const ReviewAnalytics = ({ bookEntries, sentimentMap, sentimentLoading })
                 label={`${star} star`}
                 count={ratingCounts[star - 1]}
                 total={total}
-                color="yellow"
+                color="amber"
               />
             ))}
           </Section>
@@ -102,7 +102,7 @@ export const ReviewAnalytics = ({ bookEntries, sentimentMap, sentimentLoading })
                 label={truncate(entry.bookTitle, 22)}
                 count={entry.reviews.filter((review) => Boolean(review.authorReply)).length}
                 total={entry.reviews.length}
-                color="brand"
+                color="forest"
               />
             ))}
           </Section>

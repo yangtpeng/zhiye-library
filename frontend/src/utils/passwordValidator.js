@@ -65,24 +65,25 @@ export const validatePassword = (password) => {
 }
 
 /**
- * Get visual feedback for password strength
+ * Get visual feedback for password strength. `color` is a Mantine palette name
+ * rather than a hex value so the meter re-tints with the colour scheme.
  */
 export const getPasswordStrengthFeedback = (strength) => {
   switch (strength) {
     case 0:
-      return { color: '#e74c3c', label: 'Very Weak', percent: 20 }
+      return { color: 'red', label: 'Very Weak', percent: 20 }
     case 1:
-      return { color: '#e67e22', label: 'Weak', percent: 40 }
+      return { color: 'orange', label: 'Weak', percent: 40 }
     case 2:
-      return { color: '#f39c12', label: 'Fair', percent: 60 }
+      return { color: 'amber', label: 'Fair', percent: 60 }
     case 3:
-      return { color: '#2ecc71', label: 'Good', percent: 80 }
+      return { color: 'green', label: 'Good', percent: 80 }
     case 4:
-      return { color: '#27ae60', label: 'Very Good', percent: 90 }
+      return { color: 'green', label: 'Very Good', percent: 90 }
     case 5:
-      return { color: '#16a085', label: 'Strong', percent: 100 }
+      return { color: 'forest', label: 'Strong', percent: 100 }
     default:
-      return { color: '#95a5a6', label: 'Unknown', percent: 0 }
+      return { color: 'gray', label: 'Unknown', percent: 0 }
   }
 }
 

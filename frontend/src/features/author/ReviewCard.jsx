@@ -142,10 +142,10 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
   }
 
   return (
-    <Paper withBorder p="md" bg={review.flagged ? 'var(--mantine-color-red-0)' : undefined}>
+    <Paper withBorder p="md" bg={review.flagged ? 'var(--mantine-color-red-light)' : undefined}>
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
         <Group gap="xs" wrap="nowrap">
-          <Avatar size={32} radius="xl" color="brand">
+          <Avatar size={32} radius="xl" color="forest">
             {(review.reviewerName || '?')[0].toUpperCase()}
           </Avatar>
           <Stack gap={0}>
@@ -177,7 +177,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
       ) : null}
 
       {hasReply && !replyOpen ? (
-        <Paper withBorder p="sm" mt="sm" bg="var(--mantine-color-gray-0)">
+        <Paper withBorder p="sm" mt="sm" bg="var(--app-inset)">
           <Text size="xs" fw={600} c="dimmed" tt="uppercase" lts={0.4}>
             Your reply
           </Text>

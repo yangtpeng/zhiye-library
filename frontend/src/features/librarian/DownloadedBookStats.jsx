@@ -9,11 +9,8 @@ import { ApiError } from '../../services/api'
 import { PageHeader } from '../../components/common/PageHeader.jsx'
 import { StatCard } from '../../components/common/StatCard.jsx'
 import { ChartCard } from '../../components/charts/ChartCard.jsx'
-import { axisProps, chartColors, gridProps, legendProps, tooltipProps } from '../../components/charts/chartTheme.js'
+import { useChartTheme } from '../../components/charts/chartTheme.js'
 import { downloadCsv } from './downloadFile.js'
-
-const RATING_COLORS = ['#a35a63', '#b08442', '#c9a227', '#5b8c5a', '#4f8a8b']
-const STATUS_COLORS = { Published: chartColors[4], Pending: chartColors[2], Rejected: chartColors[3] }
 
 const WIDGET_CONFIG = [
   { id: 'cards', label: 'Summary Cards' },
@@ -72,6 +69,7 @@ const exportCsv = (stats, trendData, trendPeriod) => {
 
 /** Librarian-facing analytics for the downloaded (request-fulfilled) catalog. */
 export const DownloadedBookStats = () => {
+  const { axisProps, chartColors, gridProps, legendProps, ratingColors, statusColors, tooltipProps } = useChartTheme()
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -117,6 +115,11 @@ export const DownloadedBookStats = () => {
 
   const { summary, books, ratingDistribution } = stats
   const approvedBooks = books.filter((b) => b.status === 'APPROVED')
+  const statusColorMap = {
+    Published: statusColors.approved,
+    Pending: statusColors.pending,
+    Rejected: statusColors.rejected,
+  }
 
   const statusPieData = [
     { name: 'Published', value: summary.publishedBooks },
@@ -129,7 +132,7 @@ export const DownloadedBookStats = () => {
     .map((b) => ({ name: truncate(b.title), borrows: b.totalBorrows }))
 
   const ratingBarData = Object.entries(ratingDistribution || {}).map(([star, count]) => ({
-    name: `${star} star`, count, fill: RATING_COLORS[Number(star) - 1],
+    name: `${star} star`, count, fill: ratingColors[Number(star) - 1],
   }))
 
   const ratingPerBookData = approvedBooks
@@ -211,7 +214,7 @@ export const DownloadedBookStats = () => {
                   labelLine={false}
                 >
                   {statusPieData.map((entry) => (
-                    <Cell key={entry.name} fill={STATUS_COLORS[entry.name]} />
+                    <Cell key={entry.name} fill={statusColorMap[entry.name]} />
                   ))}
                 </Pie>
                 <Legend {...legendProps} />
@@ -322,7 +325,7 @@ export const DownloadedBookStats = () => {
                       {b.averageRating != null ? (
                         <Group gap={4} wrap="nowrap">
                           {formatRating(b.averageRating)}
-                          <IconStarFilled size={12} color="var(--mantine-color-yellow-6)" />
+                          <IconStarFilled size={12} color="var(--app-star)" />
                         </Group>
                       ) : '—'}
                     </Table.Td>

@@ -144,7 +144,7 @@ export const ManageOwnProfile = () => {
         notifications.show({
           title: 'Signed out',
           message: 'Profile updated successfully. Please sign in again with your new password.',
-          color: 'brand',
+          color: 'forest',
         })
         logout()
         navigate('/librarian/login')

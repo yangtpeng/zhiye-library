@@ -128,7 +128,7 @@ export const AuthImage = ({
   if (!url) {
     if (kind === 'avatar') {
       return (
-        <Avatar size={boxWidth} radius={radius} color="brand">
+        <Avatar size={boxWidth} radius={radius} color="forest">
           {initialsFrom(name)}
         </Avatar>
       )

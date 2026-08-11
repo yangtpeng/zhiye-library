@@ -29,7 +29,7 @@ const NotificationItem = ({ item, unread, archived, onToggleRead, onArchive, onR
   const priority = String(item.priority || 'LOW').toUpperCase()
 
   return (
-    <Paper withBorder p="xs" bg={unread ? 'var(--mantine-color-brand-0)' : undefined}>
+    <Paper withBorder p="xs" bg={unread ? 'var(--mantine-color-forest-light)' : undefined}>
       <Group justify="space-between" align="center" gap="xs" wrap="nowrap" mb={4}>
         <Group gap={6} wrap="nowrap">
           <Badge size="xs" color={CATEGORY_COLOR[item.category] || 'gray'}>
@@ -132,7 +132,7 @@ export const AuthorNotifications = ({
             Notification Board
           </Text>
           {archived ? null : (
-            <Badge size="sm" color={unreadCount > 0 ? 'brand' : 'gray'}>
+            <Badge size="sm" color={unreadCount > 0 ? 'forest' : 'gray'}>
               Unread: {unreadCount}
             </Badge>
           )}

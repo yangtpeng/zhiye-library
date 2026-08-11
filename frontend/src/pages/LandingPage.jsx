@@ -1,6 +1,20 @@
 import { useNavigate } from 'react-router-dom'
-import { Box, Button, Card, Container, Group, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import {
+  Box,
+  Button,
+  Card,
+  Container,
+  Divider,
+  Group,
+  SimpleGrid,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
 import { IconBooks, IconFeather, IconShieldLock } from '@tabler/icons-react'
+import { ColorSchemeToggle } from '../components/common/ColorSchemeToggle.jsx'
+import classes from './landing.module.css'
 
 const ROLES = [
   {
@@ -30,28 +44,39 @@ export const LandingPage = () => {
   const navigate = useNavigate()
 
   return (
-    <Box bg="var(--mantine-color-gray-0)" mih="100vh">
-      <Container size="lg" py={64}>
+    <Box mih="100vh">
+      <Container size="lg" py={56}>
         <Stack gap="xl">
-          <Stack gap={6}>
-            <Text size="xs" c="dimmed" tt="uppercase" fw={600} lts={0.6}>
-              Library Management System
-            </Text>
-            <Title order={1}>Sign in to your portal</Title>
-            <Text size="sm" c="dimmed" maw={560}>
-              Three portals share one catalogue: readers borrow, authors publish, librarians
-              approve. Pick the portal that matches your account.
-            </Text>
-          </Stack>
+          <Group justify="space-between" align="flex-start" wrap="nowrap">
+            <Stack gap={10} maw={640}>
+              <Group gap={8} wrap="nowrap">
+                <ThemeIcon variant="transparent" color="amber" size={22} p={0}>
+                  <IconBooks size={20} stroke={1.5} />
+                </ThemeIcon>
+                <Text size="xs" c="dimmed" tt="uppercase" fw={600} lts={0.6}>
+                  Library Management System
+                </Text>
+              </Group>
+              <Title order={1}>Choose your reading room.</Title>
+              <Text className={classes.tagline}>
+                One catalogue, three ways in — readers borrow, authors publish, librarians
+                keep the collection honest.
+              </Text>
+            </Stack>
+            <ColorSchemeToggle />
+          </Group>
+
+          <Divider />
 
           <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
             {ROLES.map((role) => {
               const Icon = role.icon
               return (
-                <Card key={role.id} withBorder radius="sm" padding="lg">
+                <Card key={role.id} className={classes.portalCard} padding="lg">
+                  <Box className={classes.spine} />
                   <Stack gap="sm" align="flex-start" h="100%">
-                    <ThemeIcon variant="light" color="brand" size={32} radius="sm">
-                      <Icon size={16} stroke={1.5} />
+                    <ThemeIcon variant="light" color="forest" size={34} radius="md">
+                      <Icon size={18} stroke={1.5} />
                     </ThemeIcon>
                     <Title order={3}>{role.label}</Title>
                     <Text size="sm" c="dimmed" style={{ flexGrow: 1 }}>
@@ -66,11 +91,9 @@ export const LandingPage = () => {
             })}
           </SimpleGrid>
 
-          <Group gap={6}>
-            <Text size="xs" c="dimmed">
-              Demo deployment — accounts are self-registered from each portal&apos;s login page.
-            </Text>
-          </Group>
+          <Text size="xs" c="dimmed">
+            Demo deployment — accounts are self-registered from each portal&apos;s login page.
+          </Text>
         </Stack>
       </Container>
     </Box>

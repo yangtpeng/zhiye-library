@@ -2,10 +2,11 @@ import { useMemo } from 'react'
 import { SimpleGrid } from '@mantine/core'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, Tooltip as RTooltip, XAxis, YAxis } from 'recharts'
 import { ChartCard } from '../../../components/charts/ChartCard.jsx'
-import { axisProps, chartColors, chartMargin, gridProps, legendProps, tooltipProps } from '../../../components/charts/chartTheme.js'
+import { chartMargin, useChartTheme } from '../../../components/charts/chartTheme.js'
 
 /** Genre distribution donut + monthly borrowing trend, styled via the shared chart theme. */
 export const ReadingInsights = ({ history }) => {
+  const { axisProps, chartColors, gridProps, legendProps, tooltipProps } = useChartTheme()
   const genreData = useMemo(() => {
     const counts = {}
     history.forEach((r) => {

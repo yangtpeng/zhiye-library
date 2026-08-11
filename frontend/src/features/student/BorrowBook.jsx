@@ -167,7 +167,7 @@ export const BorrowBook = ({ books = [], userId, onClose, onSuccess }) => {
               <Text size="sm"><Text span fw={600}>Borrow duration:</Text> {borrowDurationDays} days</Text>
             </Stack>
 
-            <Alert color="blue" variant="light" icon={<IconInfoCircle size={16} stroke={1.5} />}>
+            <Alert color="forest" variant="light" icon={<IconInfoCircle size={16} stroke={1.5} />}>
               Please return the book by the due date to avoid late fees.
               {minSelfReturnSeconds > 0 ? ` Self-return is available after ${minSelfReturnSeconds} seconds from borrow time.` : ''}
             </Alert>

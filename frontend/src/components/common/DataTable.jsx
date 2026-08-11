@@ -101,7 +101,7 @@ export const DataTable = ({
               rows.map((row, index) => {
                 const key = resolveKey(row, rowKey, index)
                 return (
-                  <Table.Tr key={key} bg={selectedSet.has(key) ? 'var(--mantine-color-brand-0)' : undefined}>
+                  <Table.Tr key={key} bg={selectedSet.has(key) ? 'var(--mantine-color-forest-light)' : undefined}>
                     {selection ? (
                       <Table.Td>
                         <Checkbox

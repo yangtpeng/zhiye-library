@@ -30,7 +30,7 @@ export const StarRating = ({ value, onChange, readonly = false, size = 22 }) => 
           key={star}
           type="button"
           variant="subtle"
-          color={display >= star ? 'yellow' : 'gray'}
+          color={display >= star ? 'amber' : 'gray'}
           p={2}
           size="compact-sm"
           onClick={() => !readonly && onChange?.(star)}
@@ -54,8 +54,8 @@ export const StarDisplay = ({ value, count }) => {
     <Group gap={2} title={`${num.toFixed(1)} / 5`} wrap="nowrap">
       {[1, 2, 3, 4, 5].map((star) => (
         star <= Math.round(num)
-          ? <IconStarFilled key={star} size={14} color="var(--mantine-color-yellow-6)" />
-          : <IconStar key={star} size={14} stroke={1.5} color="var(--mantine-color-gray-4)" />
+          ? <IconStarFilled key={star} size={14} color="var(--app-star)" />
+          : <IconStar key={star} size={14} stroke={1.5} color="var(--app-star-empty)" />
       ))}
       {count != null ? (
         <Text size="xs" c="dimmed" ml={4}>
@@ -147,7 +147,7 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
               <Text size="sm" fw={600}>Your Rating</Text>
               <Group gap="sm">
                 <StarRating value={rating} onChange={setRating} />
-                {rating > 0 ? <Badge color="yellow">{RATING_LABELS[rating]}</Badge> : null}
+                {rating > 0 ? <Badge color="amber">{RATING_LABELS[rating]}</Badge> : null}
               </Group>
             </Stack>
 
@@ -235,7 +235,7 @@ export const BookReviewsPanel = ({ bookId }) => {
       </Group>
       <Stack gap="xs">
         {(data.reviews || []).map((review) => (
-          <Stack key={review.reviewId} gap={2} p="xs" style={{ borderTop: '1px solid var(--mantine-color-gray-2)' }}>
+          <Stack key={review.reviewId} gap={2} p="xs" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
             <Group justify="space-between">
               <Text size="sm" fw={600}>{review.isAnonymous ? 'Anonymous' : (review.reviewerName || 'Unknown')}</Text>
               <Group gap="sm">

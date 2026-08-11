@@ -17,8 +17,8 @@ export const StarRating = ({ rating }) => (
   <Group gap={1} wrap="nowrap" aria-label={`${rating} out of 5 stars`}>
     {[1, 2, 3, 4, 5].map((star) => (
       star <= rating
-        ? <IconStarFilled key={star} size={14} color="var(--mantine-color-yellow-6)" />
-        : <IconStar key={star} size={14} stroke={1.5} color="var(--mantine-color-gray-4)" />
+        ? <IconStarFilled key={star} size={14} color="var(--app-star)" />
+        : <IconStar key={star} size={14} stroke={1.5} color="var(--app-star-empty)" />
     ))}
   </Group>
 )

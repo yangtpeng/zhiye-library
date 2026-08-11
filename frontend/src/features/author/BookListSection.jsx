@@ -24,7 +24,7 @@ const BookRow = ({ book, selected, onToggleSelect, onOpen }) => {
   const selectable = isDeletableStatus(book.status)
 
   return (
-    <Table.Tr bg={selected ? 'var(--mantine-color-brand-0)' : undefined}>
+    <Table.Tr bg={selected ? 'var(--mantine-color-forest-light)' : undefined}>
       <Table.Td w={40}>
         <Tooltip label={nonDeletableMessage()} disabled={selectable}>
           <Box>
