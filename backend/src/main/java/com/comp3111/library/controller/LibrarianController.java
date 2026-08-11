@@ -275,7 +275,7 @@ public class LibrarianController {
         }
 
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-            throw new AccessDeniedException("Current password is incorrect");
+            throw new IllegalArgumentException("Current password is incorrect");
         }
 
         if (fullName == null || fullName.isBlank()) {

@@ -1,111 +1,204 @@
-# COMP3111 Library Management System
+<!-- Update OWNER/REPO below once this repo is pushed to GitHub, so the badge points at the real workflow. -->
+[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
 
-Minimal setup guide for running this project on any device.
+# Library Management System
 
-## What This Project Is
-- Full-stack library system with 3 portals:
-  - Student/Staff: browse, borrow, return, notifications
-  - Author: submit/manage books
-  - Librarian: review books and manage users
+A full-stack library management system with three role-based portals: a
+**Student/Staff** portal for browsing, borrowing, and reading books; an
+**Author** portal for submitting and managing manuscripts; and a
+**Librarian** portal for approving submissions and administering the
+catalog and user base. Built with Spring Boot, React, and PostgreSQL.
 
-## Stack
-- Backend: Spring Boot 2.7, Java 17, Maven
-- Frontend: React 18, Vite
-- Database: PostgreSQL
+## Features
 
-## Prerequisites
-- Java 17+
+### Student / Staff portal
+- Browse the approved catalog and borrow/return books, with a per-user
+  active-borrow limit and automatic expiry-driven auto-return
+- In-browser PDF reader with highlights and bookmarks
+- Reading history with charts, exportable as PDF or CSV
+- Book reviews, with AI-assisted sentiment display
+- Book requests, including auto-download of papers from arXiv
+- Notifications and personalized recommendations
+
+### Author portal
+- Submit and manage book manuscripts, including file/cover uploads
+- Optional AI-generated book descriptions (Google Gemini)
+- Reply to and flag reviews on owned books
+
+### Librarian portal
+- Approve or reject pending book submissions
+- Manage the full user base
+- Review and resolve book requests (priority, manual/alternative resolution)
+- Stats dashboards across books, users, and borrowing activity
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Spring Boot 2.7.18 (Java 17), Spring Security, Spring Data JPA |
+| Frontend | React 18, Vite, Mantine 8 |
+| Database | PostgreSQL 16, Flyway (versioned migrations) |
+| Auth | JWT (stateless), role-based access matrix |
+| Testing | JUnit 5, Testcontainers (backend), Vitest (frontend) |
+
+## Quick Start
+
+### Prerequisites
+- Java 17
 - Maven 3.6+
-- Node.js ^20.19.0 or >=22.12.0 and npm
-- PostgreSQL 14+
+- Node.js `^20.19.0` or `>=22.12.0`
+- Docker (for PostgreSQL and for running backend integration tests)
 
-## Project Structure
-- `backend/` API server
-- `frontend/` web app
-- `database/` schema + migrations
-
-## Setup (Works on Any Device)
-
-### 1) Create Database
-```sql
-CREATE DATABASE library_db;
-```
-
-If your local PostgreSQL role does not already exist, create one that matches your OS username, or set `DB_USERNAME` explicitly:
-
-**macOS/Linux:**
+### 1. Start the database
 ```bash
-createuser --createdb "$USER"
+docker compose up -d
 ```
+Starts PostgreSQL 16 on **port 5433** (mapped from the container's 5432),
+database `library_db`, with a persistent named volume.
 
-**Windows (Command Prompt):**
-```cmd
-createuser --createdb %USERNAME%
-```
-
-Or, using `psql` on any platform:
-```sql
-CREATE ROLE your_os_username WITH LOGIN CREATEDB;
-```
-
-### 2) Configure Backend Env
-Create `backend/.env`:
-```dotenv
-DB_URL=jdbc:postgresql://localhost:5432/library_db
-DB_USERNAME=your_db_user
-DB_PASSWORD=your_db_password
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-| Variable | Required | Description |
-|---|---|---|
-| `DB_URL` | Yes | JDBC URL for your PostgreSQL instance |
-| `DB_USERNAME` | No* | PostgreSQL role name (see note below) |
-| `DB_PASSWORD` | No* | Password for the PostgreSQL role |
-| `GEMINI_API_KEY` | Yes | Google Gemini API key used for AI-generated book descriptions. Get one at [Google AI Studio](https://aistudio.google.com/apikey). |
-
-> **Note on `DB_USERNAME`:** `backend/.env` is read as plain properties, not as a shell script, so values like `$USER` or `%USERNAME%` are not expanded there. If you want to rely on the fallback in `application.yml` (which uses the JVM `user.name` system property — your OS account name on all platforms), omit `DB_USERNAME` entirely; otherwise, set `DB_USERNAME` to your real PostgreSQL role name.
-
-### 3) Initialize Schema (First Run)
+### 2. Configure the backend
 ```bash
-psql -d library_db -f database/init/schema.sql
+cp backend/.env.example backend/.env
 ```
+Edit `backend/.env`:
+- `JWT_SECRET` — **required**. Generate one with:
+  ```bash
+  openssl rand -base64 48
+  ```
+  The backend fails fast at startup if this is missing or shorter than 32 bytes.
+- `GEMINI_API_KEY` — optional. Get a key at
+  [Google AI Studio](https://aistudio.google.com/apikey). When left empty,
+  AI-dependent features (book descriptions, review sentiment) disable
+  cleanly and the rest of the app works normally.
 
-### 4) Run Backend
+### 3. Run the backend
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-- Backend URL: `http://localhost:8080`
+Flyway applies all schema migrations automatically on startup — no manual
+SQL step is required. Backend runs at `http://localhost:8080`.
 
-### 5) Run Frontend
-Open a second terminal:
+### 4. (Optional) Load demo data
+```bash
+psql "postgresql://postgres:postgres@localhost:5433/library_db" -f database/seed/demo-seed.sql
+```
+Seeds four demo accounts (metadata only — no book files/covers) and a
+handful of approved books. All four accounts share the password `Demo1234!`:
+
+| Username | Role |
+|---|---|
+| `demo_student` | STUDENT |
+| `demo_staff` | STAFF |
+| `demo_author` | AUTHOR |
+| `demo_librarian` | LIBRARIAN |
+
+### 5. Run the frontend
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
-- Frontend URL: `http://localhost:3000`
+Open `http://localhost:3000`.
+
+## Running Tests
+
+```bash
+# Backend: 95 unit tests + 70 integration tests (Testcontainers spins up
+# real PostgreSQL containers — Docker must be running)
+cd backend && mvn verify
+
+# Frontend: 25 tests, plus lint and a production build
+cd frontend && npm run lint && npm test && npm run build
+```
 
 ## API Documentation
-Interactive API docs are available via Swagger UI while the backend is running:
+
+Swagger UI is available while the backend is running:
 ```
 http://localhost:8080/swagger-ui/index.html
 ```
+Disable it in any shared/public deployment with `SPRINGDOC_ENABLED=false`.
 
-## Verify It Works
-1. Open `http://localhost:3000`
-2. Register/login in any portal
-3. Confirm backend is responding at `http://localhost:8080/api`
+## Environment Variables
 
-## Troubleshooting
-- `role "postgres" does not exist`: set `DB_USERNAME` in `backend/.env` to a real PostgreSQL role, or omit `DB_USERNAME` and let `application.yml` use your OS account name (via the JVM `user.name` system property) as the fallback.
-- `role "$USER" does not exist`: you likely put `$USER` literally into `backend/.env`; replace it with your actual username or remove `DB_USERNAME`.
-- `500` on API calls right after schema changes: restart the backend so Flyway can apply the latest migrations on startup; migration files live under `backend/src/main/resources/db/migration`.
-- Empty data in `psql`: confirm you are connected to the same DB/user as `backend/.env`.
-- Port conflicts: change backend/frontend ports in config if needed.
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `DB_URL` | No | `jdbc:postgresql://localhost:5432/library_db?...` | JDBC URL. `.env.example` sets this to port 5433 to match `docker-compose.yml`. |
+| `DB_USERNAME` | No | `postgres` | PostgreSQL role. |
+| `DB_PASSWORD` | No | — | PostgreSQL password. |
+| `JWT_SECRET` | **Yes** | — | HS256 signing secret, ≥32 bytes. No default; startup fails without it. |
+| `GEMINI_API_KEY` | No | — | Enables AI description generation and sentiment analysis when set. |
+| `CORS_ALLOWED_ORIGINS` | No | `http://localhost:3000` | Comma-separated list of allowed origins. |
+| `SPRINGDOC_ENABLED` | No | `true` | Toggles Swagger UI / OpenAPI docs. |
+
+## Security Note
+
+Self-registration is **open for all roles, including LIBRARIAN**. This is
+intentional: it lets anyone try every portal — including the librarian's
+user-management tools and access to unpublished manuscripts — without a
+seeded account. `SecurityMatrixIT` asserts this behavior, so it is a tested,
+deliberate part of the system, not an oversight.
+
+**Do not deploy this instance to the public internet as-is.** For a real
+deployment, gate librarian and author registration behind an invite,
+approval step, or admin-only creation flow.
+
+## Known Limitations
+
+- Timestamps are stored without timezone information (server-local); there
+  is no UTC normalization.
+- Spring Boot stays pinned at 2.7.18, its terminal OSS release. A 3.x
+  migration is future work, not scheduled here.
+- No refresh tokens — JWTs expire after 24 hours and the user must log in
+  again.
+- Book files are stored as PostgreSQL `bytea` columns. This is adequate for
+  a demo/portfolio scale; a production system would use object storage
+  (e.g. S3) instead.
+- The production frontend build needs a reverse proxy configured for
+  `/api` (development relies on Vite's dev-server proxy in `vite.config.js`).
+
+## Architecture
+
+```
+ React SPA (Vite, Mantine)
+        │  REST calls to /api/*
+        ▼
+ Spring Boot application
+   ├─ Security filter chain: stateless JWT auth, role-based
+   │  access matrix, ownership checks per resource
+   └─ JPA / Flyway-managed schema
+        ▼
+ PostgreSQL 16
+```
+- **Security filter chain**: every request passes through a stateless JWT
+  filter; `SecurityConfig` enforces a role matrix (STUDENT/STAFF/AUTHOR/
+  LIBRARIAN) plus per-resource ownership checks, with 401/403 responses
+  serialized to a consistent JSON error envelope.
+- **Flyway**: the schema is defined entirely by versioned migrations
+  (`V1`–`V13` under `backend/src/main/resources/db/migration`), applied
+  automatically on backend startup — there is no manual schema step.
+
+## Migrating an Existing Local Setup
+
+If you previously ran the database via a plain `docker run` container
+(`library-db` / `library_db_data`), replace it with the Compose-managed one:
+```bash
+docker rm -f library-db
+docker volume rm library_db_data
+docker compose up -d
+```
 
 ## Team
-- Darren - Task 1 (Student/Staff Portal)
-- Alpha - Task 2 (Author Portal)
-- Calvin - Task 3 (Librarian Portal)
+
+This project originated as a COMP3111 group assignment:
+- **Darren** — Task 1: Student/Staff Portal
+- **Alpha** — Task 2: Author Portal
+- **Calvin** — Task 3: Librarian Portal
+
+It has since undergone a substantial overhaul (security hardening, test
+coverage, frontend rebuild, and this GitHub-readiness pass).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

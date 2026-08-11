@@ -570,7 +570,7 @@ public class BookController {
         }
 
         Book snapshot = cloneBookSnapshot(book);
-        Integer requestedQuantity = quantity == null ? null : safeQuantity(quantity);
+        Integer requestedQuantity = quantity == null ? null : clampStock(quantity);
 
         book.setTitle(title.trim());
         book.setGenre(normalizeGenres(genres));
@@ -665,6 +665,8 @@ public class BookController {
             }
         }
 
+        Integer requestedQuantity = quantity == null ? null : clampStock(quantity);
+
         List<Book> books = bookRepository.findAllById(bookIds);
         Map<Long, Book> byId = books.stream().collect(Collectors.toMap(Book::getId, b -> b));
 
@@ -686,9 +688,17 @@ public class BookController {
             }
             refreshQuantityFromDatabase(book);
             bookRepository.save(book);
-            applyExplicitQuantity(book, quantity == null ? null : safeQuantity(quantity));
+            if (requestedQuantity != null) {
+                book.setQuantity(requestedQuantity);
+            }
             recordBookChange(book.getId(), librarianId, "UPDATE", snapshot, book);
             updated.add(bookId);
+        }
+
+        // One statement for the whole batch: setQuantityAbsolute* clears the persistence
+        // context, so running it per book would turn every later save into a full merge.
+        if (requestedQuantity != null && !updated.isEmpty()) {
+            bookRepository.setQuantityAbsoluteForIds(updated, requestedQuantity);
         }
 
         Map<String, Object> response = new HashMap<>();
@@ -993,9 +1003,21 @@ public class BookController {
         book.setQuantity(requestedQuantity);
     }
 
+    /** Default stock for a brand-new title, which is never created out of stock. */
     private int safeQuantity(Integer quantity) {
         if (quantity == null || quantity < 1) {
             return 1;
+        }
+        return quantity;
+    }
+
+    /**
+     * Stock for an edit of an existing title. 0 is a legitimate value — it marks a title as
+     * out of stock, matching what approval already accepts — so only negatives are clamped.
+     */
+    private int clampStock(Integer quantity) {
+        if (quantity == null || quantity < 0) {
+            return 0;
         }
         return quantity;
     }

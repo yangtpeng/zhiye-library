@@ -128,6 +128,14 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     @Query("UPDATE Book b SET b.quantity = :quantity WHERE b.id = :id")
     int setQuantityAbsolute(@Param("id") Long id, @Param("quantity") int quantity);
 
+    /**
+     * Bulk variant of {@link #setQuantityAbsolute}. Runs once for a whole batch so the
+     * persistence context is not cleared between per-book saves.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Book b SET b.quantity = :quantity WHERE b.id IN :ids")
+    int setQuantityAbsoluteForIds(@Param("ids") List<Long> ids, @Param("quantity") int quantity);
+
     /** Live stock straight from the row, bypassing any stale in-memory entity state. */
     @Query("SELECT b.quantity FROM Book b WHERE b.id = :id")
     Optional<Integer> findQuantityById(@Param("id") Long id);

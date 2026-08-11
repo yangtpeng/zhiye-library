@@ -1,9 +1,10 @@
 package com.comp3111.library.security;
 
-import com.comp3111.library.model.User;
 import com.comp3111.library.repository.UserRepository;
+import com.comp3111.library.repository.UserRepository.AuthPrincipalView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -52,7 +53,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private Optional<LibraryPrincipal> loadCurrentPrincipal(LibraryPrincipal fromToken) {
-        Optional<User> user = userRepository.findById(fromToken.userId());
+        Optional<AuthPrincipalView> user;
+        try {
+            user = userRepository.findAuthViewById(fromToken.userId());
+        } catch (DataAccessException e) {
+            // The 401 envelope is a better failure mode than an exception escaping the
+            // filter chain, where no @ControllerAdvice can shape it.
+            log.warn("Could not verify the account behind a JWT; treating the request as unauthenticated", e);
+            return Optional.empty();
+        }
+
         if (user.isEmpty()) {
             log.debug("Rejected JWT: user {} no longer exists", fromToken.userId());
             return Optional.empty();

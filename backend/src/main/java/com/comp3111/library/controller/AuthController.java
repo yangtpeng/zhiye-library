@@ -53,6 +53,11 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegistrationRequest request) {
+        // Strength first: a weak password should get the actionable message even when the
+        // username is also taken.
+        requireStrongPassword(request.getPassword());
+        String role = normalizeRole(request.getRole());
+
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new ConflictException("Username already exists");
         }
@@ -60,9 +65,6 @@ public class AuthController {
                 userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new ConflictException("Email already exists");
         }
-
-        requireStrongPassword(request.getPassword());
-        String role = normalizeRole(request.getRole());
 
         User newUser = new User();
         newUser.setUsername(request.getUsername());
@@ -138,9 +140,7 @@ public class AuthController {
             return error(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN,
                     "Only author profile can be updated via this endpoint");
         }
-        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-            return error(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHENTICATED, "Current password is incorrect");
-        }
+        requireCurrentPassword(request.getCurrentPassword(), user);
 
         user.setFullName(request.getFullName().trim());
         user.setBio(nextBio);
@@ -206,9 +206,7 @@ public class AuthController {
             return error(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN,
                     "Only student/staff profile can be updated via this endpoint");
         }
-        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-            return error(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHENTICATED, "Current password is incorrect");
-        }
+        requireCurrentPassword(currentPassword, user);
 
         user.setFullName(fullName);
         if (!nextPassword.isEmpty()) {
@@ -276,6 +274,16 @@ public class AuthController {
 
     private boolean isStudentOrStaff(User user) {
         return "STUDENT".equals(user.getRole()) || "STAFF".equals(user.getRole());
+    }
+
+    /**
+     * A mistyped current password is a form-input problem, not a session problem — a 401
+     * here would trip the frontend interceptor and sign the user out mid-edit.
+     */
+    private void requireCurrentPassword(String currentPassword, User user) {
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
     }
 
     private void requireStrongPassword(String password) {

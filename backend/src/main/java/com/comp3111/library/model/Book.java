@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "books")
-@DynamicUpdate // only changed columns are written: closes the refresh-to-flush window on quantity
+@DynamicUpdate // only changed columns are written: without it a librarian title-only edit rewrites (and clobbers) quantity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
