@@ -104,11 +104,11 @@ Open `http://localhost:3000`.
 ## Running Tests
 
 ```bash
-# Backend: 95 unit tests + 70 integration tests (Testcontainers spins up
-# real PostgreSQL containers — Docker must be running)
+# Backend: ~170 backend tests (unit + Testcontainers integration) —
+# Testcontainers spins up real PostgreSQL containers, so Docker must be running
 cd backend && mvn verify
 
-# Frontend: 25 tests, plus lint and a production build
+# Frontend: 25 frontend tests, plus lint and a production build
 cd frontend && npm run lint && npm test && npm run build
 ```
 
@@ -124,7 +124,7 @@ Disable it in any shared/public deployment with `SPRINGDOC_ENABLED=false`.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `DB_URL` | No | `jdbc:postgresql://localhost:5432/library_db?...` | JDBC URL. `.env.example` sets this to port 5433 to match `docker-compose.yml`. |
+| `DB_URL` | No | `jdbc:postgresql://localhost:5432/library_db?...` | JDBC URL. `backend/.env.example` sets this to port 5433 to match `docker-compose.yml`. |
 | `DB_USERNAME` | No | `postgres` | PostgreSQL role. |
 | `DB_PASSWORD` | No | — | PostgreSQL password. |
 | `JWT_SECRET` | **Yes** | — | HS256 signing secret, ≥32 bytes. No default; startup fails without it. |
@@ -149,7 +149,9 @@ approval step, or admin-only creation flow.
 - Timestamps are stored without timezone information (server-local); there
   is no UTC normalization.
 - Spring Boot stays pinned at 2.7.18, its terminal OSS release. A 3.x
-  migration is future work, not scheduled here.
+  migration is future work, not scheduled here; its dependency tree carries
+  some unpatched CVEs from the 2.7 line, which is acceptable for a demo but
+  not for production use.
 - No refresh tokens — JWTs expire after 24 hours and the user must log in
   again.
 - Book files are stored as PostgreSQL `bytea` columns. This is adequate for
@@ -179,16 +181,6 @@ approval step, or admin-only creation flow.
   (`V1`–`V13` under `backend/src/main/resources/db/migration`), applied
   automatically on backend startup — there is no manual schema step.
 
-## Migrating an Existing Local Setup
-
-If you previously ran the database via a plain `docker run` container
-(`library-db` / `library_db_data`), replace it with the Compose-managed one:
-```bash
-docker rm -f library-db
-docker volume rm library_db_data
-docker compose up -d
-```
-
 ## Team
 
 This project originated as a COMP3111 group assignment:
@@ -196,8 +188,13 @@ This project originated as a COMP3111 group assignment:
 - **Alpha** — Task 2: Author Portal
 - **Calvin** — Task 3: Librarian Portal
 
-It has since undergone a substantial overhaul (security hardening, test
-coverage, frontend rebuild, and this GitHub-readiness pass).
+Since the course, the project has been substantially reworked: the frontend
+was rebuilt, the security layer hardened, and a full test suite added.
+
+## Documentation
+
+- [API & Security Contracts](docs/CONTRACTS.md) — the authorization matrix,
+  ownership rules, and error-envelope contract the backend enforces.
 
 ## License
 

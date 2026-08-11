@@ -52,7 +52,7 @@ export const StudentNotificationBoard = ({ userId, onUnreadCountChange }) => {
   const [archivedMap, setArchivedMap] = useState(() => (archivedKey ? loadLocalMap(archivedKey) : {}))
   // No in-app action ever marks a notification "deleted" (persisted ones are removed via
   // the API and re-fetched; computed ones are archived instead) — this only guards against
-  // stray legacy data from before the rebuild, so there is no setter to go with it.
+  // stray legacy data, so there is no setter to go with it.
   const [deletedMap] = useState(() => (deletedKey ? loadLocalMap(deletedKey) : {}))
 
   const loadNotifications = async () => {

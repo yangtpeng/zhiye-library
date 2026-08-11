@@ -13,6 +13,10 @@ backend/.env.*
 # OS
 .DS_Store
 
+# macOS/cloud-sync duplicates
+* 2.*
+*.iml
+
 # Dependencies
 node_modules/
 

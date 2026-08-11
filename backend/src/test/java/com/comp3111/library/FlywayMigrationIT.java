@@ -40,15 +40,8 @@ class FlywayMigrationIT {
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
 
-        // A1 is introducing a required, fail-fast JWT signing secret (>=32
-        // bytes, no hardcoded default; see JwtService.MIN_SECRET_BYTES).
-        // JwtService currently binds "library.jwt.secret", while other/older
-        // call sites still read the raw "JWT_SECRET" env var. Set every
-        // variant defensively so this test keeps booting regardless of which
-        // one the final wiring reads.
+        // JwtService requires a >=32-byte secret; tests supply a dummy.
         registry.add("library.jwt.secret", () -> DUMMY_JWT_SECRET);
-        registry.add("JWT_SECRET", () -> DUMMY_JWT_SECRET);
-        registry.add("jwt.secret", () -> DUMMY_JWT_SECRET);
     }
 
     @Autowired

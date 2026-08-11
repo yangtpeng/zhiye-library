@@ -11,7 +11,7 @@ describe('legacy auth key migration', () => {
     window.localStorage.clear()
   })
 
-  it('moves the pre-overhaul `token` key into library.auth and removes it', async () => {
+  it('moves the legacy `token` key into library.auth and removes it', async () => {
     window.localStorage.setItem('token', 'legacy-token-xyz')
 
     const { AUTH_STORAGE_KEY, readAuth } = await import('../../services/api.js')

@@ -1,7 +1,6 @@
 -- V13: hardening constraints, indexes, and book_change_logs FK repair
--- All tables were verified empty at time of writing; backfills below are
--- no-ops on current data but kept so this migration is safe to run against
--- any environment that already has rows.
+-- The backfills below are defensive and idempotent, so this migration is
+-- safe to run against any environment that already has rows.
 
 -- books.quantity: backfill NULLs, enforce NOT NULL + non-negative
 UPDATE books SET quantity = 1 WHERE quantity IS NULL;

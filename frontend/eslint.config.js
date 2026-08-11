@@ -11,8 +11,7 @@ export default [
   },
   {
     files: ['**/*.{js,jsx}'],
-    // Files ported verbatim carry disable directives for rules this config does
-    // not enable; an unused directive is not worth rewriting the port for.
+    // Some files carry historical disable directives; unused directives are not reported.
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     ...js.configs.recommended,
     ...react.configs.flat.recommended,

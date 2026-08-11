@@ -1,5 +1,5 @@
 // Reader state (bookmarks/highlights) storage — same localStorage key + shape as
-// the pre-rebuild StudentPortal so existing reader data survives the rebuild:
+// before, so legacy reader data remains readable:
 // `student-reader-{userId}-{recordId}` -> { version: 4, bookmarks, highlights, updatedAt }
 export const READER_STATE_VERSION = 4
 
