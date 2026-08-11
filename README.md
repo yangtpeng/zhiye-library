@@ -1,5 +1,4 @@
-<!-- Update OWNER/REPO below once this repo is pushed to GitHub, so the badge points at the real workflow. -->
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/dsjwong/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/dsjwong/library-management-system/actions/workflows/ci.yml)
 
 # Library Management System
 
@@ -8,6 +7,17 @@ A full-stack library management system with three role-based portals: a
 **Author** portal for submitting and managing manuscripts; and a
 **Librarian** portal for approving submissions and administering the
 catalog and user base. Built with Spring Boot, React, and PostgreSQL.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Landing page](docs/images/landing-light.png) | ![Student catalog](docs/images/student-catalog-light.png) |
+| *Landing page* | *Student catalog* |
+| ![Dark mode](docs/images/student-catalog-dark.png) | ![PDF reader with highlights and bookmarks](docs/images/student-pdf-reader.png) |
+| *Dark mode* | *In-browser PDF reader* |
+| ![Librarian approvals](docs/images/librarian-approvals.png) | ![Author portal](docs/images/author-books.png) |
+| *Librarian review queue* | *Author portal* |
 
 ## Features
 
