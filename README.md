@@ -1,4 +1,23 @@
-[![CI](https://github.com/dsjwong/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/dsjwong/library-management-system/actions/workflows/ci.yml)
+[![CI](https://github.com/yangtpeng/zhiye-library/actions/workflows/ci.yml/badge.svg)](https://github.com/yangtpeng/zhiye-library/actions/workflows/ci.yml)
+
+# 知页图书馆
+
+基于 [dsjwong/library-management-system](https://github.com/dsjwong/library-management-system) 修改，保留 MIT 许可。中文版本包含馆藏管理、纸质书登记、读者自助借还，以及可选的千问馆藏检索。未配置千问时使用本地检索。馆员账号由管理员分配。
+
+## 从源码运行本机版
+
+1. 准备 Java 17、Maven、Node.js 22.12+ 和 PostgreSQL 16。使用空数据库。仓库不含个人数据、运行环境或本机登录密码。
+2. 在 `frontend` 目录依次运行 `npm ci` 和 `npm run build`。在 `backend` 目录运行 `mvn package`。
+3. 在项目根目录下的 `backend/.env` 配置 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`JWT_SECRET`（随机生成，至少 32 字节）、`LIBRARY_INITIAL_PASSWORD`（本机体验账号初始密码，至少 12 位）。请勿提交该文件。
+4. 从项目根目录运行以下命令，打开 http://127.0.0.1:3000/ 。仅首次空库启动时生成 18 种样书和三个本机账号 `librarian`、`reader`、`writer`。三者共用初始密码，仅适合个人本地使用。
+
+```shell
+java -jar backend/target/library-management-1.0.0.jar --spring.profiles.active=local-library --server.address=127.0.0.1 --server.port=3000 --spring.web.resources.static-locations=file:./frontend/dist/
+```
+
+Windows 便携版的脚本保存在 [windows](windows/) 中。重建便携版时，把仓库目录命名为 `library-management-system`，将 `windows` 内的脚本和说明复制到仓库的上一级目录。在同级的 `runtime` 目录中放置 `java/bin/java.exe` 所属的 Java 17 环境、`pg/bin/pg_ctl.exe` 所属的 PostgreSQL 16 环境，以及改名为 `library.jar` 的后端构建产物。详情见[本机使用说明](windows/使用说明.md)。
+
+以下为上游项目说明，截图和演示数据仅供参考。本机版无需导入旧版演示账号。
 
 # Library Management System
 
@@ -144,11 +163,8 @@ Disable it in any shared/public deployment with `SPRINGDOC_ENABLED=false`.
 
 ## Security Note
 
-Self-registration is **open for all roles, including LIBRARIAN**. This is
-intentional: it lets anyone try every portal — including the librarian's
-user-management tools and access to unpublished manuscripts — without a
-seeded account. `SecurityMatrixIT` asserts this behavior, so it is a tested,
-deliberate part of the system, not an oversight.
+Self-registration is restricted to STUDENT, STAFF and AUTHOR. Librarians
+must be provisioned separately. The local-library profile is for local use only.
 
 **Do not deploy this instance to the public internet as-is.** For a real
 deployment, gate librarian and author registration behind an invite,

@@ -1,0 +1,187 @@
+.floatingButton {
+  width: 112px;
+  height: 32px;
+  gap:6px;
+}
+.floatingButton::after { content:'馆藏助手'; font-size:13px; }
+@media (max-width:767px) {
+  .floatingButton { width:30px; height:30px; }
+  .floatingButton::after { display:none; }
+}
+.drawerContent {
+  background: var(--app-ground);
+}
+
+.drawerBody {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  padding: 0;
+}
+
+.drawerHeader {
+  padding: 20px 18px 18px;
+  color: #f3eee4;
+  background: #17262d;
+}
+
+.agentMark {
+  color: #17262d;
+  background: #9bd4cb;
+}
+
+.drawerTitle {
+  color: #f3eee4;
+  font-size: 18px;
+}
+
+.drawerSubtitle {
+  margin-top: 3px;
+  color: #aabbb5;
+  font-size: 11px;
+}
+
+.liveBadge {
+  color: #bfe5df;
+  background: rgba(116, 204, 193, 0.14);
+  border: 1px solid rgba(116, 204, 193, 0.3);
+}
+
+.messageArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.contextNote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 11px;
+  color: #596864;
+  background: var(--mantine-color-gray-1);
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.contextNote svg {
+  flex: 0 0 auto;
+  color: #b86d2b;
+}
+
+.agentMessage,
+.userMessage {
+  max-width: 92%;
+  padding: 11px 12px;
+  border-radius: 8px;
+}
+
+.agentMessage {
+  align-self: flex-start;
+  background: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-gray-3);
+}
+
+.userMessage {
+  align-self: flex-end;
+  color: #f7f2e8;
+  background: #16746c;
+}
+
+.messageText {
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.bookResult {
+  padding: 10px;
+  background: var(--mantine-color-gray-0);
+  border-color: var(--mantine-color-gray-3);
+}
+
+.bookGlyph {
+  display: grid;
+  width: 31px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #16746c;
+  background: #d8eee9;
+  border-left: 3px solid #d9a348;
+  border-radius: 2px;
+}
+
+.bookInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.bookTitle {
+  color: var(--mantine-color-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bookMeta,
+.rating {
+  color: var(--mantine-color-dimmed);
+  font-size: 10px;
+}
+
+.bookAction {
+  margin-top: 9px;
+  color: #16746c;
+}
+
+.loadingRow {
+  color: var(--mantine-color-dimmed);
+  font-size: 12px;
+}
+
+.composer {
+  padding: 13px 16px 16px;
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-gray-3);
+}
+
+.quickLabel,
+.composerHint {
+  color: var(--mantine-color-dimmed);
+  font-size: 10px;
+}
+
+.quickLabel {
+  margin-bottom: 7px;
+  font-weight: 700;
+}
+
+.composerHint {
+  margin-top: 8px;
+}
+
+:global([data-mantine-color-scheme='dark']) .contextNote,
+:global([data-mantine-color-scheme='dark']) .agentMessage,
+:global([data-mantine-color-scheme='dark']) .bookResult {
+  background: #192a30;
+  border-color: rgba(232, 238, 233, 0.14);
+}
+
+:global([data-mantine-color-scheme='dark']) .contextNote {
+  color: #a4b2ad;
+}
+
+:global([data-mantine-color-scheme='dark']) .bookGlyph {
+  color: #bfe5df;
+  background: rgba(116, 204, 193, 0.13);
+}
+
+.drawerHeader button {color:white}
+.messageText {overflow-wrap:anywhere}
+.contextNote p {font-size:13px}
+.quickLabel,.composerHint {font-size:12px}
+.bookMeta,.rating {font-size:12px}
+.bookTitle {font-size:14px}

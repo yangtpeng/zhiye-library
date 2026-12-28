@@ -29,3 +29,9 @@ frontend/coverage/
 
 # Logs
 *.log
+
+# Local Windows distribution and credentials
+local-data/
+runtime/
+pgdata/
+accounts.txt

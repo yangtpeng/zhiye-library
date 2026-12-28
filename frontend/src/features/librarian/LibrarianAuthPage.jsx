@@ -3,11 +3,11 @@ import { PortalAuthPage } from '../auth/PortalAuthPage.jsx'
 
 export const LibrarianAuthPage = () => (
   <PortalAuthPage
-    title="Librarian sign in"
-    loginDescription="Approve submissions and manage the collection."
+    title="馆员登录"
+    loginDescription="处理书稿审批，维护馆藏，并管理借阅与图书请求。"
     loginFn={authAPI.loginLibrarian}
     acceptedRoles={['LIBRARIAN']}
-    wrongRoleMessage="Only librarians can login here"
+    wrongRoleMessage="此入口仅允许馆员登录"
     registrationVariant="librarian"
   />
 )

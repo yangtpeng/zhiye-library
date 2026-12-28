@@ -7,8 +7,8 @@ import { isValidEmail, validatePassword } from '../../utils/passwordValidator'
 import { PasswordStrengthInput } from './PasswordStrengthInput.jsx'
 
 const ROLE_DATA = [
-  { value: 'STUDENT', label: 'Student' },
-  { value: 'STAFF', label: 'Staff' },
+  { value: 'STUDENT', label: '学生' },
+  { value: 'STAFF', label: '教职工' },
 ]
 
 /**
@@ -35,23 +35,23 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
     },
     validate: {
       username: (value) => {
-        if (value.trim().length === 0) return 'Username is required'
-        if (value.trim().length < 3) return 'Username must be at least 3 characters'
+        if (value.trim().length === 0) return '请输入用户名'
+        if (value.trim().length < 3) return '用户名至少需要 3 个字符'
         return null
       },
       email: (value) => {
-        if (value.trim().length === 0) return 'Email is required'
-        if (!isValidEmail(value)) return 'Please enter a valid email'
+        if (value.trim().length === 0) return '请输入邮箱'
+        if (!isValidEmail(value)) return '请输入有效的邮箱地址'
         return null
       },
-      fullName: (value) => (value.trim().length === 0 ? 'Full Name is required' : null),
+      fullName: (value) => (value.trim().length === 0 ? '请输入姓名' : null),
       password: (value) => {
         const result = validatePassword(value)
         return result.isValid ? null : result.message
       },
-      confirmPassword: (value, values) => (value !== values.password ? 'Passwords do not match' : null),
+      confirmPassword: (value, values) => (value !== values.password ? '两次输入的密码不一致' : null),
       bio: (value) =>
-        variant === 'author' && value && value.length > 1000 ? 'Bio must not exceed 1000 characters' : null,
+        variant === 'author' && value && value.length > 1000 ? '个人简介不能超过 1000 个字符' : null,
     },
   })
 
@@ -71,7 +71,7 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
 
       const response = await authAPI.register(payload)
       if (!response.data?.success) {
-        setSubmitError(response.data?.message || 'Registration failed')
+        setSubmitError(response.data?.message || '注册失败')
         return
       }
 
@@ -80,7 +80,7 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
       form.reset()
       setTimeout(() => onRegistered(registeredUsername), 1500)
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : 'Registration failed')
+      setSubmitError(err instanceof ApiError ? err.message : '注册失败，请稍后重试')
     } finally {
       setLoading(false)
     }
@@ -89,7 +89,7 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
   if (success) {
     return (
       <Alert icon={<IconCircleCheck size={16} stroke={1.5} />} color="green" variant="light">
-        Registration successful. Redirecting to sign in…
+        注册成功，正在返回登录页面…
       </Alert>
     )
   }
@@ -104,23 +104,23 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
         ) : null}
 
         <TextInput
-          label="Username"
-          placeholder="Enter a unique username"
+          label="用户名"
+          placeholder="设置一个唯一用户名"
           autoComplete="username"
           disabled={loading}
           {...form.getInputProps('username')}
         />
         <TextInput
-          label="Email"
+          label="邮箱"
           type="email"
-          placeholder="Enter your email"
+          placeholder="请输入邮箱地址"
           autoComplete="email"
           disabled={loading}
           {...form.getInputProps('email')}
         />
         <TextInput
-          label="Full Name"
-          placeholder="Enter your full name"
+          label="姓名"
+          placeholder="请输入姓名"
           autoComplete="name"
           disabled={loading}
           {...form.getInputProps('fullName')}
@@ -128,7 +128,7 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
 
         {variant === 'student' ? (
           <Select
-            label="Account type"
+            label="账户类型"
             data={ROLE_DATA}
             allowDeselect={false}
             disabled={loading}
@@ -143,8 +143,8 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
           disabled={loading}
         />
         <PasswordInput
-          label="Confirm Password"
-          placeholder="Confirm your password"
+          label="确认密码"
+          placeholder="再次输入密码"
           autoComplete="new-password"
           disabled={loading}
           {...form.getInputProps('confirmPassword')}
@@ -152,9 +152,9 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
 
         {variant === 'author' ? (
           <Textarea
-            label="Bio (optional)"
-            placeholder="Tell us about yourself as an author..."
-            description={`${form.values.bio.length}/1000 characters`}
+            label="个人简介（选填）"
+            placeholder="介绍一下你的创作方向……"
+            description={`${form.values.bio.length}/1000 字`}
             autosize
             minRows={3}
             maxLength={1000}
@@ -165,20 +165,20 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
 
         {variant === 'librarian' ? (
           <TextInput
-            label="Employee ID (optional)"
-            placeholder="Enter your employee ID (optional)"
+            label="工号（选填）"
+            placeholder="请输入工号"
             disabled={loading}
             {...form.getInputProps('employeeId')}
           />
         ) : null}
 
         <Button type="submit" fullWidth loading={loading}>
-          Register
+          注册
         </Button>
         <Text size="sm" c="dimmed" ta="center">
-          Already have an account?{' '}
+          已经有账户？{' '}
           <Anchor component="button" type="button" size="sm" onClick={onCancel} disabled={loading}>
-            Sign in
+            返回登录
           </Anchor>
         </Text>
       </Stack>

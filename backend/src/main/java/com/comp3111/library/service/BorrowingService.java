@@ -209,6 +209,8 @@ public class BorrowingService {
         List<BorrowingRecord> autoReturned = new ArrayList<>();
         for (BorrowingRecord record : expired) {
             Book book = record.getBook();
+            // A physical copy remains on loan until it is explicitly returned.
+            if (book == null || book.getFilePath() == null || book.getFilePath().isBlank()) continue;
             Long ownerId = record.getUser() != null ? record.getUser().getId() : null;
 
             if (borrowingRecordRepository.markReturnedIfBorrowed(record.getId(), now) == 0) {

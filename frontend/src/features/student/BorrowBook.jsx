@@ -14,8 +14,6 @@ export const BorrowBook = ({ books = [], userId, onClose, onSuccess }) => {
   const [borrowCount, setBorrowCount] = useState(0)
   const [borrowDurationDays, setBorrowDurationDays] = useState(14)
   const [minSelfReturnSeconds, setMinSelfReturnSeconds] = useState(0)
-  const [showConfirmation, setShowConfirmation] = useState(false)
-
   const selectedBooks = books.filter((book, index, arr) => book?.id && arr.findIndex((item) => item?.id === book.id) === index)
   const availableBooks = selectedBooks.filter((book) => Number(book.quantity) > 0)
   const unavailableBooks = selectedBooks.filter((book) => !(Number(book.quantity) > 0))
@@ -44,34 +42,9 @@ export const BorrowBook = ({ books = [], userId, onClose, onSuccess }) => {
     return date
   })()
 
-  const handleBorrowClick = () => {
-    setError('')
-    if (selectedBooks.length === 0) {
-      setError('Please select at least one book to borrow')
-      return
-    }
-    if (availableBooks.length === 0) {
-      setError('None of the selected books are currently available')
-      return
-    }
-    if (unavailableBooks.length > 0) {
-      setError(`${unavailableBooks.length} selected book${unavailableBooks.length > 1 ? 's are' : ' is'} unavailable. Deselect and try again.`)
-      return
-    }
-    if (borrowCount >= MAX_BORROW_LIMIT) {
-      setError(`You have reached the maximum borrowing limit of ${MAX_BORROW_LIMIT} books`)
-      return
-    }
-    if (availableBooks.length > remainingLimit) {
-      setError(`You can borrow ${remainingLimit} more book${remainingLimit === 1 ? '' : 's'} only. Reduce your selection and try again.`)
-      return
-    }
-    setShowConfirmation(true)
-  }
-
   const handleConfirmBorrow = async () => {
     if (availableBooks.length === 0 || !userId) {
-      setError('Missing required information')
+      setError('借阅信息不完整')
       return
     }
     setLoading(true)
@@ -82,24 +55,13 @@ export const BorrowBook = ({ books = [], userId, onClose, onSuccess }) => {
       const successCount = results.filter((result) => result.status === 'fulfilled').length
       const failedCount = results.length - successCount
 
-      if (successCount > 0 && failedCount === 0) {
-        notifications.show({ color: 'green', message: `Successfully borrowed ${successCount} book${successCount > 1 ? 's' : ''}.` })
-      } else if (successCount > 0) {
-        notifications.show({ color: 'green', message: `Borrowed ${successCount} book${successCount > 1 ? 's' : ''}.` })
-        notifications.show({ color: 'orange', message: `${failedCount} book${failedCount > 1 ? 's' : ''} could not be borrowed. Please retry.` })
-      } else {
-        const firstError = results.find((result) => result.status === 'rejected')
-        notifications.show({ color: 'red', message: firstError?.reason?.message || 'Failed to borrow selected books' })
+      if (successCount) {
+        notifications.show({ color:'green', message:'已借阅 ' + successCount + ' 本书。' })
+        onSuccess?.()
       }
-
-      setShowConfirmation(false)
-      await checkBorrowCount()
-
-      if (successCount > 0) {
-        setTimeout(() => {
-          onSuccess?.()
-          onClose?.()
-        }, 1200)
+      if (failedCount) {
+        const message = results.find((r) => r.status === 'rejected')?.reason?.message || ''
+        notifications.show({ color:'red', message:message.includes('already borrowed') ? '本书已在你的借阅中。' : failedCount + ' 本未能借出，请检查额度及库存。' })
       }
     } catch (err) {
       setError(err?.message || 'Failed to borrow book')
@@ -108,76 +70,28 @@ export const BorrowBook = ({ books = [], userId, onClose, onSuccess }) => {
     }
   }
 
-  if (selectedBooks.length === 0) {
-    return <EmptyState title="No books selected" description="Select a book from the catalogue to borrow it." />
-  }
-
+  if (!selectedBooks.length) return <EmptyState title="尚未选择图书" />
   return (
-    <Paper p="lg" withBorder>
+    <Paper p="xl" maw={680} mx="auto">
       <Stack gap="md">
-        {error ? <Alert color="red" icon={<IconAlertTriangle size={16} stroke={1.5} />}>{error}</Alert> : null}
-
-        {!showConfirmation ? (
-          <Stack gap="md">
-            <Title order={4}>Borrow Book{selectedBooks.length > 1 ? 's' : ''}</Title>
-
-            <Stack gap={4}>
-              <Text size="sm" fw={600}>Selected Books ({selectedBooks.length})</Text>
-              <List size="sm" spacing={4}>
-                {selectedBooks.map((book) => (
-                  <List.Item key={book.id}>
-                    <Text span fw={600}>{book.title}</Text> — {book.author} ({book.quantity || 0} copies)
-                  </List.Item>
-                ))}
-              </List>
-            </Stack>
-
-            <Stack gap={2}>
-              <Text size="sm">
-                Your current borrows: <Badge color={borrowCount >= MAX_BORROW_LIMIT ? 'red' : 'gray'}>{borrowCount}/{MAX_BORROW_LIMIT}</Badge>
-              </Text>
-              <Text size="sm">Books to borrow: {availableBooks.length}</Text>
-              <Text size="sm">Remaining limit after borrow: {Math.max(0, remainingLimit - availableBooks.length)}</Text>
-              {borrowCount >= MAX_BORROW_LIMIT ? <Text size="sm" c="red">You have reached your borrowing limit. Return a book to borrow more.</Text> : null}
-              {availableBooks.length > remainingLimit ? <Text size="sm" c="red">Selected books exceed your remaining limit ({remainingLimit}).</Text> : null}
-              {unavailableBooks.length > 0 ? (
-                <Text size="sm" c="red">{unavailableBooks.length} selected book{unavailableBooks.length > 1 ? 's are' : ' is'} unavailable.</Text>
-              ) : null}
-            </Stack>
-
-            <Group>
-              <Button
-                onClick={handleBorrowClick}
-                disabled={loading || borrowCount >= MAX_BORROW_LIMIT || availableBooks.length === 0 || availableBooks.length > remainingLimit}
-              >
-                Proceed to Confirm
-              </Button>
-              <Button variant="default" onClick={onClose} disabled={loading}>Cancel</Button>
-            </Group>
-          </Stack>
-        ) : (
-          <Stack gap="md">
-            <Title order={4}>Confirm Borrowing</Title>
-
-            <Stack gap={4}>
-              <Text size="sm"><Text span fw={600}>Books:</Text> {availableBooks.length}</Text>
-              <Text size="sm"><Text span fw={600}>Titles:</Text> {availableBooks.map((book) => book.title).join(', ')}</Text>
-              <Text size="sm"><Text span fw={600}>Borrow date:</Text> {new Date().toLocaleDateString()}</Text>
-              <Text size="sm"><Text span fw={600}>Due date:</Text> {dueDate.toLocaleDateString()}</Text>
-              <Text size="sm"><Text span fw={600}>Borrow duration:</Text> {borrowDurationDays} days</Text>
-            </Stack>
-
-            <Alert color="forest" variant="light" icon={<IconInfoCircle size={16} stroke={1.5} />}>
-              Please return the book by the due date to avoid late fees.
-              {minSelfReturnSeconds > 0 ? ` Self-return is available after ${minSelfReturnSeconds} seconds from borrow time.` : ''}
-            </Alert>
-
-            <Group>
-              <Button onClick={handleConfirmBorrow} loading={loading}>Confirm &amp; Borrow</Button>
-              <Button variant="default" onClick={() => setShowConfirmation(false)} disabled={loading}>Cancel</Button>
-            </Group>
-          </Stack>
-        )}
+        <Title order={2}>确认借阅</Title>
+        {error && <Alert color="red" icon={<IconAlertTriangle />}>{error}</Alert>}
+        <List spacing={8}>
+          {selectedBooks.map((book) => <List.Item key={book.id}>《{book.title}》 · {book.author}</List.Item>)}
+        </List>
+        <Group><Badge>已借 {borrowCount} / {MAX_BORROW_LIMIT} 本</Badge>
+          <Text size="sm">本次借阅 {selectedBooks.length} 本</Text>
+        </Group>
+        <Alert icon={<IconInfoCircle />} color="forest">
+          借期 {borrowDurationDays} 天，预计于 {dueDate.toLocaleDateString('zh-CN')} 到期。
+          {minSelfReturnSeconds > 0 && '借出 ' + minSelfReturnSeconds + ' 秒后可以归还。'}
+        </Alert>
+        {unavailableBooks.length > 0 && <Text c="red">所选图书中有库存不足的书，请重新选择。</Text>}
+        {availableBooks.length > remainingLimit && <Text c="red">剩余额度为 {remainingLimit} 本，请减少数量。</Text>}
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose} disabled={loading}>取消</Button>
+          <Button loading={loading} onClick={handleConfirmBorrow} disabled={unavailableBooks.length > 0 || availableBooks.length > remainingLimit}>确认借阅</Button>
+        </Group>
       </Stack>
     </Paper>
   )

@@ -14,7 +14,7 @@
   font-family: var(--mantine-font-family-headings);
   font-weight: 600;
   font-size: 17px;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   line-height: 1.2;
   color: var(--app-header-fg);
   white-space: nowrap;
@@ -97,3 +97,11 @@
 .main {
   background-color: var(--app-ground);
 }
+.navLink { min-height:44px; margin-top:4px; }
+.navLink[data-active] { box-shadow:none; }
+.navbar { border-right:1px solid var(--mantine-color-default-border); }
+.main > :global(.mantine-Stack-root) { max-width:1440px; margin:10px auto; }
+@media(max-width:760px) { .divider,.portalName {display:none} }
+@media(max-width:430px) { .mark {display:none} .wordmark {font-size:14px} .account {padding:2px} }
+.navbar {overflow-y:auto; padding-bottom:74px;}
+@media (max-width:480px) { .wordmark {font-size:13px;} .mark {display:none;} }

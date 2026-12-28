@@ -37,7 +37,7 @@ export const PortalShell = ({
   const { fullName, username, userId, role, logout } = useAuth()
   const [opened, { toggle }] = useDisclosure(false)
   const hasNav = navItems.length > 0
-  const displayName = fullName || username || 'Account'
+  const displayName = fullName || username || '我的账号'
 
   const handleLogout = () => {
     if (onLogout) {
@@ -70,7 +70,7 @@ export const PortalShell = ({
               <IconBooks size={20} stroke={1.5} />
             </Box>
             <Text component="span" className={classes.wordmark}>
-              Library Management
+              知页图书馆
             </Text>
             {portalName ? (
               <>
@@ -105,12 +105,12 @@ export const PortalShell = ({
                 </UnstyledButton>
               </Menu.Target>
               <Menu.Dropdown>
-                <Menu.Label>{role || 'Signed in'}</Menu.Label>
+                <Menu.Label>{{ STAFF: '教职工', STUDENT: '学生', AUTHOR: '作者', LIBRARIAN: '馆员' }[role] || '已登录'}</Menu.Label>
                 <Menu.Item
                   leftSection={<IconLogout size={16} stroke={1.5} />}
                   onClick={handleLogout}
                 >
-                  Sign out
+                  退出登录
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
@@ -124,6 +124,7 @@ export const PortalShell = ({
             const Icon = item.icon
             return (
               <NavLink
+                component="button"
                 key={item.value}
                 variant="light"
                 active={item.value === activeTab}

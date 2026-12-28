@@ -21,6 +21,9 @@ public class SystemController {
         this.geminiService = geminiService;
     }
 
+    @Autowired
+    private com.comp3111.library.service.QwenService qwen;
+
     @GetMapping("/ai-status")
     public ResponseEntity<Map<String, Object>> aiStatus() {
         boolean enabled = geminiService.isEnabled();
@@ -28,9 +31,10 @@ public class SystemController {
         Map<String, Object> features = new LinkedHashMap<>();
         features.put("summary", enabled);
         features.put("sentiment", enabled);
+        features.put("agent", qwen.enabled());
 
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("aiEnabled", enabled);
+        body.put("aiEnabled", enabled || qwen.enabled());
         body.put("features", features);
 
         return ResponseEntity.ok(body);

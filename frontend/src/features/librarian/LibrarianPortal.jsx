@@ -21,23 +21,25 @@ import { NotificationBoard } from './NotificationBoard.jsx'
 import { BookRequestsPanel } from './BookRequestsPanel.jsx'
 import { DownloadedBookStats } from './DownloadedBookStats.jsx'
 
+import { LibraryAgent } from '../student/LibraryAgent.jsx'
+
 const SESSION_KEY = PORTAL_SESSION_KEYS.librarian
 
 const TAB_META = [
-  { value: 'approval', label: 'Book Approvals', icon: IconClipboardCheck },
-  { value: 'managebooks', label: 'Manage Books', icon: IconBooks },
-  { value: 'users', label: 'Manage Users', icon: IconUsers },
-  { value: 'profile', label: 'My Profile', icon: IconUserCircle },
-  { value: 'records', label: 'Borrow Records', icon: IconHistory },
-  { value: 'notifications', label: 'Notification Board', icon: IconBell },
-  { value: 'bookrequests', label: 'Book Requests', icon: IconMessage2 },
-  { value: 'downloadstats', label: 'Download Stats', icon: IconChartBar },
+  { value: 'approval', label: '上架审批', icon: IconClipboardCheck },
+  { value: 'managebooks', label: '馆藏管理', icon: IconBooks },
+  { value: 'users', label: '用户管理', icon: IconUsers },
+  { value: 'profile', label: '个人信息', icon: IconUserCircle },
+  { value: 'records', label: '借阅记录', icon: IconHistory },
+  { value: 'notifications', label: '消息中心', icon: IconBell },
+  { value: 'bookrequests', label: '图书荐购', icon: IconMessage2 },
+  { value: 'downloadstats', label: '下载统计', icon: IconChartBar },
 ]
 
 const VALID_TABS = new Set(TAB_META.map((tab) => tab.value))
 
 /**
- * Librarian portal shell: PortalShell chrome + the 8 feature tabs. Session
+ * 馆员工作台 shell: PortalShell chrome + the 8 feature tabs. Session
  * restore only needs to remember the active tab — sign-in state itself lives
  * in the global `library.auth` record (AuthContext), not here.
  */
@@ -45,7 +47,7 @@ export const LibrarianPortal = () => {
   const restored = useRef(false)
   const [activeTab, setActiveTab] = useState(() => {
     const saved = loadPortalSession(SESSION_KEY)?.activeTab
-    return VALID_TABS.has(saved) ? saved : 'approval'
+    return VALID_TABS.has(saved) ? saved : 'managebooks'
   })
   const [unreadCount, setUnreadCount] = useState(0)
 
@@ -54,8 +56,8 @@ export const LibrarianPortal = () => {
     restored.current = true
     if (loadPortalSession(SESSION_KEY)) {
       notifications.show({
-        title: 'Session restored',
-        message: 'Picked up where you left off.',
+        title: '继续工作',
+        message: '已恢复上次访问的页面。',
         color: 'forest',
         autoClose: 3500,
       })
@@ -75,7 +77,8 @@ export const LibrarianPortal = () => {
 
   return (
     <PortalShell
-      portalName="Librarian portal"
+      portalName="馆员工作台"
+      headerActions={<LibraryAgent librarian />}
       navItems={navItems}
       activeTab={activeTab}
       onTabChange={setActiveTab}
@@ -88,6 +91,7 @@ export const LibrarianPortal = () => {
       {activeTab === 'notifications' && <NotificationBoard onUnreadCountChange={setUnreadCount} />}
       {activeTab === 'bookrequests' && <BookRequestsPanel />}
       {activeTab === 'downloadstats' && <DownloadedBookStats />}
+
     </PortalShell>
   )
 }

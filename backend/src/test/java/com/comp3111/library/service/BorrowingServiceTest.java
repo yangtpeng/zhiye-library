@@ -72,6 +72,17 @@ class BorrowingServiceTest {
     // ---------- auto-return date boundary ----------
 
     @Test
+    void expiredPhysicalBookStaysOnLoan() {
+        var expired = record(1L, LocalDateTime.now().minusDays(20), LocalDateTime.now().minusDays(1));
+        expired.getBook().setFilePath(null);
+        when(borrowingRecordRepository.findByUserIdAndStatusOrderByBorrowedDateDesc(USER_ID, "BORROWED"))
+                .thenReturn(Collections.singletonList(expired));
+        assertTrue(service.autoReturnExpiredBorrowings(USER_ID).isEmpty());
+        assertEquals("BORROWED", expired.getStatus());
+        verify(bookRepository, never()).incrementQuantity(BOOK_ID);
+    }
+
+    @Test
     @DisplayName("auto-return: a borrowing due yesterday is returned and the book quantity is restored")
     void autoReturnsBorrowingDueInThePast() {
         BorrowingRecord expired = record(1L, LocalDateTime.now().minusDays(20), LocalDateTime.now().minusDays(1));
@@ -376,6 +387,7 @@ class BorrowingServiceTest {
         record.setId(id);
         record.setUser(user);
         record.setBook(book(Book.BookStatus.APPROVED));
+        record.getBook().setFilePath("db://book/" + BOOK_ID);
         record.setBorrowedDate(borrowedDate);
         record.setDueDate(dueDate);
         record.setStatus("BORROWED");

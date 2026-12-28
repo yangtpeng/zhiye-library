@@ -56,36 +56,37 @@ const renderPage = (Page) =>
 describe('portal auth pages', () => {
   it('renders the login form for student/staff', () => {
     renderPage(StudentAuthPage)
-    expect(screen.getByRole('heading', { name: 'Student / Staff sign in' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Username')).toBeInTheDocument()
-    expect(screen.getByLabelText('Password')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '学生 / 教职工登录' })).toBeInTheDocument()
+    expect(screen.getByLabelText('用户名')).toBeInTheDocument()
+    expect(screen.getByLabelText('密码')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '登录' })).toBeInTheDocument()
   })
 
   it('renders the login form for authors', () => {
     renderPage(AuthorAuthPage)
-    expect(screen.getByRole('heading', { name: 'Author sign in' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Username')).toBeInTheDocument()
-    expect(screen.getByLabelText('Password')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '作者登录' })).toBeInTheDocument()
+    expect(screen.getByLabelText('用户名')).toBeInTheDocument()
+    expect(screen.getByLabelText('密码')).toBeInTheDocument()
   })
 
   it('renders the login form for librarians', () => {
     renderPage(LibrarianAuthPage)
-    expect(screen.getByRole('heading', { name: 'Librarian sign in' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Username')).toBeInTheDocument()
-    expect(screen.getByLabelText('Password')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '创建账户' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '馆员登录' })).toBeInTheDocument()
+    expect(screen.getByLabelText('用户名')).toBeInTheDocument()
+    expect(screen.getByLabelText('密码')).toBeInTheDocument()
   })
 
-  it('switches to the registration form via "Create an account"', () => {
+  it('switches to the registration form via "创建账户"', () => {
     renderPage(StudentAuthPage)
-    fireEvent.click(screen.getByRole('button', { name: 'Create an account' }))
-    expect(screen.getByRole('button', { name: 'Register' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '创建账户' }))
+    expect(screen.getByRole('button', { name: '注册' })).toBeInTheDocument()
+    expect(screen.getByLabelText('邮箱')).toBeInTheDocument()
   })
 
   it('shows the account-type dropdown on student registration only', () => {
     renderPage(StudentAuthPage)
-    fireEvent.click(screen.getByRole('button', { name: 'Create an account' }))
-    expect(screen.getByRole('textbox', { name: 'Account type' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '创建账户' }))
+    expect(screen.getByRole('textbox', { name: '账户类型' })).toBeInTheDocument()
   })
 })

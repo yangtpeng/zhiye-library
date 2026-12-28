@@ -5,11 +5,11 @@ import { PortalAuthPage } from '../auth/PortalAuthPage.jsx'
 // portal where the client-side accepted-role check actually matters.
 export const StudentAuthPage = () => (
   <PortalAuthPage
-    title="Student / Staff sign in"
-    loginDescription="Browse the catalogue, borrow books and track your reading history."
+    title="学生 / 教职工登录"
+    loginDescription="检索馆藏、借阅图书，并持续记录自己的阅读历史。"
     loginFn={authAPI.login}
     acceptedRoles={['STUDENT', 'STAFF']}
-    wrongRoleMessage="Only students and staff can login here"
+    wrongRoleMessage="此入口仅允许学生或教职工登录"
     registrationVariant="student"
   />
 )

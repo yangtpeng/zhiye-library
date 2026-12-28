@@ -19,27 +19,9 @@ import {
   createTheme,
 } from '@mantine/core'
 
-/**
- * Theme v2 — "warm bookish". A modern reading room: warm paper, deep forest
- * green, amber. Deliberately NOT violet, and deliberately not a cold slate:
- * this is a library, so the neutrals carry a paper tint and the primary is a
- * bound-cloth green.
- *
- * Shade 7 (#1d5c46) is the light-scheme primary — 7.9:1 on white. Shade 4 is
- * the dark-scheme primary — 5.4:1 on the dark surface, and light enough that
- * `autoContrast` puts near-black text on filled buttons.
- */
 const forest = [
-  '#eef4f0',
-  '#dce8e1',
-  '#b8d0c3',
-  '#91b7a3',
-  '#6fa189',
-  '#4e8a70',
-  '#37725a',
-  '#1d5c46',
-  '#164a38',
-  '#0f3729',
+  '#edf9f7', '#d6f2ed', '#ade6de', '#87d7ce', '#60c9bc',
+  '#36b1a3', '#0c9487', '#00796d', '#036357', '#074840',
 ]
 
 /**
@@ -64,16 +46,8 @@ const amber = [
  * background, 3/4 are the borders, 6 is dimmed text (5.2:1 on paper).
  */
 const parchment = [
-  '#faf6ef',
-  '#f4efe4',
-  '#ece5d8',
-  '#e2d9c9',
-  '#d3c8b6',
-  '#a99e8b',
-  '#6f6659',
-  '#574f43',
-  '#3d362c',
-  '#26211a',
+  '#f7f9fa', '#eff3f5', '#e6ebee', '#dce4e8', '#c9d3d9',
+  '#89969e', '#60717c', '#43545e', '#2a3742', '#192633',
 ]
 
 /**
@@ -139,11 +113,8 @@ const brick = [
 ]
 
 const BODY_FONT =
-  '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+  '"Inter Variable", "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 
-/** One serif, used for headings, the wordmark and page titles — nothing else. */
-const DISPLAY_FONT =
-  '"Source Serif 4 Variable", "Source Serif 4", Georgia, "Iowan Old Style", "Times New Roman", serif'
 
 export const theme = createTheme({
   primaryColor: 'forest',
@@ -160,14 +131,14 @@ export const theme = createTheme({
     red: brick,
   },
   white: '#ffffff',
-  black: '#221f1a',
+  black: '#192633',
 
   fontFamily: BODY_FONT,
   fontFamilyMonospace:
     'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
 
   headings: {
-    fontFamily: DISPLAY_FONT,
+    fontFamily: BODY_FONT,
     fontWeight: '600',
     sizes: {
       h1: { fontSize: '26px', lineHeight: '1.25', fontWeight: '600' },

@@ -8,18 +8,18 @@
    */
   :root {
     /* Page ground — warm paper. Surfaces stay white on top of it. */
-    --app-ground: var(--mantine-color-gray-0);
+    --app-ground: #f4f7f9;
 
     /* The identity band: deep bound-cloth green with cream text. */
-    --app-header-bg: #22342c;
-    --app-header-fg: #f3ede0;
-    --app-header-fg-dimmed: #b7c3ba;
+    --app-header-bg: #123c40;
+    --app-header-fg: #ffffff;
+    --app-header-fg-dimmed: #b5d9d5;
     --app-header-border: #16241d;
     --app-header-hover: rgba(255, 255, 255, 0.1);
     --app-header-outline: rgba(255, 255, 255, 0.2);
 
     /* Navigation rail: a tinted strip, one step off the paper. */
-    --app-nav-bg: var(--mantine-color-gray-1);
+    --app-nav-bg: #ffffff;
 
     /* Recessed panel inside a surface (a review reply, a quoted block). */
     --app-inset: var(--mantine-color-gray-1);
@@ -81,7 +81,7 @@
    * heading sizes to stop looking loose next to dense tables.
    */
   :where(h1, h2, h3) {
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
 
   /* Tables stay dense; only the hover tint changes with the scheme. */
@@ -104,4 +104,17 @@
     border-color: var(--app-card-hover-border);
     box-shadow: var(--mantine-shadow-sm);
   }
+}
+.inventory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--mantine-color-default-border); padding:20px 0; border-radius:8px; background:var(--mantine-color-body); }
+.inventory > div { padding-inline:7%; display:flex; gap:16px; align-items:center; font-size:12px; }
+.inventory > div + div {border-left:1px solid var(--mantine-color-default-border)}
+.inventory strong {font-size:25px; font-weight:650}
+.mantine-Table-table {background:var(--mantine-color-body);}
+.mantine-Table-thead {background:var(--app-inset);}
+.mantine-Table-th {white-space:nowrap;}
+@media(max-width:600px) {
+ .inventory svg {display:none}
+ .inventory {padding:12px 0}
+ .inventory strong {font-size:20px}
+ .mantine-AppShell-main {padding-inline:12px}
 }

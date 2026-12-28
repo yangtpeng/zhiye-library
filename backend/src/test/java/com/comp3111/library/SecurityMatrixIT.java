@@ -289,15 +289,27 @@ class SecurityMatrixIT extends LibraryIntegrationTestBase {
     // --- registration posture --------------------------------------------
 
     @Test
-    void librarianRegistrationIsIntentionallyOpen() {
+    void librarianRegistrationIsClosed() {
         String name = username("open-librarian");
 
-        ResponseEntity<String> registered = post("/api/auth/register", registration(name, "LIBRARIAN"), null);
-        assertThat(registered.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        for (String role : java.util.List.of("LIBRARIAN", " librarian ")) {
+            assertEnvelope(post("/api/auth/register", registration(name, role), null),
+                    HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        }
 
         ResponseEntity<String> loggedIn = post("/api/auth/login/librarian", credentials(name), null);
-        assertThat(loggedIn.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(json(loggedIn).get("role").asText()).isEqualTo("LIBRARIAN");
+        assertThat(loggedIn.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void agentRequiresLoginAndValidInput() {
+        var question = Map.of("query", "推荐几本书");
+        assertUnauthenticatedEnvelope(post("/api/agent/chat", question, null));
+        assertEnvelope(post("/api/agent/chat", question, librarianToken), HttpStatus.SERVICE_UNAVAILABLE, "AI_DISABLED");
+        assertEnvelope(post("/api/agent/chat", Map.of("query", " "), studentAToken),
+                HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        assertEnvelope(post("/api/agent/chat", question, studentAToken),
+                HttpStatus.SERVICE_UNAVAILABLE, "AI_DISABLED");
     }
 
     @Test

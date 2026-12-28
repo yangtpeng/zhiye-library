@@ -39,7 +39,7 @@ function bypassPdfjsCss() {
 
 const apiProxy = {
   '/api': {
-    target: 'http://localhost:8080',
+    target: process.env.LIBRARY_BACKEND_URL || 'http://127.0.0.1:8080',
     changeOrigin: true,
     rewrite: (path) => path
   }

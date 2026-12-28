@@ -29,8 +29,8 @@ export const LoginForm = ({
   const form = useForm({
     initialValues: { username: prefillUsername || '', password: '' },
     validate: {
-      username: (value) => (value.trim().length === 0 ? 'Username is required' : null),
-      password: (value) => (value.length === 0 ? 'Password is required' : null),
+      username: (value) => (value.trim().length === 0 ? '请输入用户名' : null),
+      password: (value) => (value.length === 0 ? '请输入密码' : null),
     },
   })
 
@@ -41,7 +41,7 @@ export const LoginForm = ({
       const response = await loginFn({ username: values.username.trim(), password: values.password })
       const data = response.data
       if (!data?.success) {
-        setError(data?.message || 'Login failed')
+        setError(data?.message || '登录失败')
         return
       }
       const role = String(data.role || '').toUpperCase()
@@ -58,7 +58,7 @@ export const LoginForm = ({
       })
       navigate(portalPathForRole(role))
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Login failed')
+      setError(err instanceof ApiError && [400, 401, 403].includes(err.status) ? '请检查用户名、密码与所选身份。' : '登录失败，请检查图书馆服务是否已启动。')
     } finally {
       setLoading(false)
     }
@@ -69,7 +69,7 @@ export const LoginForm = ({
       <Stack gap="sm">
         {registeredNotice ? (
           <Alert icon={<IconCircleCheck size={16} stroke={1.5} />} color="green" variant="light">
-            Registration successful. Sign in with your new account.
+            注册成功，请使用新账户登录。
           </Alert>
         ) : null}
         {error ? (
@@ -78,27 +78,27 @@ export const LoginForm = ({
           </Alert>
         ) : null}
         <TextInput
-          label="Username"
-          placeholder="your.username"
+          label="用户名"
+          placeholder="请输入用户名"
           autoComplete="username"
           disabled={loading}
           {...form.getInputProps('username')}
         />
         <PasswordInput
-          label="Password"
-          placeholder="••••••••"
+          label="密码"
+          placeholder="请输入密码"
           autoComplete="current-password"
           disabled={loading}
           {...form.getInputProps('password')}
         />
         <Button type="submit" fullWidth loading={loading}>
-          Sign in
+          登录
         </Button>
         <Text size="sm" c="dimmed" ta="center">
-          Don&apos;t have an account?{' '}
+          {onSwitchToRegister ? <>还没有账户？{' '}
           <Anchor component="button" type="button" size="sm" onClick={onSwitchToRegister} disabled={loading}>
-            Create an account
-          </Anchor>
+            创建账户
+          </Anchor></> : '馆员账号由图书馆分配'}
         </Text>
       </Stack>
     </form>

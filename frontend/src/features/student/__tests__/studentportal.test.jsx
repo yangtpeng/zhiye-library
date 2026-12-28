@@ -76,7 +76,7 @@ vi.mock('../../../services', () => ({
 }))
 
 // jsdom implements neither matchMedia nor ResizeObserver; Mantine's AppShell,
-// Select and MultiSelect (used by the Available Books filters) touch both.
+// Select and MultiSelect (used by the 馆藏检索 filters) touch both.
 beforeAll(() => {
   if (!window.matchMedia) {
     window.matchMedia = vi.fn().mockImplementation((query) => ({
@@ -131,21 +131,21 @@ const renderPortal = () =>
 describe('StudentPortal', () => {
   it('renders all six tabs', () => {
     const { container } = renderPortal()
-    // "Available Books" is both the nav label and the Available Books panel's
+    // "馆藏检索" is both the nav label and the 馆藏检索 panel's
     // heading, so the tab labels are asserted via the nav's own label class
     // rather than screen.getByText (which would find the duplicate).
     const navLabels = Array.from(container.querySelectorAll('.mantine-NavLink-label')).map((el) => el.textContent)
     expect(navLabels).toEqual([
-      'Available Books',
-      'Borrowed Books',
-      'Notification Board',
-      'Reading History',
-      'My Reviews',
-      'Request a Book',
+      '馆藏检索',
+      '我的借阅',
+      '消息中心',
+      '阅读历史',
+      '我的书评',
+      '图书荐购',
     ])
   })
 
-  it('shows mocked books in the Available Books tab', async () => {
+  it('shows mocked books in the 馆藏检索 tab', async () => {
     renderPortal()
     await waitFor(() => expect(screen.getByText('Mock Book One')).toBeInTheDocument())
     expect(screen.getByText(/Author A/)).toBeInTheDocument()

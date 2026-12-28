@@ -84,7 +84,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
         description: book.description || '',
         file: null,
         coverImage: null,
-        quantity: book.quantity || 1,
+        quantity: book.quantity ?? 1,
         status: book.status || 'APPROVED',
         authorName: '',
       })
@@ -149,7 +149,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
       return
     }
     if (file.size > COVER_MAX_SIZE) {
-      setErrors((prev) => ({ ...prev, coverImage: 'Cover image must be under 5MB.' }))
+      setErrors((prev) => ({ ...prev, coverImage: '封面（选填） must be under 5MB.' }))
       return
     }
     setForm((prev) => ({ ...prev, coverImage: file }))
@@ -164,20 +164,19 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
 
   const validate = () => {
     const next = {}
-    if (!form.title.trim()) next.title = 'Title is required'
-    if (form.genres.length === 0) next.genres = 'Select at least one genre'
+    if (!form.title.trim()) next.title = '请输入书名'
+    if (form.genres.length === 0) next.genres = '请至少选一个分类'
     if (form.genres.includes('Others') && !form.otherGenreText.trim()) {
-      next.otherGenreText = 'Specify the genre in Others'
+      next.otherGenreText = '请输入其他分类'
     }
     if (!form.description.trim()) {
-      next.description = 'Description is required'
-    } else if (form.description.trim().length < 50) {
-      next.description = 'Description must be at least 50 characters'
+      next.description = '请填写简介'
+
     } else if (form.description.trim().length > 5000) {
-      next.description = 'Description must not exceed 5000 characters'
+      next.description = '简介不能超过 5000 字'
     }
-    if (mode === 'ADD' && !form.file) next.file = 'Please upload a book file'
-    if (mode === 'ADD' && !form.authorName.trim()) next.authorName = 'Enter an author name'
+
+    if (mode === 'ADD' && !form.authorName.trim()) next.authorName = '请填写作者'
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -222,7 +221,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
       payload.append('title', form.title.trim())
       selectedGenres().forEach((g) => payload.append('genres', g))
       payload.append('description', form.description.trim())
-      payload.append('quantity', form.quantity || 1)
+      if (mode === 'ADD' || form.quantity !== book.quantity) payload.append('quantity', form.quantity)
       if (mode === 'ADD') {
         payload.append('authorName', form.authorName.trim())
       } else {
@@ -233,10 +232,10 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
 
       if (mode === 'ADD') {
         await bookService.createLibrarianBook(payload)
-        notifications.show({ title: 'Done', message: 'Book added successfully.', color: 'green' })
+        notifications.show({ title: 'Done', message: '入库成功。', color: 'green' })
       } else {
         await bookService.updateLibrarianBook(book.id, payload)
-        notifications.show({ title: 'Done', message: 'Book updated successfully.', color: 'green' })
+        notifications.show({ title: 'Done', message: '馆藏已更新。', color: 'green' })
       }
       onSaved()
     } catch (err) {
@@ -258,11 +257,11 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
 
   return (
     <>
-      <Modal opened={opened} onClose={onClose} title={mode === 'ADD' ? 'Add new book' : 'Edit book details'} size="xl">
+      <Modal opened={opened} onClose={onClose} title={mode === 'ADD' ? '图书入库' : '编辑馆藏'} size="xl">
         <Stack gap="sm">
           <SimpleGrid cols={{ base: 1, sm: mode === 'ADD' ? 3 : 2 }}>
             <TextInput
-              label="Title"
+              label="书名"
               required
               value={form.title}
               onChange={(e) => setField('title', e.currentTarget.value)}
@@ -270,9 +269,9 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
             />
             {mode === 'ADD' ? (
               <Autocomplete
-                label="Author"
+                label="作者"
                 required
-                placeholder="Enter author name"
+                placeholder="请输入作者姓名"
                 data={authorNames}
                 value={form.authorName}
                 onChange={(value) => setField('authorName', value)}
@@ -280,23 +279,23 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
               />
             ) : (
               <Select
-                label="Status"
-                data={STATUS_OPTIONS}
+                label="状态"
+                data={STATUS_OPTIONS.map((value) => ({ value, label: { APPROVED: '已上架', PENDING: '待审核', REJECTED: '未通过' }[value] }))}
                 value={form.status}
                 allowDeselect={false}
                 onChange={(value) => setField('status', value)}
               />
             )}
             <NumberInput
-              label="Quantity"
-              min={1}
+              label="可借册数"
+              min={mode === 'ADD' ? 1 : 0}
               value={form.quantity}
               onChange={(value) => setField('quantity', typeof value === 'number' ? value : 1)}
             />
           </SimpleGrid>
 
           <Stack gap={6}>
-            <Text size="sm" fw={500}>Genres <Text span c="red">*</Text></Text>
+            <Text size="sm" fw={500}>分类 <Text span c="red">*</Text></Text>
             <Group gap={6}>
               {PREDEFINED_GENRES.map((genre) => (
                 <Button
@@ -306,7 +305,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
                   variant={form.genres.includes(genre) ? 'filled' : 'default'}
                   onClick={() => toggleGenre(genre)}
                 >
-                  {genre}
+                  {genre === 'Others' ? '其他' : genre}
                 </Button>
               ))}
             </Group>
@@ -315,7 +314,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
 
           {form.genres.includes('Others') ? (
             <TextInput
-              label="Other genre"
+              label="其他分类"
               required
               value={form.otherGenreText}
               onChange={(e) => setField('otherGenreText', e.currentTarget.value)}
@@ -324,17 +323,17 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
           ) : null}
 
           <Textarea
-            label="Description"
+            label="内容简介"
             required
             rows={5}
             value={form.description}
             onChange={(e) => setField('description', e.currentTarget.value)}
             error={errors.description}
-            description={`${form.description.length}/5000 characters`}
+            description={`${form.description.length}/5000 字`}
           />
 
           <Group gap="xs" wrap="wrap">
-            <Text size="sm" c="dimmed">Generate summary:</Text>
+            <Text size="sm" c="dimmed">生成摘要</Text>
             {['short', 'medium', 'detailed'].map((style) => (
               <AiGate key={style} feature="summary" mode="disable">
                 <Button
@@ -343,12 +342,12 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
                   loading={aiGenerating === style}
                   onClick={() => handleGenerateSummary(style)}
                 >
-                  {style}
+                  {{ short: '简短', medium: '标准', detailed: '详细' }[style]}
                 </Button>
               </AiGate>
             ))}
             <Button size="xs" variant="light" color="green" onClick={handleAcceptSummary}>
-              Use summary
+              采用摘要
             </Button>
           </Group>
           {summaryAccepted ? <Text size="xs" c="green">Summary finalized. You can still edit it before saving.</Text> : null}
@@ -357,7 +356,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <Stack gap={4}>
               <Text size="sm" fw={500}>
-                Book file{mode === 'ADD' ? <Text span c="red"> *</Text> : null}
+                电子文件（选填）
               </Text>
               <Button
                 component="label"
@@ -365,21 +364,21 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
                 size="sm"
                 leftSection={<IconUpload size={16} stroke={1.5} />}
               >
-                {form.file ? form.file.name : 'Choose file'}
+                {form.file ? form.file.name : '选择文件'}
                 <input ref={fileInputRef} type="file" hidden onChange={handleFileChange} />
               </Button>
               {errors.file ? <Text size="xs" c="red">{errors.file}</Text> : null}
             </Stack>
 
             <Stack gap={4}>
-              <Text size="sm" fw={500}>Cover image</Text>
+              <Text size="sm" fw={500}>封面（选填）</Text>
               <Button
                 component="label"
                 variant="default"
                 size="sm"
                 leftSection={<IconPhoto size={16} stroke={1.5} />}
               >
-                {form.coverImage ? form.coverImage.name : 'Choose cover'}
+                {form.coverImage ? form.coverImage.name : '选择封面'}
                 <input ref={coverInputRef} type="file" hidden onChange={handleCoverChange} />
               </Button>
               {coverPreviewUrl ? <Image src={coverPreviewUrl} alt="Cover preview" h={80} w="auto" fit="contain" /> : null}
@@ -395,18 +394,18 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
                 leftSection={<IconDownload size={14} stroke={1.5} />}
                 onClick={handleDownloadCurrentFile}
               >
-                Download current file
+                下载现有文件
               </Button>
               <Button size="xs" variant="default" onClick={() => setCoverViewerOpen(true)}>
-                View current cover
+                查看现有封面
               </Button>
             </Group>
           ) : null}
 
           <Group justify="flex-end" gap="xs" mt="sm">
-            <Button variant="default" onClick={onClose} disabled={saving}>Cancel</Button>
+            <Button variant="default" onClick={onClose} disabled={saving}>取消</Button>
             <Button onClick={handleSubmit} loading={saving}>
-              {mode === 'ADD' ? 'Add book' : 'Save changes'}
+              {mode === 'ADD' ? '确认入库' : '保存修改'}
             </Button>
           </Group>
         </Stack>

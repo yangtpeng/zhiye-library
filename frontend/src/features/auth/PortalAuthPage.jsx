@@ -1,20 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Anchor, Container, Group, Paper, Stack } from '@mantine/core'
-import { IconArrowLeft } from '@tabler/icons-react'
-import { PageHeader } from '../../components/common/PageHeader.jsx'
+import { IconBook2 } from '@tabler/icons-react'
 import { ColorSchemeToggle } from '../../components/common/ColorSchemeToggle.jsx'
 import { LoginForm } from './LoginForm.jsx'
 import { RegistrationForm } from './RegistrationForm.jsx'
+import classes from './portalAuthPage.module.css'
 
-/**
- * Shared shell for the three portal sign-in pages. Opens on login (user
- * decision); "Create an account" switches to registration, and a successful
- * registration switches back to login with the username prefilled and a
- * success note shown. Used by StudentAuthPage / AuthorAuthPage /
- * LibrarianAuthPage — each just supplies its login function, accepted roles
- * and registration variant.
- */
+const roles = { student: '读者', librarian: '馆员', author: '作者' }
+
 export const PortalAuthPage = ({
   title,
   loginDescription,
@@ -45,40 +38,28 @@ export const PortalAuthPage = ({
   }
 
   return (
-    <Container size={420} py={64}>
-      <Stack gap="md">
-        <Group justify="space-between" align="center" wrap="nowrap">
-          <Anchor component={Link} to="/" size="sm" c="dimmed" underline="hover">
-            <Group gap={4} wrap="nowrap">
-              <IconArrowLeft size={16} stroke={1.5} />
-              Back to portals
-            </Group>
-          </Anchor>
-          <ColorSchemeToggle variant="subtle" />
-        </Group>
-
-        <PageHeader title={title} description={mode === 'login' ? loginDescription : undefined} order={1} />
-
-        <Paper withBorder p="lg" shadow="xs">
+    <main className={classes.shell}>
+      <div className={classes.hall} role="img" aria-label="图书馆阅览室" />
+      <div className={classes.panel}>
+        <header><span><IconBook2 size={29} />知页图书馆</span><ColorSchemeToggle variant="subtle" /></header>
+        <div className={classes.form}>
+          <nav aria-label="切换身份">
+            {Object.entries(roles).map(([id, label]) => (
+              <Link key={id} to={'/' + id + '/login'} aria-current={registrationVariant === id ? 'page' : undefined}>{label}</Link>
+            ))}
+          </nav>
+          <h1>{mode === 'login' ? title : '创建' + roles[registrationVariant] + '账户'}</h1>
+          {mode === 'login' && <p>{loginDescription}</p>}
           {mode === 'login' ? (
-            <LoginForm
-              loginFn={loginFn}
-              acceptedRoles={acceptedRoles}
-              wrongRoleMessage={wrongRoleMessage}
-              prefillUsername={prefillUsername}
-              registeredNotice={registeredNotice}
-              onSwitchToRegister={handleSwitchToRegister}
-            />
+            <LoginForm loginFn={loginFn} acceptedRoles={acceptedRoles} wrongRoleMessage={wrongRoleMessage}
+              prefillUsername={prefillUsername} registeredNotice={registeredNotice}
+              onSwitchToRegister={registrationVariant === 'librarian' ? null : handleSwitchToRegister} />
           ) : (
-            <RegistrationForm
-              variant={registrationVariant}
-              onRegistered={handleRegistered}
-              onCancel={handleSwitchToLogin}
-            />
+            <RegistrationForm variant={registrationVariant} onRegistered={handleRegistered} onCancel={handleSwitchToLogin} />
           )}
-        </Paper>
-      </Stack>
-    </Container>
+        </div>
+      </div>
+    </main>
   )
 }
 

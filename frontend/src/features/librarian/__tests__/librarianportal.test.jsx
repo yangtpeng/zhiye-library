@@ -116,24 +116,24 @@ const renderPortal = () => render(
 )
 
 describe('librarian portal', () => {
-  it('renders all 8 tabs and shows mocked user rows on Manage Users', async () => {
+  it('renders all 8 tabs and shows mocked user rows on 用户管理', async () => {
     renderPortal()
 
     const tabLabels = [
-      'Book Approvals',
-      'Manage Books',
-      'Manage Users',
-      'My Profile',
-      'Borrow Records',
-      'Notification Board',
-      'Book Requests',
-      'Download Stats',
+      '上架审批',
+      '馆藏管理',
+      '用户管理',
+      '个人信息',
+      '借阅记录',
+      '消息中心',
+      '图书荐购',
+      '下载统计',
     ]
     tabLabels.forEach((label) => {
       expect(screen.getByText(label)).toBeInTheDocument()
     })
 
-    fireEvent.click(screen.getByText('Manage Users'))
+    fireEvent.click(screen.getByText('用户管理'))
 
     await waitFor(() => {
       expect(screen.getByText('stu1')).toBeInTheDocument()

@@ -34,5 +34,5 @@ public class RegistrationRequest {
     @Size(max = 2000, message = "Bio must not exceed 2000 characters")
     private String bio;
 
-    private String role; // "LIBRARIAN", "STUDENT", "STAFF", "AUTHOR"
+    private String role; // "STUDENT", "STAFF", "AUTHOR"
 }

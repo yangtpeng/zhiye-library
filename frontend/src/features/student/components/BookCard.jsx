@@ -8,9 +8,9 @@ const SUMMARY_THRESHOLD = 180
 
 const availabilityBadge = (book) => {
   const quantity = Number(book.quantity) || 0
-  if (quantity <= 0) return { label: 'Not Available', color: 'red' }
-  if (quantity <= 2) return { label: 'Limited Availability', color: 'orange' }
-  return { label: 'Available', color: 'green' }
+  if (quantity <= 0) return { label: '已借完', color: 'red' }
+  if (quantity <= 2) return { label: '余量较少', color: 'orange' }
+  return { label: '可借', color: 'green' }
 }
 
 const isLongSummary = (text) => text.length > SUMMARY_THRESHOLD || text.includes('\n')
@@ -27,7 +27,7 @@ export const BookCard = ({
   recommended = false,
   recommendReason,
 }) => {
-  const summary = book.description?.trim() || 'No summary available.'
+  const summary = book.description?.trim() || '暂无简介。'
   const availability = availabilityBadge(book)
   const borrowable = Number(book.quantity) > 0
 
@@ -40,24 +40,24 @@ export const BookCard = ({
               checked={selected}
               onChange={() => onToggleSelect(book.id)}
               disabled={!borrowable}
-              label="Select"
+              label="选择"
               size="sm"
             />
           ) : <span />}
           <Badge color={recommended ? 'amber' : availability.color}>
-            {recommended ? 'Recommended' : availability.label}
+            {recommended ? '推荐' : availability.label}
           </Badge>
         </Group>
 
         <Group justify="space-between" align="flex-start" wrap="nowrap">
           <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-            <Text fw={600} size="sm" lineClamp={2}>{book.title}</Text>
-            <Text size="xs" c="dimmed">{book.author || 'Unknown author'}</Text>
-            <Text size="xs" c="dimmed">{book.genre || 'Uncategorised'}</Text>
+            <Text component={onOpenDetail ? 'button' : 'span'} style={{ background:'none', color:'inherit', border:0, textAlign:'left', padding:0, cursor:onOpenDetail ? 'pointer' : 'default' }} onClick={() => onOpenDetail?.(book)} fw={650} size="md" lineClamp={2}>{book.title}</Text>
+            <Text size="xs" c="dimmed">{book.author || '佚名'}</Text>
+            <Text size="xs" c="dimmed">{book.genre || '未分类'}</Text>
             {!recommended && book.publishedDate ? (
-              <Text size="xs" c="dimmed">Published {new Date(book.publishedDate).toLocaleDateString()}</Text>
+              <Text size="xs" c="dimmed">出版于 {new Date(book.publishedDate).toLocaleDateString()}</Text>
             ) : null}
-            {!recommended ? <Text size="xs" c="dimmed">Copies available: {book.quantity ?? 0}</Text> : null}
+            {!recommended ? <Text size="xs" c="dimmed">可借 {book.quantity ?? 0}</Text> : null}
           </Stack>
           <AuthImage path={book.id ? coverPath(book.id) : null} kind="cover" name={book.title} width={56} height={78} />
         </Group>
@@ -73,15 +73,15 @@ export const BookCard = ({
             <StarDisplay value={rating.averageRating} count={rating.reviewCount} />
           </Button>
         ) : !recommended ? (
-          <Text size="xs" c="dimmed">No reviews yet</Text>
+          <Text size="xs" c="dimmed">暂无书评</Text>
         ) : null}
 
         <Stack gap={2}>
           <Text size="xs" fw={600} c="dimmed" tt="uppercase">
-            {recommended ? 'Why recommended' : 'Summary'}
+            {recommended ? '推荐理由' : '内容简介'}
           </Text>
           {recommended ? (
-            <Text size="xs" c="dimmed" lineClamp={2}>{recommendReason || 'Popular among library users'}</Text>
+            <Text size="xs" c="dimmed" lineClamp={2}>{/[\u4e00-\u9fff]/.test(recommendReason) ? recommendReason : '馆藏精选'}</Text>
           ) : isLongSummary(summary) ? (
             <Button variant="subtle" size="compact-xs" px={0} justify="flex-start" onClick={() => onOpenDetail?.(book, 'summary')}>
               <Text size="xs" c="dimmed" lineClamp={3} ta="left">{summary}</Text>
@@ -98,7 +98,7 @@ export const BookCard = ({
             </Button>
           ) : null}
           <Button size="xs" disabled={!borrowable} onClick={() => onBorrow?.(book)} ml={recommended ? 0 : 'auto'}>
-            {borrowable ? 'Borrow' : 'Unavailable'}
+            {borrowable ? '借阅' : '已借完'}
           </Button>
         </Group>
       </Stack>

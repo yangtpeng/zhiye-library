@@ -496,13 +496,13 @@ public class BookController {
             @RequestParam(required = false) List<String> genres,
             @RequestParam String description,
             @RequestParam(required = false) Integer quantity,
-            @RequestPart("file") MultipartFile file,
+            @RequestPart(value = "file", required = false) MultipartFile file,
             @RequestPart(value = "coverImage", required = false) MultipartFile coverImage,
             @AuthenticationPrincipal LibraryPrincipal principal) throws IOException {
 
         Long librarianId = requireLibrarianId(principal);
 
-        String validationError = validateLibrarianBookInput(title, genres, description, file, coverImage);
+        String validationError = validateLibrarianBookUpdate(title, genres, description, file, coverImage, null);
         if (validationError != null) {
             throw new IllegalArgumentException(validationError);
         }
@@ -510,7 +510,7 @@ public class BookController {
         User librarian = userRepository.findById(librarianId)
                 .orElseThrow(() -> new NotFoundException("Librarian not found: " + librarianId));
 
-        PreparedBookFile preparedFile = fileStorageService.prepareMultipartFile(file);
+        PreparedBookFile preparedFile = file == null || file.isEmpty() ? null : fileStorageService.prepareMultipartFile(file);
         PreparedBookFile preparedCoverImage = (coverImage != null && !coverImage.isEmpty())
                 ? fileStorageService.prepareMultipartFile(coverImage)
                 : null;
@@ -530,14 +530,16 @@ public class BookController {
         // Safe direct write: the book row does not exist yet, so nothing can be borrowing it.
         book.setQuantity(safeQuantity(quantity));
         book.setSource(Book.BookSource.LIBRARIAN_MANUAL);
-        fileStorageService.attachPreparedFileToBook(book, preparedFile);
+        if (preparedFile != null) fileStorageService.attachPreparedFileToBook(book, preparedFile);
         if (preparedCoverImage != null) {
             fileStorageService.attachPreparedCoverImageToBook(book, preparedCoverImage);
         }
 
         Book saved = bookRepository.save(book);
-        saved.setFilePath(fileStorageService.buildBookFileReference(saved.getId()));
-        bookRepository.save(saved);
+        if (preparedFile != null) {
+            saved.setFilePath(fileStorageService.buildBookFileReference(saved.getId()));
+            bookRepository.save(saved);
+        }
 
         recordBookChange(saved.getId(), librarianId, "CREATE", null, saved);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
@@ -595,7 +597,7 @@ public class BookController {
 
         refreshQuantityFromDatabase(book);
         Book saved = bookRepository.save(book);
-        if (saved.getFilePath() == null || saved.getFilePath().isBlank()) {
+        if (saved.isFileStored() && (saved.getFilePath() == null || saved.getFilePath().isBlank())) {
             saved.setFilePath(fileStorageService.buildBookFileReference(saved.getId()));
             bookRepository.save(saved);
         }
@@ -1056,7 +1058,6 @@ public class BookController {
         if (title.trim().length() > 255) return "Title must not exceed 255 characters";
         if (genres == null || genres.isEmpty()) return "Select at least one genre";
         if (description == null || description.trim().isEmpty()) return "Description is required";
-        if (description.trim().length() < 50) return "Description must be at least 50 characters";
         if (description.trim().length() > 5000) return "Description must not exceed 5000 characters";
         if (genres != null && String.join(",", genres).length() > 500) {
             return "Selected genres exceed the maximum allowed length";

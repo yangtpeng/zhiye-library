@@ -92,7 +92,7 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
       await borrowService.returnBook(record.id)
       if (reader.readerRecord?.id === record.id) reader.closeReader()
       setSelectedIds((prev) => prev.filter((id) => id !== record.id))
-      notifications.show({ color: 'green', message: `Returned "${record.book?.title || 'book'}" successfully.` })
+      notifications.show({ color: 'green', message: `已归还《${record.book?.title || '图书'}》。` })
       await loadRecords()
     } catch (err) {
       notifications.show({ color: 'red', message: err?.message || 'Failed to return book' })
@@ -125,7 +125,7 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
   const columns = [
     {
       key: 'book',
-      label: 'Book',
+      label: '书名',
       render: (record) => (
         <Group gap="sm" wrap="nowrap">
           <AuthImage path={record.book?.id ? coverPath(record.book.id) : null} kind="cover" name={record.book?.title} width={36} height={48} />
@@ -138,7 +138,7 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
     },
     {
       key: 'status',
-      label: 'Status',
+      label: '状态',
       render: (record) => {
         const daysLeft = getDaysUntilDue(record)
         const expired = isExpired(record)
@@ -147,9 +147,9 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
         const dueSoon = isBorrowed && !expired && daysLeft !== null && daysLeft <= 3 && daysLeft >= 0
         return (
           <Stack gap={2}>
-            <Badge color={statusColor(record.status)}>{record.status || '-'}</Badge>
-            {expired ? <Text size="xs" c="red">Expired — will be auto-returned.</Text> : null}
-            {!expired && overdue ? <Text size="xs" c="red">Overdue! Please return it immediately.</Text> : null}
+            <Badge color={statusColor(record.status)}>{isBorrowed ? '借阅中' : '已归还'}</Badge>
+            {expired ? <Text size="xs" c="red">已到期，请及时归还。</Text> : null}
+            {!expired && overdue ? <Text size="xs" c="red">已逾期，请尽快归还。</Text> : null}
             {!expired && dueSoon ? (
               <Text size="xs" c="orange">{daysLeft === 0 ? 'Due today!' : `Due in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}.`}</Text>
             ) : null}
@@ -157,19 +157,19 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
         )
       },
     },
-    { key: 'borrowedDate', label: 'Borrowed', render: (record) => formatDateTime(record.borrowedDate) },
-    { key: 'dueDate', label: 'Due', render: (record) => { const d = getDueDate(record); return d ? d.toLocaleDateString() : '-' } },
+    { key: 'borrowedDate', label: '借出日期', render: (record) => formatDateTime(record.borrowedDate) },
+    { key: 'dueDate', label: '到期日', render: (record) => { const d = getDueDate(record); return d ? d.toLocaleDateString() : '-' } },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '操作',
       render: (record) => {
         const isBorrowed = (record.status || '').toUpperCase() === 'BORROWED'
         const expired = isExpired(record)
         return (
           <Group gap="xs" wrap="nowrap">
-            <Button size="compact-xs" variant="default" disabled={!isBorrowed || expired} onClick={() => reader.openReader(record)}>Read Book</Button>
-            <Button size="compact-xs" disabled={!isBorrowed} onClick={() => handleReturnBook(record)}>Return</Button>
-            <Button size="compact-xs" variant="subtle" onClick={() => setReviewRecord(record)}>Write a Review</Button>
+            {record.book?.filePath && <Button size="compact-xs" variant="default" disabled={!isBorrowed || expired} onClick={() => reader.openReader(record)}>在线阅读</Button>}
+            <Button size="compact-xs" disabled={!isBorrowed} onClick={() => handleReturnBook(record)}>归还</Button>
+            <Button size="compact-xs" variant="subtle" onClick={() => setReviewRecord(record)}>写书评</Button>
           </Group>
         )
       },
@@ -179,30 +179,30 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
   return (
     <Stack gap="md">
       <Group justify="space-between">
-        <Title order={3}>Borrowed Books</Title>
-        <Text size="sm" c="dimmed">Active: {records.length}</Text>
+        <Title order={3}>我的借阅</Title>
+        <Text size="sm" c="dimmed">在借 {records.length}</Text>
       </Group>
 
       <SearchToolbar
         value={query}
         onChange={setQuery}
-        placeholder="Search borrowed books by title, author, or genre"
+        placeholder="搜索书名、作者或分类"
         actions={(
           <>
-            <Button variant="default" onClick={() => loadRecords(true)} loading={loading}>Refresh</Button>
+            <Button variant="default" onClick={() => loadRecords(true)} loading={loading}>刷新</Button>
             {selectedIds.length > 0 ? (
               <Button color="red" onClick={() => setConfirmBulkReturn(true)} loading={bulkReturning}>
-                Return Selected ({selectedIds.length})
+                批量归还 ({selectedIds.length})
               </Button>
             ) : null}
           </>
         )}
       >
         <Select
-          label="Status"
+          label="状态"
           value={status}
           onChange={(value) => setStatus(value || 'ALL')}
-          data={[{ value: 'ALL', label: 'All Active' }, { value: 'BORROWED', label: 'Borrowed' }]}
+          data={[{ value: 'ALL', label: '全部在借' }, { value: 'BORROWED', label: '借阅中' }]}
           w={160}
           allowDeselect={false}
         />
@@ -211,13 +211,13 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
       {loading ? (
         <Skeleton height={280} radius="sm" />
       ) : filtered.length === 0 ? (
-        <EmptyState icon={IconBookmark} title="No borrowed books found" />
+        <EmptyState icon={IconBookmark} title="暂无在借图书" />
       ) : (
         <DataTable
           columns={columns}
           rows={filtered}
           selection={{ selected: selectedIds, onChange: setSelectedIds }}
-          emptyLabel="No borrowed books found."
+          emptyLabel="暂无在借图书."
         />
       )}
 
@@ -225,9 +225,9 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
         opened={confirmBulkReturn}
         onClose={() => setConfirmBulkReturn(false)}
         onConfirm={handleReturnSelected}
-        title="Return selected books?"
-        message={`Return ${selectedIds.length} selected book(s)?`}
-        confirmLabel="Return"
+        title="确认归还所选图书？"
+        message={`将归还所选的 ${selectedIds.length} 本书。`}
+        confirmLabel="归还"
         loading={bulkReturning}
       />
 
@@ -259,7 +259,7 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
       {reviewRecord ? (
         <BookReviewModal
           bookId={reviewRecord.book?.id}
-          bookTitle={reviewRecord.book?.title || 'Book'}
+          bookTitle={reviewRecord.book?.title || '书名'}
           userId={userId}
           existingReview={null}
           onClose={() => setReviewRecord(null)}

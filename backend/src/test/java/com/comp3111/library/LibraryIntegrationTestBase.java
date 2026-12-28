@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * One Postgres container and one Spring context shared by every integration test —
  * the property set is identical across subclasses so the context is cached and reused.
- * Accounts are always minted through the real register + login endpoints.
+ * Librarians are provisioned directly. All roles use the real login endpoints.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 abstract class LibraryIntegrationTestBase {
@@ -77,7 +77,22 @@ abstract class LibraryIntegrationTestBase {
         return key + "-" + getClass().getSimpleName().toLowerCase(Locale.ROOT) + "-" + RUN_ID;
     }
 
+    @Autowired
+    private com.comp3111.library.repository.UserRepository fixtureUsers;
+
+    @Autowired
+    private org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder encoder;
+
     protected long register(String key, String role) {
+        if ("LIBRARIAN".equals(role)) {
+            var user = new com.comp3111.library.model.User();
+            user.setUsername(username(key));
+            user.setEmail(username(key) + "@library.local");
+            user.setFullName("Test Librarian");
+            user.setPassword(encoder.encode(PASSWORD));
+            user.setRole(role);
+            return fixtureUsers.save(user).getId();
+        }
         ResponseEntity<String> response = post("/api/auth/register", registration(username(key), role), null);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return json(response).get("userId").asLong();

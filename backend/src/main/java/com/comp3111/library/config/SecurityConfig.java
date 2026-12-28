@@ -63,6 +63,8 @@ public class SecurityConfig {
 
     private void applyAuthorizationMatrix(HttpSecurity http) throws Exception {
         http.authorizeRequests()
+            .antMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/favicon.svg",
+                    "/student", "/author", "/librarian", "/student/login", "/author/login", "/librarian/login").permitAll()
             .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
             .antMatchers(HttpMethod.POST,
@@ -95,6 +97,7 @@ public class SecurityConfig {
                     "/api/reviews/*/reply",
                     "/api/reviews/*/flag")).hasRole(AUTHOR)
 
+            .antMatchers("/api/agent", "/api/agent/**").hasAnyRole(STUDENT, STAFF, LIBRARIAN)
             .antMatchers(orTrailingSlash("/api/borrow")).hasAnyRole(STUDENT, STAFF)
             .antMatchers("/api/return", "/api/return/**",
                     "/api/borrowing-records/user", "/api/borrowing-records/user/**",

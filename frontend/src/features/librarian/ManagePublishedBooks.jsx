@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Badge, Button, Group, Select, Skeleton, Stack, Text, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { IconPlus, IconRefresh } from '@tabler/icons-react'
+import { IconPlus, IconRefresh, IconBooks, IconStack2, IconAlertCircle } from '@tabler/icons-react'
 import { bookService, librarianService } from '../../services'
 import { ApiError } from '../../services/api'
 import { DataTable } from '../../components/common/DataTable.jsx'
@@ -14,23 +14,24 @@ import { BookFormModal } from './BookFormModal.jsx'
 import { BookHistoryModal } from './BookHistoryModal.jsx'
 import { BulkDeleteBooksModal, BulkEditBooksModal } from './BookBulkModals.jsx'
 
+const states = { APPROVED: '已上架', PENDING: '待审核', REJECTED: '未通过' }
 const STATUS_OPTIONS = ['APPROVED', 'PENDING', 'REJECTED']
 const SOURCE_OPTIONS = [
-  { value: 'ALL', label: 'All Sources' },
-  { value: 'AUTHOR_SUBMISSION', label: 'Author Submissions' },
-  { value: 'LIBRARIAN_MANUAL', label: 'Librarian Added' },
-  { value: 'REQUEST_DOWNLOAD', label: 'Downloaded' },
+  { value: 'ALL', label: '全部来源' },
+  { value: 'AUTHOR_SUBMISSION', label: '作者投稿' },
+  { value: 'LIBRARIAN_MANUAL', label: '馆员录入' },
+  { value: 'REQUEST_DOWNLOAD', label: '下载入库' },
 ]
 
 const notifyError = (err, fallback) => {
   notifications.show({
-    title: 'Something went wrong',
+    title: '操作失败',
     message: err instanceof ApiError ? err.message : fallback,
     color: 'red',
   })
 }
 
-const notifySuccess = (message) => notifications.show({ title: 'Done', message, color: 'green' })
+const notifySuccess = (message) => notifications.show({ title: '操作完成', message, color: 'green' })
 
 /** Full catalog CRUD for the librarian: filters, bulk ops, and per-book actions. */
 export const ManagePublishedBooks = () => {
@@ -110,7 +111,7 @@ export const ManagePublishedBooks = () => {
     setBulkLoading(true)
     try {
       await bookService.deleteLibrarianBook(deleteBook.id)
-      notifySuccess('Book deleted successfully.')
+      notifySuccess('图书已删除。')
       setDeleteBook(null)
       await loadBooks()
     } catch (err) {
@@ -124,12 +125,12 @@ export const ManagePublishedBooks = () => {
     setBulkLoading(true)
     try {
       await bookService.bulkDeleteBooks(selectedIds)
-      notifySuccess('Bulk delete completed.')
+      notifySuccess('批量删除 completed.')
       setBulkDeleteOpen(false)
       setSelectedIds([])
       await loadBooks()
     } catch (err) {
-      notifyError(err, 'Bulk delete failed.')
+      notifyError(err, '批量删除 failed.')
     } finally {
       setBulkLoading(false)
     }
@@ -151,20 +152,20 @@ export const ManagePublishedBooks = () => {
   }
 
   const columns = [
-    { key: 'title', label: 'Title', render: (b) => <Text fw={600} size="sm">{b.title}</Text> },
-    { key: 'author', label: 'Author', render: (b) => b.author || 'Unknown' },
-    { key: 'genre', label: 'Genre', render: (b) => b.genre || 'Uncategorized' },
-    { key: 'status', label: 'Status', render: (b) => <Badge color={statusColor(b.status)}>{b.status}</Badge> },
-    { key: 'source', label: 'Source', render: (b) => <Badge color="gray">{b.source || 'AUTHOR_SUBMISSION'}</Badge> },
-    { key: 'quantity', label: 'Quantity' },
+    { key: 'title', label: '书名', render: (b) => <Text fw={600} size="sm">{b.title}</Text> },
+    { key: 'author', label: '作者', render: (b) => b.author || 'Unknown' },
+    { key: 'genre', label: '分类', render: (b) => b.genre || 'Uncategorized' },
+    { key: 'status', label: '状态', render: (b) => <Badge color={statusColor(b.status)}>{states[b.status]}</Badge> },
+    { key: 'source', label: '来源', render: (b) => <Badge color="gray">{SOURCE_OPTIONS.find((s) => s.value === b.source)?.label || '作者投稿'}</Badge> },
+    { key: 'quantity', label: '可借册数' },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '操作',
       render: (b) => (
         <Group gap={4} wrap="nowrap">
-          <Button size="xs" variant="default" onClick={() => openEdit(b)}>Edit</Button>
-          <Button size="xs" variant="default" onClick={() => setHistoryBook(b)}>History</Button>
-          <Button size="xs" color="red" variant="light" onClick={() => setDeleteBook(b)}>Delete</Button>
+          <Button size="xs" variant="default" onClick={() => openEdit(b)}>编辑</Button>
+          <Button size="xs" variant="default" onClick={() => setHistoryBook(b)}>变更记录</Button>
+          <Button size="xs" color="red" variant="light" onClick={() => setDeleteBook(b)}>删除</Button>
         </Group>
       ),
     },
@@ -173,27 +174,39 @@ export const ManagePublishedBooks = () => {
   return (
     <Stack gap="md">
       <PageHeader
-        title="Manage published books"
-        description="Add, edit, or remove books across the entire catalog."
+        title="图书管理"
+
         actions={(
           <Group gap="xs">
             <Button variant="default" leftSection={<IconRefresh size={16} stroke={1.5} />} onClick={loadBooks}>
-              Refresh
+              刷新
             </Button>
-            <Button leftSection={<IconPlus size={16} stroke={1.5} />} onClick={openAdd}>Add book</Button>
+            <Button leftSection={<IconPlus size={16} stroke={1.5} />} onClick={openAdd}>新书入库</Button>
           </Group>
         )}
       />
 
+      <div className="inventory">
+        {[
+          [IconBooks, '匹配书目', books.length, '种', 'forest'],
+          [IconStack2, '可借库存', books.reduce((sum, b) => sum + (b.status === 'APPROVED' ? b.quantity : 0), 0), '册', 'blue'],
+          [IconAlertCircle, '余量不超过 2 册', books.filter((b) => b.status === 'APPROVED' && b.quantity <= 2).length, '种', 'orange'],
+        ].map(([Icon, title, value, unit, color]) => (
+          <div key={title}>
+            <Icon size={24} stroke={1.7} color={'var(--mantine-color-' + color + '-6)'} />
+            <div><Text size="xs" c="dimmed">{title}</Text><strong>{loading ? '…' : value}</strong> {unit}</div>
+          </div>
+        ))}
+      </div>
       <SearchToolbar
         value={filters.query}
         onChange={(value) => setFilters((prev) => ({ ...prev, query: value }))}
-        placeholder="Search title, author, genre"
+        placeholder="搜索书名、作者或分类"
       >
         <Select
           value={filters.status}
           onChange={(value) => setFilters((prev) => ({ ...prev, status: value || 'ALL' }))}
-          data={[{ value: 'ALL', label: 'All Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
+          data={[{ value: 'ALL', label: '全部状态' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: states[s] }))]}
           allowDeselect={false}
           w={140}
         />
@@ -207,35 +220,35 @@ export const ManagePublishedBooks = () => {
         <TextInput
           value={filters.genre}
           onChange={(e) => setFilters((prev) => ({ ...prev, genre: e.currentTarget.value }))}
-          placeholder="Filter by genre"
+          placeholder="按分类筛选"
           w={160}
         />
         <TextInput
           value={filters.author}
           onChange={(e) => setFilters((prev) => ({ ...prev, author: e.currentTarget.value }))}
-          placeholder="Filter by author"
+          placeholder="按作者筛选"
           w={160}
         />
       </SearchToolbar>
 
       {selectedIds.length > 0 ? (
         <Group gap="xs">
-          <Text size="sm" c="dimmed">{selectedIds.length} selected</Text>
-          <Button size="xs" variant="default" onClick={() => setBulkEditOpen(true)}>Bulk edit</Button>
-          <Button size="xs" color="red" variant="light" onClick={() => setBulkDeleteOpen(true)}>Bulk delete</Button>
+          <Text size="sm" c="dimmed">{selectedIds.length} 本已选</Text>
+          <Button size="xs" variant="default" onClick={() => setBulkEditOpen(true)}>批量编辑</Button>
+          <Button size="xs" color="red" variant="light" onClick={() => setBulkDeleteOpen(true)}>批量删除</Button>
         </Group>
       ) : null}
 
       {loading ? (
         <Skeleton height={280} radius="sm" />
       ) : filteredBooks.length === 0 ? (
-        <EmptyState title="No books found" description="Try a different search or filter combination." />
+        <EmptyState title="未找到图书" description="请更换关键词或筛选条件。" />
       ) : (
         <DataTable
           columns={columns}
           rows={filteredBooks}
           selection={{ selected: selectedIds, onChange: setSelectedIds }}
-          emptyLabel="No books found."
+          emptyLabel="未找到图书."
         />
       )}
 
@@ -256,9 +269,9 @@ export const ManagePublishedBooks = () => {
         onConfirm={handleDelete}
         loading={bulkLoading}
         danger
-        title="Delete book"
-        confirmLabel="Delete"
-        message={`Delete "${deleteBook?.title}"? This cannot be undone.`}
+        title="删除图书"
+        confirmLabel="删除"
+        message={`确认删除《${deleteBook?.title}》？删除后无法撤销。`}
       />
 
       <BulkEditBooksModal

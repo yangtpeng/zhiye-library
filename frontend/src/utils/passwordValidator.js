@@ -9,7 +9,7 @@ export const validatePassword = (password) => {
   if (!password || password.length === 0) {
     return {
       isValid: false,
-      message: 'Password is required',
+      message: '请输入密码',
       strength: 0
     }
   }
@@ -18,31 +18,31 @@ export const validatePassword = (password) => {
   let strengthScore = 0
 
   if (password.length < 8) {
-    errors.push('At least 8 characters')
+    errors.push('至少 8 个字符')
   } else {
     strengthScore += 1
   }
 
   if (!/[A-Z]/.test(password)) {
-    errors.push('One uppercase letter')
+    errors.push('一个大写字母')
   } else {
     strengthScore += 1
   }
 
   if (!/[a-z]/.test(password)) {
-    errors.push('One lowercase letter')
+    errors.push('一个小写字母')
   } else {
     strengthScore += 1
   }
 
   if (!/\d/.test(password)) {
-    errors.push('One digit')
+    errors.push('一个数字')
   } else {
     strengthScore += 1
   }
 
   if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
-    errors.push('One special character (!@#$%^&* etc)')
+    errors.push('一个特殊符号')
   } else {
     strengthScore += 1
   }
@@ -50,7 +50,7 @@ export const validatePassword = (password) => {
   if (errors.length === 0) {
     return {
       isValid: true,
-      message: 'Strong password',
+      message: '密码强度很好',
       strength: 5,
       requirements: []
     }
@@ -58,7 +58,7 @@ export const validatePassword = (password) => {
 
   return {
     isValid: false,
-    message: `Password must have: ${errors.join(', ')}`,
+    message: `密码还需要：${errors.join('、')}`,
     strength: strengthScore,
     requirements: errors
   }
@@ -71,19 +71,19 @@ export const validatePassword = (password) => {
 export const getPasswordStrengthFeedback = (strength) => {
   switch (strength) {
     case 0:
-      return { color: 'red', label: 'Very Weak', percent: 20 }
+      return { color: 'red', label: '很弱', percent: 20 }
     case 1:
-      return { color: 'orange', label: 'Weak', percent: 40 }
+      return { color: 'orange', label: '较弱', percent: 40 }
     case 2:
-      return { color: 'amber', label: 'Fair', percent: 60 }
+      return { color: 'amber', label: '一般', percent: 60 }
     case 3:
-      return { color: 'green', label: 'Good', percent: 80 }
+      return { color: 'green', label: '较好', percent: 80 }
     case 4:
-      return { color: 'green', label: 'Very Good', percent: 90 }
+      return { color: 'green', label: '很好', percent: 90 }
     case 5:
-      return { color: 'forest', label: 'Strong', percent: 100 }
+      return { color: 'forest', label: '很强', percent: 100 }
     default:
-      return { color: 'gray', label: 'Unknown', percent: 0 }
+      return { color: 'gray', label: '未检测', percent: 0 }
   }
 }
 

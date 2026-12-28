@@ -4,11 +4,11 @@ import { IconCheck, IconX } from '@tabler/icons-react'
 import { getPasswordStrengthFeedback, validatePassword } from '../../utils/passwordValidator'
 
 const REQUIREMENTS = [
-  { re: /.{8,}/, label: 'At least 8 characters' },
-  { re: /[A-Z]/, label: 'One uppercase letter' },
-  { re: /[a-z]/, label: 'One lowercase letter' },
-  { re: /\d/, label: 'One digit' },
-  { re: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/, label: 'One special character' },
+  { re: /.{8,}/, label: '至少 8 个字符' },
+  { re: /[A-Z]/, label: '包含一个大写字母' },
+  { re: /[a-z]/, label: '包含一个小写字母' },
+  { re: /\d/, label: '包含一个数字' },
+  { re: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/, label: '包含一个特殊符号' },
 ]
 
 const RequirementRow = ({ meets, label }) => (
@@ -30,8 +30,8 @@ const RequirementRow = ({ meets, label }) => (
  * the field is focused.
  */
 export const PasswordStrengthInput = ({
-  label = 'Password',
-  placeholder = 'Min 8 chars, uppercase, lowercase, digit, special char',
+  label = '密码',
+  placeholder = '至少 8 位，含大小写字母、数字和特殊符号',
   value,
   onChange,
   error,

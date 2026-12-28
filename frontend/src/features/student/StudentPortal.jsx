@@ -21,18 +21,19 @@ import { MyReviews } from './MyReviews.jsx'
 import { BookRequestForm } from './BookRequestForm.jsx'
 import { StudentNotificationBoard } from './StudentNotificationBoard.jsx'
 import { StudentManageProfile } from './StudentManageProfile.jsx'
+import { LibraryAgent } from './LibraryAgent.jsx'
 
 const ReadingHistory = lazy(() => import('./ReadingHistory.jsx'))
 
 const SESSION_KEY = PORTAL_SESSION_KEYS.student
 
 const NAV_ITEMS = [
-  { value: 'available', label: 'Available Books', icon: IconBooks },
-  { value: 'borrowed', label: 'Borrowed Books', icon: IconBookmark },
-  { value: 'notifications', label: 'Notification Board', icon: IconBell },
-  { value: 'history', label: 'Reading History', icon: IconHistory },
-  { value: 'reviews', label: 'My Reviews', icon: IconStar },
-  { value: 'request', label: 'Request a Book', icon: IconClipboardList },
+  { value: 'available', label: '馆藏检索', icon: IconBooks },
+  { value: 'borrowed', label: '我的借阅', icon: IconBookmark },
+  { value: 'notifications', label: '消息中心', icon: IconBell },
+  { value: 'history', label: '阅读历史', icon: IconHistory },
+  { value: 'reviews', label: '我的书评', icon: IconStar },
+  { value: 'request', label: '图书荐购', icon: IconClipboardList },
 ]
 
 export const StudentPortal = () => {
@@ -52,7 +53,7 @@ export const StudentPortal = () => {
       setActiveTab(session.activeTab || 'available')
       setSelectedBooks(Array.isArray(session.selectedBooks) ? session.selectedBooks : [])
       setOpenReaderRecordId(session.openReaderRecordId || null)
-      notifications.show({ message: 'Recovered your previous session.', autoClose: 3500 })
+      notifications.show({ message: '已恢复上次的借阅页面。', autoClose: 3500 })
     }
     restoredRef.current = true
   }, [])
@@ -86,18 +87,22 @@ export const StudentPortal = () => {
 
   return (
     <PortalShell
-      portalName="Student / Staff portal"
+      portalName="读者工作台"
       navItems={navItems}
       activeTab={activeTab}
       onTabChange={handleTabChange}
       onLogout={handleLogout}
-      headerActions={(
-        <Tooltip label="Manage profile">
-          <ActionIcon variant="default" onClick={() => setShowProfile(true)} aria-label="Manage profile">
+      headerActions={(<>
+      <LibraryAgent userId={userId} onBorrow={(book) => {
+        setActiveTab('available')
+        setSelectedBooks([book])
+      }} />
+        <Tooltip label="账号设置">
+          <ActionIcon variant="default" onClick={() => setShowProfile(true)} aria-label="账号设置">
             <IconSettings size={16} stroke={1.5} />
           </ActionIcon>
         </Tooltip>
-      )}
+      </>)}
     >
       {activeTab === 'available' ? (
         selectedBooks.length > 0 ? (
@@ -105,7 +110,7 @@ export const StudentPortal = () => {
             books={selectedBooks}
             userId={userId}
             onClose={() => setSelectedBooks([])}
-            onSuccess={() => setSelectedBooks([])}
+            onSuccess={() => handleTabChange('borrowed')}
           />
         ) : (
           <AvailableBooks userId={userId} onSelectBooks={setSelectedBooks} />
@@ -134,7 +139,7 @@ export const StudentPortal = () => {
 
       {activeTab === 'request' ? <BookRequestForm userId={userId} /> : null}
 
-      <Modal opened={showProfile} onClose={() => setShowProfile(false)} title="Manage Profile" size="md">
+      <Modal opened={showProfile} onClose={() => setShowProfile(false)} title="账号设置" size="md">
         <StudentManageProfile
           userId={userId}
           fullName={fullName}
@@ -145,6 +150,7 @@ export const StudentPortal = () => {
           onClose={() => setShowProfile(false)}
         />
       </Modal>
+
     </PortalShell>
   )
 }

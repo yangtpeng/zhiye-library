@@ -10,7 +10,7 @@ export const ColorSchemeToggle = ({ variant = 'default' }) => {
   const { setColorScheme } = useMantineColorScheme()
   const computed = useComputedColorScheme('light', { getInitialValueInEffect: true })
   const isDark = computed === 'dark'
-  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme'
+  const label = isDark ? '切换浅色模式' : '切换深色模式'
 
   return (
     <Tooltip label={label}>

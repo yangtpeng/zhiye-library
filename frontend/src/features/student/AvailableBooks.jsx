@@ -42,7 +42,7 @@ export const AvailableBooks = ({ userId, onSelectBooks, onReviewSaved }) => {
         { averageRating: book.averageRating ?? null, reviewCount: book.reviewCount ?? 0 },
       ])))
     } catch {
-      notifications.show({ color: 'red', message: 'Failed to load available books.' })
+      notifications.show({ color: 'red', message: '馆藏加载失败，请稍后重试。' })
     } finally {
       setLoading(false)
     }
@@ -112,49 +112,49 @@ export const AvailableBooks = ({ userId, onSelectBooks, onReviewSaved }) => {
 
   return (
     <Stack gap="lg">
-      <Title order={3}>Available Books</Title>
+      <Title order={3}>全部馆藏</Title>
 
       <SearchToolbar
         value={searchTerm}
         onChange={setSearchTerm}
-        placeholder="Search by title or author..."
+        placeholder="输入书名或作者"
         actions={(
           <Button variant="default" onClick={clearFilters} disabled={!hasActiveFilters}>
-            Clear filters
+            重置筛选
           </Button>
         )}
       >
         <Select
-          label="Genre"
+          label="分类"
           value={genreFilter}
           onChange={(value) => setGenreFilter(value || 'all')}
-          data={[{ value: 'all', label: 'All genres' }, ...PREDEFINED_GENRES.map((g) => ({ value: g, label: g }))]}
+          data={[{ value: 'all', label: '全部分类' }, ...[...new Set([...PREDEFINED_GENRES, ...books.flatMap((b) => normalizeGenres(b.genre))])].map((g) => ({ value: g, label: g }))]}
           w={180}
           allowDeselect={false}
         />
         <Select
-          label="Availability"
+          label="借阅状态"
           value={availabilityFilter}
           onChange={(value) => setAvailabilityFilter(value || 'all')}
           data={[
-            { value: 'all', label: 'All books' },
-            { value: 'available', label: 'Available' },
-            { value: 'limited', label: 'Limited availability' },
-            { value: 'unavailable', label: 'Unavailable' },
+            { value: 'all', label: '全部状态' },
+            { value: 'available', label: '充足' },
+            { value: 'limited', label: '余量较少' },
+            { value: 'unavailable', label: '已借完' },
           ]}
           w={180}
           allowDeselect={false}
         />
-        <TextInput label="Published from" type="date" value={publishedFrom} onChange={(e) => setPublishedFrom(e.currentTarget.value)} w={160} />
-        <TextInput label="Published to" type="date" value={publishedTo} onChange={(e) => setPublishedTo(e.currentTarget.value)} w={160} />
+        <TextInput label="出版日期起" type="date" value={publishedFrom} onChange={(e) => setPublishedFrom(e.currentTarget.value)} w={160} />
+        <TextInput label="出版日期止" type="date" value={publishedTo} onChange={(e) => setPublishedTo(e.currentTarget.value)} w={160} />
       </SearchToolbar>
 
-      {recommendations.length > 0 ? (
+      {!hasActiveFilters && recommendations.length > 0 ? (
         <Stack gap="xs">
-          <Title order={4}>Recommended For You</Title>
-          <Text size="xs" c="dimmed">Based on your borrowing history and library popularity.</Text>
+          <Title order={4}>推荐阅读</Title>
+          <Text size="xs" c="dimmed">根据借阅记录和馆藏热度推荐</Text>
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="sm">
-            {recommendations.map((item) => (
+            {recommendations.slice(0, 4).map((item) => (
               <BookCard
                 key={`rec-${item.bookId}`}
                 recommended
@@ -169,15 +169,15 @@ export const AvailableBooks = ({ userId, onSelectBooks, onReviewSaved }) => {
 
       <Group justify="space-between" wrap="wrap">
         <Checkbox
-          label="Select all"
+          label="全选"
           checked={allBorrowableSelected}
           onChange={toggleSelectAll}
           disabled={borrowableBooks.length === 0}
         />
         <Group gap="xs">
-          <Text size="sm" c="dimmed">Selected {selectedBooks.length} · Available {borrowableBooks.length}</Text>
+          <Text size="sm" c="dimmed">已选 {selectedBooks.length} 本 · 可借 {borrowableBooks.length} 本</Text>
           <Button onClick={handleBorrowSelected} disabled={selectedBooks.length === 0}>
-            Borrow selected
+            借阅所选
           </Button>
         </Group>
       </Group>
@@ -189,8 +189,8 @@ export const AvailableBooks = ({ userId, onSelectBooks, onReviewSaved }) => {
       ) : filteredBooks.length === 0 ? (
         <EmptyState
           icon={IconBooks}
-          title="No books to show"
-          description={hasActiveFilters ? 'No books match your search or filters.' : 'No books available at the moment.'}
+          title="暂无图书"
+          description={hasActiveFilters ? '没有匹配的图书。' : '当前馆藏为空。'}
         />
       ) : (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="sm">

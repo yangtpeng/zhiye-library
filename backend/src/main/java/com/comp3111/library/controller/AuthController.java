@@ -37,7 +37,7 @@ import java.util.Set;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private static final Set<String> ALLOWED_ROLES = Set.of("STUDENT", "STAFF", "AUTHOR", "LIBRARIAN");
+    private static final Set<String> ALLOWED_ROLES = Set.of("STUDENT", "STAFF", "AUTHOR");
     private static final long MAX_AVATAR_BYTES = 2L * 1024 * 1024;
 
     @Autowired
@@ -299,7 +299,7 @@ public class AuthController {
         }
         String normalized = rawRole.trim().toUpperCase(Locale.ROOT);
         if (!ALLOWED_ROLES.contains(normalized)) {
-            throw new IllegalArgumentException("Role must be one of STUDENT, STAFF, AUTHOR, LIBRARIAN");
+            throw new IllegalArgumentException("仅学生、教职工和作者可自行注册");
         }
         return normalized;
     }

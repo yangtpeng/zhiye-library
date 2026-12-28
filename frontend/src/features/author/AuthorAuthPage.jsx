@@ -3,11 +3,11 @@ import { PortalAuthPage } from '../auth/PortalAuthPage.jsx'
 
 export const AuthorAuthPage = () => (
   <PortalAuthPage
-    title="Author sign in"
-    loginDescription="Submit books for approval and track their performance."
+    title="作者登录"
+    loginDescription="提交书稿，跟进审核进度，并查看作品表现。"
     loginFn={authAPI.loginAuthor}
     acceptedRoles={['AUTHOR']}
-    wrongRoleMessage="Only authors can login here"
+    wrongRoleMessage="此入口仅允许作者登录"
     registrationVariant="author"
   />
 )
