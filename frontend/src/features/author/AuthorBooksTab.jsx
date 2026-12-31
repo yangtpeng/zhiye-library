@@ -10,10 +10,10 @@ import { BookEditModal } from './BookEditModal.jsx'
 import { BookDeleteDialog, BulkDeleteDialog } from './BookDeleteDialog.jsx'
 import { isDeletableStatus, plural } from './authorUtils.js'
 
-const notifyError = (message) => notifications.show({ title: 'Action failed', message, color: 'red', withBorder: true })
+const notifyError = (message) => notifications.show({ title: '操作失败', message, color: 'red', withBorder: true })
 const notifySuccess = (message) => notifications.show({ message, color: 'green', withBorder: true })
 
-/** "My Books": the three status sections, the bulk toolbar and every book dialog. */
+/** "我的图书": the three status sections, the bulk toolbar and every book dialog. */
 export const AuthorBooksTab = ({
   authorId,
   books,
@@ -33,7 +33,7 @@ export const AuthorBooksTab = ({
   const [deleteBook, setDeleteBook] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [bulkLoading, setBulkLoading] = useState(false)
-  const [previewFile, setPreviewFile] = useState(null)
+  const [previewFile, setPreview图书文件] = useState(null)
 
   const pendingBooks = useMemo(() => books.filter((book) => String(book.status || '').toUpperCase() === 'PENDING'), [books])
   const approvedBooks = useMemo(() => books.filter((book) => String(book.status || '').toUpperCase() === 'APPROVED'), [books])
@@ -69,12 +69,12 @@ export const AuthorBooksTab = ({
       await bookService.deleteAuthorBook(authorId, deleteBook.id)
       onSelectionChange(selectedBookIds.filter((id) => id !== deleteBook.id))
       if (detailBookId === deleteBook.id) onDetailChange(null)
-      notifySuccess('Book deleted successfully.')
+      notifySuccess('图书已删除。')
       onDeletionNotification(`Book "${deleteBook.title}" was deleted.`)
       setDeleteBook(null)
       await reload()
     } catch (err) {
-      notifyError(err?.message || 'Failed to delete book')
+      notifyError(err?.message || '删除图书失败')
     } finally {
       setDeleteLoading(false)
     }
@@ -101,7 +101,7 @@ export const AuthorBooksTab = ({
           : ''
 
         if (deletedCount === 0 && failedCount === 1) {
-          notifyError('Book is currently being borrowed, cannot be deleted.')
+          notifyError('图书正在被借阅，暂时不能删除。')
         } else if (reasons) {
           notifyError(`Some books could not be deleted:\n${reasons}`)
         } else {
@@ -117,7 +117,7 @@ export const AuthorBooksTab = ({
       onSelectionChange([])
       await reload()
     } catch (err) {
-      notifyError(err?.message || 'Failed to bulk delete books')
+      notifyError(err?.message || '批量删除图书失败')
     } finally {
       setBulkLoading(false)
     }
@@ -138,13 +138,13 @@ export const AuthorBooksTab = ({
               <Group justify="space-between" wrap="wrap" gap="sm">
                 <Group gap="md">
                   <Checkbox
-                    label="Select All"
+                    label="全选"
                     checked={allSelected}
                     disabled={loading || selectableIds.length === 0}
                     onChange={toggleSelectAll}
                   />
                   <Text size="sm" c="dimmed">
-                    Selected: {selectedBookIds.length}
+                    已选择：{selectedBookIds.length}
                   </Text>
                 </Group>
                 <Button
@@ -154,39 +154,39 @@ export const AuthorBooksTab = ({
                   disabled={selectedBookIds.length === 0 || loading}
                   onClick={() => onBulkDeleteOpenChange(true)}
                 >
-                  Delete Selected
+                  删除所选
                 </Button>
               </Group>
             </Paper>
 
             <BookListSection
-              title="Submitted Books (Pending Review)"
+              title="已提交图书（待审核）"
               books={pendingBooks}
               maxVisible={3}
               loading={loading}
-              emptyMessage="No pending submissions."
+              emptyMessage="暂无待审核稿件。"
               selectedBookIds={selectedBookIds}
               onToggleSelect={toggleSelect}
               onOpen={(book) => onDetailChange(book.id)}
             />
 
             <BookListSection
-              title="Rejected Books"
+              title="已拒绝图书"
               books={rejectedBooks}
               maxVisible={3}
               loading={loading}
-              emptyMessage="No rejected books."
+              emptyMessage="暂无被拒绝图书。"
               selectedBookIds={selectedBookIds}
               onToggleSelect={toggleSelect}
               onOpen={(book) => onDetailChange(book.id)}
             />
 
             <BookListSection
-              title="Published / Accepted Books"
+              title="已发布 / 已通过图书"
               books={approvedBooks}
               maxVisible={8}
               loading={loading}
-              emptyMessage="No accepted books yet."
+              emptyMessage="暂无已通过图书。"
               selectedBookIds={selectedBookIds}
               onToggleSelect={toggleSelect}
               onOpen={(book) => onDetailChange(book.id)}
@@ -202,7 +202,7 @@ export const AuthorBooksTab = ({
         onClose={() => onDetailChange(null)}
         onEdit={(book) => setEditBook(book)}
         onDelete={(book) => setDeleteBook(book)}
-        onPreview={(book) => setPreviewFile({ title: book.title, filePath: book.filePath })}
+        onPreview={(book) => setPreview图书文件({ title: book.title, filePath: book.filePath })}
       />
 
       {editBook ? (
@@ -231,7 +231,7 @@ export const AuthorBooksTab = ({
 
       <PDFPreviewModal
         isOpen={Boolean(previewFile)}
-        onClose={() => setPreviewFile(null)}
+        onClose={() => setPreview图书文件(null)}
         filePath={previewFile?.filePath}
         bookTitle={previewFile?.title}
       />

@@ -4,7 +4,7 @@ import { IconAlertCircle } from '@tabler/icons-react'
 import apiClient from '../../services/api'
 
 /**
- * Read-only PDF preview. `filePath` is either a `blob:` URL from a local File
+ * Read-only PDF preview. `filePath` is either a `blob:` URL from a local 图书文件
  * (upload previews) or a server file path streamed as an authenticated blob.
  */
 export const PDFPreviewModal = ({ isOpen, onClose, filePath, bookTitle }) => {

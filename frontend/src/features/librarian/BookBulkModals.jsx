@@ -23,12 +23,12 @@ export const BulkEditBooksModal = ({ opened, count, onClose, onSubmit, loading }
       onConfirm={handleConfirm}
       loading={loading}
       title="Bulk edit books"
-      confirmLabel="Apply changes"
+      confirmLabel="应用修改"
     >
       <Text size="sm" mb="sm">Apply changes to {count} selected book(s). Leave a field blank to keep it unchanged.</Text>
       <Select
         label="Status (optional)"
-        data={[{ value: '', label: 'No change' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
+        data={[{ value: '', label: '保持不变' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
         value={status}
         onChange={(value) => setStatus(value || '')}
         mb="sm"
@@ -52,8 +52,8 @@ export const BulkDeleteBooksModal = ({ opened, count, onClose, onSubmit, loading
     loading={loading}
     danger
     title="Delete selected books"
-    confirmLabel="Delete selected"
-    message={`Delete ${count} selected book(s)? This cannot be undone.`}
+    confirmLabel="删除所选图书"
+    message={`确定删除选中的 ${count} 本图书吗？此操作无法撤销。`}
   />
 )
 

@@ -44,8 +44,8 @@ export const BookRequestsPanel = () => {
       setRequests(Array.isArray(res.data?.requests) ? res.data.requests : [])
     } catch (err) {
       notifications.show({
-        title: 'Something went wrong',
-        message: err instanceof ApiError ? err.message : 'Failed to load book requests.',
+        title: '出现问题',
+        message: err instanceof ApiError ? err.message : '图书申请加载失败',
         color: 'red',
       })
     } finally {
@@ -97,7 +97,7 @@ export const BookRequestsPanel = () => {
     const authorCount = {}
     const genreCount = {}
     requests.forEach((req) => {
-      const author = (req.author || 'Unknown').trim()
+      const author = (req.author || '未知').trim()
       authorCount[author] = (authorCount[author] || 0) + 1
       const genres = (req.genre || 'Unspecified').split(',').map((g) => g.trim()).filter(Boolean)
       if (genres.length === 0) genres.push('Unspecified')
@@ -169,8 +169,8 @@ export const BookRequestsPanel = () => {
 
   const buildResultMessage = (data) => {
     const base = data?.summaryGenerated
-      ? 'Downloaded and added to the library.'
-      : 'Downloaded. Summary pending — use Generate Summary in Manage Books.'
+      ? '已下载并加入图书馆。'
+      : '已下载，简介仍在等待生成。请在图书管理中使用“生成简介”。'
     return data?.alternativeUsed && data?.requestedTitle && data?.downloadedTitle
       ? `${base} Alternative used: requested "${data.requestedTitle}", downloaded "${data.downloadedTitle}".`
       : base
@@ -187,7 +187,7 @@ export const BookRequestsPanel = () => {
       await Promise.all([loadRequests(), loadCatalog()])
     } catch (err) {
       const errorObj = {
-        message: err instanceof ApiError ? err.message : 'Download failed. Try manual upload.',
+        message: err instanceof ApiError ? err.message : '下载失败，请改用手动上传。',
         suggestedArxivResults: Array.isArray(err.payload?.suggestedArxivResults) ? err.payload.suggestedArxivResults : [],
       }
       setDownloadError((prev) => ({ ...prev, [req.requestId]: errorObj }))
@@ -227,7 +227,7 @@ export const BookRequestsPanel = () => {
     } catch (err) {
       setDownloadError((prev) => ({
         ...prev,
-        [req.requestId]: { message: err instanceof ApiError ? err.message : 'Failed to resolve with this book.', suggestedArxivResults: [] },
+        [req.requestId]: { message: err instanceof ApiError ? err.message : '暂时无法匹配这本图书。', suggestedArxivResults: [] },
       }))
     } finally {
       finishProgress(req.requestId)
@@ -236,13 +236,13 @@ export const BookRequestsPanel = () => {
 
   return (
     <Stack gap="md">
-      <PageHeader title="Book requests" description="Review and fulfil book requests from students and staff." />
+      <PageHeader title="图书申请" description="查看并处理学生与教职工提交的图书申请。" />
 
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         <Paper p="md" withBorder>
           <Text fw={600} size="sm" mb="xs">Top requested authors</Text>
           {analytics.topAuthors.length === 0 ? (
-            <Text size="sm" c="dimmed">No data yet.</Text>
+            <Text size="sm" c="dimmed">暂无数据。</Text>
           ) : (
             <Stack gap={4}>
               {analytics.topAuthors.map(([author, count]) => (
@@ -257,7 +257,7 @@ export const BookRequestsPanel = () => {
         <Paper p="md" withBorder>
           <Text fw={600} size="sm" mb="xs">Top requested genres</Text>
           {analytics.topGenres.length === 0 ? (
-            <Text size="sm" c="dimmed">No data yet.</Text>
+            <Text size="sm" c="dimmed">暂无数据。</Text>
           ) : (
             <Stack gap={4}>
               {analytics.topGenres.map(([genre, count]) => (
@@ -270,7 +270,7 @@ export const BookRequestsPanel = () => {
           )}
         </Paper>
         <Paper p="md" withBorder>
-          <Text fw={600} size="sm" mb="xs">Summary style</Text>
+          <Text fw={600} size="sm" mb="xs">简介风格</Text>
           <Select
             value={downloadStyle}
             onChange={(value) => setDownloadStyle(value || 'medium')}
@@ -299,10 +299,10 @@ export const BookRequestsPanel = () => {
           value={statusFilter}
           onChange={(value) => setStatusFilter(value || 'PENDING')}
           data={[
-            { value: 'PENDING', label: 'Pending' },
+            { value: 'PENDING', label: '待审核' },
             { value: 'APPROVED', label: 'Approved' },
-            { value: 'REJECTED', label: 'Rejected' },
-            { value: 'ALL', label: 'All' },
+            { value: 'REJECTED', label: '未通过' },
+            { value: 'ALL', label: '全部' },
           ]}
           allowDeselect={false}
           w={150}
@@ -313,10 +313,10 @@ export const BookRequestsPanel = () => {
         <Skeleton height={280} radius="sm" />
       ) : filteredRequests.length === 0 ? (
         <EmptyState
-          title="No book requests"
+          title="暂无图书申请"
           description={requests.length === 0
             ? `No ${statusFilter !== 'ALL' ? statusFilter.toLowerCase() : ''} book requests.`
-            : 'No requests match your search.'}
+            : '没有符合搜索条件的申请。'}
         />
       ) : (
         <>
@@ -342,7 +342,7 @@ export const BookRequestsPanel = () => {
                         </Stack>
                         <Group gap={4}>
                           <StatusBadge status={req.status} />
-                          {req.priority === 'URGENT' ? <Badge color="red">Urgent</Badge> : null}
+                          {req.priority === 'URGENT' ? <Badge color="red">紧急</Badge> : null}
                         </Group>
                       </Group>
 
@@ -413,7 +413,7 @@ export const BookRequestsPanel = () => {
                           style={{ flex: 1 }}
                         />
                         <Button size="xs" disabled={!!progress} onClick={() => handleDownloadFromUrl(req)}>
-                          Download from URL
+                          从网址下载
                         </Button>
                       </Group>
 
@@ -443,14 +443,14 @@ export const BookRequestsPanel = () => {
                                       disabled={!!progress}
                                       onClick={() => handleDownloadFromUrl(req, paper.pdfUrl, paper)}
                                     >
-                                      Download this result
+                                      下载此结果
                                     </Button>
                                   </Group>
                                 </Paper>
                               ))}
                             </Stack>
                           ) : (
-                            <Text size="xs" c="dimmed">No arXiv suggestions found. Try manual upload or a different search.</Text>
+                            <Text size="xs" c="dimmed">没有找到 arXiv 建议结果，请尝试手动上传或更换搜索词。</Text>
                           )}
                         </Stack>
                       ) : null}

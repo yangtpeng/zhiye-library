@@ -46,7 +46,7 @@ const BookRow = ({ book, selected, onToggleSelect, onOpen }) => {
             {book.title}
           </Text>
           <Text size="xs" c="dimmed">
-            {book.genre || 'Uncategorized'}
+            {book.genre || '未分类'}
           </Text>
         </UnstyledButton>
       </Table.Td>

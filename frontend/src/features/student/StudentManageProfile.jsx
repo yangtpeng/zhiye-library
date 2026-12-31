@@ -27,7 +27,7 @@ export const StudentManageProfile = ({ userId, fullName, username, role, onProfi
         const profile = response.data || {}
         setForm((prev) => ({ ...prev, fullName: profile.fullName || fullName || '' }))
       })
-      .catch(() => setError('Failed to load profile'))
+      .catch(() => setError('个人资料加载失败'))
       .finally(() => setLoading(false))
   }, [userId])
 
@@ -42,11 +42,11 @@ export const StudentManageProfile = ({ userId, fullName, username, role, onProfi
     if (avatarInputRef.current) avatarInputRef.current.value = ''
 
     if (!AVATAR_VALID_TYPES.includes(file.type)) {
-      notifications.show({ color: 'red', message: 'Please upload a JPG or PNG image' })
+      notifications.show({ color: 'red', message: '请上传 JPG 或 PNG 图片' })
       return
     }
     if (file.size > AVATAR_MAX_SIZE) {
-      notifications.show({ color: 'red', message: 'Profile picture must be less than 2MB' })
+      notifications.show({ color: 'red', message: '头像文件不能超过 2MB' })
       return
     }
 
@@ -57,18 +57,18 @@ export const StudentManageProfile = ({ userId, fullName, username, role, onProfi
       await authAPI.uploadAvatar(userId, formData)
       clearObjectUrlCache()
       setLocalAvatarUrl(URL.createObjectURL(file))
-      notifications.show({ color: 'green', message: 'Profile picture updated!' })
+      notifications.show({ color: 'green', message: '头像已更新' })
     } catch (err) {
-      notifications.show({ color: 'red', message: err?.message || 'Failed to upload profile picture' })
+      notifications.show({ color: 'red', message: err?.message || '头像上传失败' })
     } finally {
       setAvatarUploading(false)
     }
   }
 
   const validate = () => {
-    if (!form.fullName.trim()) return 'Full Name is required'
-    if (!form.currentPassword) return 'Current password is required for profile updates'
-    if (form.password && form.password !== form.confirmPassword) return 'Password and confirm password do not match'
+    if (!form.fullName.trim()) return '请输入姓名'
+    if (!form.currentPassword) return '修改资料需要输入当前密码'
+    if (form.password && form.password !== form.confirmPassword) return '两次输入的密码不一致'
     if (form.password) {
       const validation = validatePassword(form.password)
       if (!validation.isValid) return validation.message
@@ -93,7 +93,7 @@ export const StudentManageProfile = ({ userId, fullName, username, role, onProfi
       const response = await authAPI.updateStudentProfile(userId, payload)
       const passwordChanged = Boolean(response.data?.passwordChanged)
 
-      notifications.show({ color: 'green', message: 'Profile updated successfully' })
+      notifications.show({ color: 'green', message: '个人资料已更新' })
       setForm((prev) => ({ ...prev, currentPassword: '', password: '', confirmPassword: '' }))
       onProfileUpdated?.({ fullName: form.fullName.trim() })
 
@@ -101,7 +101,7 @@ export const StudentManageProfile = ({ userId, fullName, username, role, onProfi
         onForceLogout?.()
       }
     } catch (err) {
-      setError(err?.message || 'Failed to update profile')
+      setError(err?.message || '资料更新失败')
     } finally {
       setSaving(false)
     }
@@ -132,22 +132,22 @@ export const StudentManageProfile = ({ userId, fullName, username, role, onProfi
             onClick={() => !avatarUploading && avatarInputRef.current?.click()}
             loading={avatarUploading}
           >
-            Change picture
+            更换头像
           </Button>
-          <Text size="xs" c="dimmed">JPG or PNG, max 2MB.</Text>
+          <Text size="xs" c="dimmed">JPG 或 PNG，最大 2MB。</Text>
         </Stack>
         <input type="file" ref={avatarInputRef} accept="image/jpeg,image/png" onChange={handleAvatarChange} style={{ display: 'none' }} />
       </Group>
 
       <Group grow>
-        <TextInput label="Username" value={username || ''} disabled />
-        <TextInput label="Role" value={role || ''} disabled />
+        <TextInput label="用户名" value={username || ''} disabled />
+        <TextInput label="权限等级" value={role || ''} disabled />
       </Group>
 
-      <TextInput label="Full Name" value={form.fullName} onChange={(e) => setField('fullName', e.currentTarget.value)} required />
-      <PasswordInput label="Current Password" required value={form.currentPassword} onChange={(e) => setField('currentPassword', e.currentTarget.value)} />
-      <PasswordInput label="New Password" placeholder="Leave blank to keep current password" value={form.password} onChange={(e) => setField('password', e.currentTarget.value)} />
-      <PasswordInput label="Confirm New Password" value={form.confirmPassword} onChange={(e) => setField('confirmPassword', e.currentTarget.value)} />
+      <TextInput label="姓名" value={form.fullName} onChange={(e) => setField('fullName', e.currentTarget.value)} required />
+      <PasswordInput label="当前密码" required value={form.currentPassword} onChange={(e) => setField('currentPassword', e.currentTarget.value)} />
+      <PasswordInput label="新密码" placeholder="留空表示保持当前密码" value={form.password} onChange={(e) => setField('password', e.currentTarget.value)} />
+      <PasswordInput label="确认新密码" value={form.confirmPassword} onChange={(e) => setField('confirmPassword', e.currentTarget.value)} />
 
       {form.password ? (
         <Stack gap={4}>
@@ -157,16 +157,16 @@ export const StudentManageProfile = ({ userId, fullName, username, role, onProfi
       ) : null}
 
       <Group justify="flex-end">
-        <Button variant="default" onClick={onClose} disabled={saving}>Cancel</Button>
-        <Button onClick={handleSaveClick} loading={saving}>Update Profile</Button>
+        <Button variant="default" onClick={onClose} disabled={saving}>取消</Button>
+        <Button onClick={handleSaveClick} loading={saving}>更新资料</Button>
       </Group>
 
       <ConfirmModal
         opened={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         onConfirm={handleSave}
-        title="Confirm profile update?"
-        message="Your profile details will be updated."
+        title="确认更新资料？"
+        message="你的个人资料将被更新。"
         loading={saving}
       />
     </Stack>

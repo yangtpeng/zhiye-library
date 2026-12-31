@@ -51,7 +51,7 @@ export const truncate = (value, max = 20) => (
   value && value.length > max ? `${value.slice(0, max - 1)}…` : value
 )
 
-export const formatRating = (value) => (value == null ? 'N/A' : Number(value).toFixed(1))
+export const formatRating = (value) => (value == null ? '暂无' : Number(value).toFixed(1))
 
 export const plural = (count, singular, suffix = 's') => (
   `${singular}${count === 1 ? '' : suffix}`

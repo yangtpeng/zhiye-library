@@ -32,16 +32,16 @@ export class ErrorBoundary extends Component {
 
     return (
       <Stack gap="sm" p="lg" align="flex-start">
-        <Title order={3}>{this.props.title || 'Something went wrong'}</Title>
+        <Title order={3}>{this.props.title || '出现问题'}</Title>
         <Text size="sm" c="dimmed">
           This part of the page failed to render. You can try again, or reload the page.
         </Text>
         <Code block>{String(error.message || error)}</Code>
         <Group gap="xs">
           <Button variant="default" onClick={() => window.location.reload()}>
-            Reload page
+            刷新页面
           </Button>
-          <Button onClick={this.handleReset}>Try again</Button>
+          <Button onClick={this.handleReset}>重试</Button>
         </Group>
       </Stack>
     )

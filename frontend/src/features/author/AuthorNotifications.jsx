@@ -22,7 +22,7 @@ const CATEGORY_COLOR = {
   ANNOUNCEMENT: 'gray',
 }
 
-const PRIORITY_LABEL = { HIGH: 'Urgent', MEDIUM: 'Notable' }
+const PRIORITY_LABEL = { HIGH: '紧急', MEDIUM: '重要' }
 const PRIORITY_COLOR = { HIGH: 'red', MEDIUM: 'orange' }
 
 const NotificationItem = ({ item, unread, archived, onToggleRead, onArchive, onRestore, onDelete }) => {
@@ -62,7 +62,7 @@ const NotificationItem = ({ item, unread, archived, onToggleRead, onArchive, onR
             leftSection={<IconMailOpened size={16} stroke={1.5} />}
             onClick={() => onToggleRead(item.id)}
           >
-            {unread ? 'Mark Read' : 'Mark Unread'}
+            {unread ? '标记已读' : '标记未读'}
           </Button>
         )}
         {archived ? (
@@ -73,7 +73,7 @@ const NotificationItem = ({ item, unread, archived, onToggleRead, onArchive, onR
             leftSection={<IconArchiveOff size={16} stroke={1.5} />}
             onClick={() => onRestore(item.id)}
           >
-            Restore
+            恢复
           </Button>
         ) : (
           <Button
@@ -83,7 +83,7 @@ const NotificationItem = ({ item, unread, archived, onToggleRead, onArchive, onR
             leftSection={<IconArchive size={16} stroke={1.5} />}
             onClick={() => onArchive(item.id)}
           >
-            Archive
+            归档
           </Button>
         )}
         <Button
@@ -93,7 +93,7 @@ const NotificationItem = ({ item, unread, archived, onToggleRead, onArchive, onR
           leftSection={<IconTrash size={16} stroke={1.5} />}
           onClick={() => onDelete(item.id)}
         >
-          Delete
+          删除
         </Button>
       </Group>
     </Paper>
@@ -129,7 +129,7 @@ export const AuthorNotifications = ({
       <Group justify="space-between" align="center" wrap="nowrap" mb="sm">
         <Group gap="xs" wrap="nowrap">
           <Text fw={600} size="sm">
-            Notification Board
+            消息中心
           </Text>
           {archived ? null : (
             <Badge size="sm" color={unreadCount > 0 ? 'forest' : 'gray'}>
@@ -139,7 +139,7 @@ export const AuthorNotifications = ({
         </Group>
         {archived ? null : (
           <Button size="compact-xs" variant="subtle" color="gray" onClick={onMarkAllRead}>
-            Mark All Read
+            全部标记为已读
           </Button>
         )}
       </Group>
@@ -149,14 +149,14 @@ export const AuthorNotifications = ({
         size="xs"
         value={view}
         onChange={onViewChange}
-        data={[{ value: 'ACTIVE', label: 'Active' }, { value: 'ARCHIVED', label: 'Archived' }]}
+        data={[{ value: 'ACTIVE', label: '进行中' }, { value: 'ARCHIVED', label: '已归档' }]}
         mb="sm"
       />
 
       <SearchToolbar
         value={search}
         onChange={onSearchChange}
-        placeholder={`Search ${archived ? 'archived' : 'active'} notifications`}
+        placeholder={`搜索${archived ? '已归档' : '进行中'}消息`}
         width="100%"
       >
         <Chip.Group value={filter} onChange={onFilterChange}>
@@ -174,8 +174,8 @@ export const AuthorNotifications = ({
         <EmptyState
           compact
           icon={IconBell}
-          title="No notifications available."
-          description="Approval, rejection and deletion updates show up here."
+          title="暂无消息。"
+          description="审批、拒绝和删除等更新会显示在这里。"
         />
       ) : (
         <ScrollArea.Autosize mah={560} type="auto">

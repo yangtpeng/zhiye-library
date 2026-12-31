@@ -18,9 +18,9 @@ import { useAuthorNotifications } from './useAuthorNotifications.js'
 const SESSION_KEY = PORTAL_SESSION_KEYS.author
 
 const NAV_ITEMS = [
-  { value: 'books', label: 'My Books', icon: IconBooks },
-  { value: 'stats', label: 'Statistics', icon: IconChartBar },
-  { value: 'reviews', label: 'Reviews', icon: IconMessage },
+  { value: 'books', label: '我的图书', icon: IconBooks },
+  { value: 'stats', label: '数据统计', icon: IconChartBar },
+  { value: 'reviews', label: '书评管理', icon: IconMessage },
 ]
 
 export const AuthorPortal = () => {
@@ -53,7 +53,7 @@ export const AuthorPortal = () => {
   useEffect(() => {
     if (!session) return
     notifications.show({
-      message: 'Recovered your previous author session successfully.',
+      message: '已恢复你上次的作者工作台。',
       color: 'gray',
       autoClose: 3500,
       withBorder: true,
@@ -131,7 +131,7 @@ export const AuthorPortal = () => {
 
   return (
     <PortalShell
-      portalName="Author portal"
+      portalName="作者工作台"
       navItems={NAV_ITEMS}
       activeTab={tab}
       onTabChange={setTab}
@@ -143,7 +143,7 @@ export const AuthorPortal = () => {
             leftSection={<IconUser size={16} stroke={1.5} />}
             onClick={() => setProfileOpen(true)}
           >
-            Profile
+            个人资料
           </Button>
           <Button
             variant={publishOpen ? 'default' : 'filled'}
@@ -152,7 +152,7 @@ export const AuthorPortal = () => {
               : <IconPlus size={16} stroke={1.5} />}
             onClick={() => setPublishOpen((prev) => !prev)}
           >
-            {publishOpen ? 'Close Publish Form' : 'Publish New Book'}
+            {publishOpen ? '关闭发布表单' : '发布新书'}
           </Button>
         </>
       )}
@@ -181,7 +181,7 @@ export const AuthorPortal = () => {
       <Modal
         opened={publishOpen}
         onClose={() => setPublishOpen(false)}
-        title="Publish New Book"
+        title="发布新书"
         size="xl"
       >
         <BookPublishing
@@ -189,7 +189,7 @@ export const AuthorPortal = () => {
           authorName={fullName}
           onSubmitSuccess={() => {
             reload()
-            notifications.show({ message: 'Book submitted successfully.', color: 'green', withBorder: true })
+            notifications.show({ message: '图书提交成功。', color: 'green', withBorder: true })
           }}
           onCancel={() => setPublishOpen(false)}
         />

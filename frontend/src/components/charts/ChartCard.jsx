@@ -11,7 +11,7 @@ export const ChartCard = ({
   height = 260,
   loading = false,
   isEmpty = false,
-  emptyLabel = 'No data for this period yet.',
+  emptyLabel = '该时间段暂无数据',
   actions,
   children,
 }) => (

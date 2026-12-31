@@ -8,7 +8,7 @@ import { IconSearch, IconX } from '@tabler/icons-react'
 export const SearchToolbar = ({
   value,
   onChange,
-  placeholder = 'Search',
+  placeholder = '搜索',
   width = 260,
   children,
   actions,
@@ -23,7 +23,7 @@ export const SearchToolbar = ({
         leftSection={<IconSearch size={16} stroke={1.5} />}
         rightSection={
           value ? (
-            <ActionIcon variant="subtle" color="gray" onClick={() => onChange('')} aria-label="Clear search">
+            <ActionIcon variant="subtle" color="gray" onClick={() => onChange('')} aria-label="清除搜索">
               <IconX size={16} stroke={1.5} />
             </ActionIcon>
           ) : null

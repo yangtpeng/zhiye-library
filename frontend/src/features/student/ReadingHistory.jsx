@@ -48,7 +48,7 @@ export const ReadingHistory = ({ userId }) => {
       const res = await readingHistoryService.getReadingHistory(userId, params)
       setHistory(Array.isArray(res.data.history) ? res.data.history : [])
     } catch {
-      notifications.show({ color: 'red', message: 'Failed to load reading history.' })
+      notifications.show({ color: 'red', message: '阅读历史加载失败，请稍后重试。' })
     } finally {
       setLoading(false)
     }
@@ -85,20 +85,20 @@ export const ReadingHistory = ({ userId }) => {
     : 0
 
   const columns = [
-    { key: 'bookTitle', label: 'Book Title', render: (item) => item.bookTitle || '—' },
-    { key: 'author', label: 'Author', render: (item) => item.author || '—' },
-    { key: 'genre', label: 'Genre', render: (item) => item.genre || '—' },
-    { key: 'borrowedDate', label: 'Borrow Date', render: (item) => formatDate(item.borrowedDate) },
-    { key: 'returnDate', label: 'Return Date', render: (item) => formatDate(item.returnDate) },
-    { key: 'readingDurationDays', label: 'Duration', render: (item) => (item.readingDurationDays != null ? `${item.readingDurationDays}d` : '—') },
+    { key: 'bookTitle', label: '书名', render: (item) => item.bookTitle || '—' },
+    { key: 'author', label: '作者', render: (item) => item.author || '—' },
+    { key: 'genre', label: '分类', render: (item) => item.genre || '—' },
+    { key: 'borrowedDate', label: '借阅日期', render: (item) => formatDate(item.borrowedDate) },
+    { key: 'returnDate', label: '归还日期', render: (item) => formatDate(item.returnDate) },
+    { key: 'readingDurationDays', label: '阅读时长', render: (item) => (item.readingDurationDays != null ? `${item.readingDurationDays}d` : '—') },
     {
       key: 'status',
-      label: 'Status',
-      render: (item) => <Badge color={statusColor(item.status)}>{(item.status || '').toUpperCase() === 'RETURNED' ? 'Returned' : 'Active'}</Badge>,
+      label: '状态',
+      render: (item) => <Badge color={statusColor(item.status)}>{(item.status || '').toUpperCase() === 'RETURNED' ? '已归还' : '借阅中'}</Badge>,
     },
     {
       key: 'readingProgress',
-      label: 'Progress',
+      label: '阅读进度',
       render: (item) => (
         <Group gap={6} wrap="nowrap" w={90}>
           <Progress value={Math.max(0, Math.min(100, Number(item.readingProgress) || 0))} size="sm" style={{ flex: 1 }} />
@@ -108,7 +108,7 @@ export const ReadingHistory = ({ userId }) => {
     },
     {
       key: 'bookmark',
-      label: 'Bookmark',
+      label: '书签',
       render: (item) => {
         const lastBookmark = getLastBookmark(userId, item.recordId)
         return lastBookmark ? <Text size="xs">p.{lastBookmark.page}</Text> : <Text size="xs" c="dimmed">—</Text>
@@ -118,57 +118,57 @@ export const ReadingHistory = ({ userId }) => {
 
   return (
     <Stack gap="lg">
-      <Title order={3}>Reading History</Title>
+      <Title order={3}>阅读历史</Title>
 
       <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
-        <StatCard label="Total Borrowed" value={history.length} />
-        <StatCard label="Books Returned" value={totalBooksRead} />
-        <StatCard label="Currently Active" value={activeBorrowings} />
-        <StatCard label="Avg. Reading Time" value={`${avgDuration}d`} />
+        <StatCard label="累计借阅" value={history.length} />
+        <StatCard label="已归还" value={totalBooksRead} />
+        <StatCard label="当前借阅" value={activeBorrowings} />
+        <StatCard label="平均阅读时长" value={`${avgDuration}d`} />
       </SimpleGrid>
 
       <Tabs value={section} onChange={setSection}>
         <Tabs.List>
-          <Tabs.Tab value="list">History</Tabs.Tab>
-          <Tabs.Tab value="insights">Insights</Tabs.Tab>
-          <Tabs.Tab value="achievements">Achievements</Tabs.Tab>
+          <Tabs.Tab value="list">历史记录</Tabs.Tab>
+          <Tabs.Tab value="insights">阅读分析</Tabs.Tab>
+          <Tabs.Tab value="achievements">阅读成就</Tabs.Tab>
         </Tabs.List>
 
         <Tabs.Panel value="list" pt="md">
           <Stack gap="md">
             <Stack gap="sm" component="form" onSubmit={(e) => { e.preventDefault(); loadHistory() }}>
               <Group gap="sm" wrap="wrap">
-                <TextInput label="Search" placeholder="Title or author..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} w={200} />
-                <TextInput label="Author" placeholder="Filter by author..." value={authorFilter} onChange={(e) => setAuthorFilter(e.currentTarget.value)} w={180} />
+                <TextInput label="搜索" placeholder="输入书名或作者……" value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} w={200} />
+                <TextInput label="作者" placeholder="按作者筛选……" value={authorFilter} onChange={(e) => setAuthorFilter(e.currentTarget.value)} w={180} />
                 <Select
-                  label="Genre"
+                  label="分类"
                   value={genreFilter || null}
                   onChange={(value) => setGenreFilter(value || '')}
                   data={PREDEFINED_GENRES.map((g) => ({ value: g, label: g }))}
-                  placeholder="All Genres"
+                  placeholder="全部分类"
                   clearable
                   w={180}
                 />
                 <Select
-                  label="Status"
+                  label="状态"
                   value={statusFilter}
                   onChange={(value) => setStatusFilter(value || 'all')}
-                  data={[{ value: 'all', label: 'All' }, { value: 'RETURNED', label: 'Returned' }, { value: 'BORROWED', label: 'Active' }]}
+                  data={[{ value: 'all', label: '全部' }, { value: 'RETURNED', label: '已归还' }, { value: 'BORROWED', label: '借阅中' }]}
                   w={140}
                   allowDeselect={false}
                 />
               </Group>
               <Group gap="sm" wrap="wrap" align="flex-end">
-                <TextInput label="Borrow Date From" type="date" value={startDate} onChange={(e) => setStartDate(e.currentTarget.value)} w={160} />
-                <TextInput label="Borrow Date To" type="date" value={endDate} onChange={(e) => setEndDate(e.currentTarget.value)} w={160} />
-                <Button type="submit">Apply Filters</Button>
-                <Button variant="default" onClick={handleClearFilters}>Clear</Button>
+                <TextInput label="借阅日期起" type="date" value={startDate} onChange={(e) => setStartDate(e.currentTarget.value)} w={160} />
+                <TextInput label="借阅日期止" type="date" value={endDate} onChange={(e) => setEndDate(e.currentTarget.value)} w={160} />
+                <Button type="submit">应用筛选</Button>
+                <Button variant="default" onClick={handleClearFilters}>清除</Button>
               </Group>
             </Stack>
 
             {filteredHistory.length > 0 ? (
               <Group gap="xs">
-                <Text size="sm" c="dimmed">Export:</Text>
+                <Text size="sm" c="dimmed">导出：</Text>
                 <Button variant="default" size="xs" onClick={() => exportReadingHistoryCSV(filteredHistory)}>CSV</Button>
                 <Button variant="default" size="xs" onClick={() => exportReadingHistoryPDF(filteredHistory)}>PDF</Button>
               </Group>
@@ -179,13 +179,13 @@ export const ReadingHistory = ({ userId }) => {
             ) : filteredHistory.length === 0 ? (
               <EmptyState
                 icon={IconHistory}
-                title="No reading history"
-                description={history.length === 0 ? 'No borrowing history yet. Start reading!' : 'No records match your filters.'}
+                title="暂无阅读历史"
+                description={history.length === 0 ? '暂无借阅记录，开始阅读吧！' : '没有符合筛选条件的记录。'}
               />
             ) : (
               <>
                 <Text size="xs" c="dimmed">Showing {filteredHistory.length} of {history.length} records</Text>
-                <DataTable columns={columns} rows={filteredHistory} rowKey="recordId" emptyLabel="No borrowing history yet." />
+                <DataTable columns={columns} rows={filteredHistory} rowKey="recordId" emptyLabel="暂无借阅记录。" />
               </>
             )}
           </Stack>
@@ -193,7 +193,7 @@ export const ReadingHistory = ({ userId }) => {
 
         <Tabs.Panel value="insights" pt="md">
           {history.length === 0 ? (
-            <EmptyState icon={IconHistory} title="No data yet" description="Borrow some books to see insights!" />
+            <EmptyState icon={IconHistory} title="暂无数据" description="借阅图书后即可查看阅读分析。" />
           ) : (
             <ReadingInsights history={history} />
           )}

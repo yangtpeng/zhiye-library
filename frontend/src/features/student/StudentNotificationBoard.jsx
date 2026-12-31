@@ -11,13 +11,13 @@ import { formatDateTime, loadLocalMap, saveLocalMap } from '../../utils/helpers'
 const PRIORITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 }
 
 const CATEGORY_META = {
-  DUE_REMINDER: { label: 'Due Reminder' },
-  BORROWING_UPDATE: { label: 'Borrowing Update' },
-  BOOK_DELETION: { label: 'Book Deletion' },
-  ANNOUNCEMENT: { label: 'Announcement' },
-  AUTHOR_REPLY: { label: 'Author Reply' },
-  BOOK_REQUEST_UPDATE: { label: 'Request Update' },
-  GENERAL: { label: 'General' },
+  DUE_REMINDER: { label: '到期提醒' },
+  BORROWING_UPDATE: { label: '借阅更新' },
+  BOOK_DELETION: { label: '图书删除' },
+  ANNOUNCEMENT: { label: '公告' },
+  AUTHOR_REPLY: { label: '作者回复' },
+  BOOK_REQUEST_UPDATE: { label: '荐购更新' },
+  GENERAL: { label: '一般通知' },
 }
 
 const buildKey = (item) => {
@@ -35,7 +35,7 @@ const getNotificationErrorMessage = (err) => {
   if (lowered.includes('jdbcconnectionexception') || lowered.includes('entitymanager') || lowered.includes('unable to acquire jdbc connection')) {
     return 'Notification service is temporarily unavailable. Please try again shortly.'
   }
-  return text || 'Failed to load notifications'
+  return text || '消息加载失败'
 }
 
 export const StudentNotificationBoard = ({ userId, onUnreadCountChange }) => {
@@ -163,36 +163,36 @@ export const StudentNotificationBoard = ({ userId, onUnreadCountChange }) => {
   const columns = [
     {
       key: 'notification',
-      label: 'Notification',
+      label: '消息',
       render: (item) => (
         <Stack gap={2}>
           <Group gap={6}>
             <Badge variant="light">{getCategoryMeta(item.category).label}</Badge>
             <Badge color={item.priority === 'HIGH' ? 'red' : item.priority === 'MEDIUM' ? 'orange' : 'gray'}>{item.priority || 'LOW'}</Badge>
-            {isPersisted(item) ? <Text size="xs" c="dimmed" title="Saved notification">●</Text> : null}
+            {isPersisted(item) ? <Text size="xs" c="dimmed" title="已保存消息">●</Text> : null}
           </Group>
-          <Text size="sm" fw={600}>{item.title || 'Notification'}</Text>
+          <Text size="sm" fw={600}>{item.title || '消息'}</Text>
           <Text size="xs" c="dimmed">{item.message || '-'}</Text>
         </Stack>
       ),
     },
-    { key: 'timestamp', label: 'Received', render: (item) => formatDateTime(item.timestamp) },
+    { key: 'timestamp', label: '接收时间', render: (item) => formatDateTime(item.timestamp) },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '操作',
       render: (item) => {
         const read = isReadItem(item)
         return (
           <Group gap="xs" wrap="nowrap">
             <Button size="compact-xs" variant="default" disabled={read} onClick={() => markAsRead(item)}>
-              {read ? 'Read' : 'Mark as Read'}
+              {read ? '已读' : '标记为已读'}
             </Button>
             {view === 'ACTIVE' ? (
               <Button size="compact-xs" variant="subtle" color="red" onClick={() => deleteOrArchive(item)}>
-                {isPersisted(item) ? 'Delete' : 'Archive'}
+                {isPersisted(item) ? '删除' : '归档'}
               </Button>
             ) : (
-              <Button size="compact-xs" variant="subtle" onClick={() => restore(item._key)}>Restore</Button>
+              <Button size="compact-xs" variant="subtle" onClick={() => restore(item._key)}>恢复</Button>
             )}
           </Group>
         )
@@ -203,29 +203,29 @@ export const StudentNotificationBoard = ({ userId, onUnreadCountChange }) => {
   return (
     <Stack gap="md">
       <Group justify="space-between">
-        <Title order={3}>Notification Board</Title>
+        <Title order={3}>消息中心</Title>
         <Badge size="lg" color={unreadCount > 0 ? 'red' : 'gray'}>Unread: {unreadCount}</Badge>
       </Group>
 
       <SearchToolbar
         value={search}
         onChange={setSearch}
-        placeholder="Search notifications"
-        actions={<Button variant="default" onClick={markAllAsRead}>Mark All Read</Button>}
+        placeholder="搜索消息"
+        actions={<Button variant="default" onClick={markAllAsRead}>全部标记为已读</Button>}
       >
         <Select
-          label="Category"
+          label="分类"
           value={category}
           onChange={(value) => setCategory(value || 'ALL')}
-          data={[{ value: 'ALL', label: 'All Categories' }, ...Object.entries(CATEGORY_META).map(([value, meta]) => ({ value, label: meta.label }))]}
+          data={[{ value: 'ALL', label: '全部分类' }, ...Object.entries(CATEGORY_META).map(([value, meta]) => ({ value, label: meta.label }))]}
           w={180}
           allowDeselect={false}
         />
         <Select
-          label="View"
+          label="查看"
           value={view}
           onChange={(value) => setView(value || 'ACTIVE')}
-          data={[{ value: 'ACTIVE', label: 'Active' }, { value: 'ARCHIVED', label: 'Archived' }]}
+          data={[{ value: 'ACTIVE', label: '借阅中' }, { value: 'ARCHIVED', label: '已归档' }]}
           w={140}
           allowDeselect={false}
         />
@@ -234,9 +234,9 @@ export const StudentNotificationBoard = ({ userId, onUnreadCountChange }) => {
       {loading ? (
         <Skeleton height={280} radius="sm" />
       ) : filteredNotifications.length === 0 ? (
-        <EmptyState icon={IconBellRinging} title="No notifications found" />
+        <EmptyState icon={IconBellRinging} title="暂无消息" />
       ) : (
-        <DataTable columns={columns} rows={filteredNotifications} rowKey="_key" emptyLabel="No notifications found." />
+        <DataTable columns={columns} rows={filteredNotifications} rowKey="_key" emptyLabel="暂无消息。" />
       )}
     </Stack>
   )

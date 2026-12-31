@@ -23,7 +23,7 @@ const ROLE_LABELS = {
 
 const notifyError = (err, fallback) => {
   notifications.show({
-    title: 'Something went wrong',
+    title: '出现问题',
     message: err instanceof ApiError ? err.message : fallback,
     color: 'red',
   })
@@ -88,7 +88,7 @@ export const ManageAllUsers = () => {
       setUsers(Array.isArray(response.data) ? response.data : [])
       setSelectedIds([])
     } catch (err) {
-      notifyError(err, 'Failed to load users.')
+      notifyError(err, '用户列表加载失败')
     } finally {
       setLoading(false)
     }
@@ -129,7 +129,7 @@ export const ManageAllUsers = () => {
       setFormOpen(false)
       await Promise.all([loadUsers(), loadActivity()])
     } catch (err) {
-      notifyError(err, 'Failed to save user.')
+      notifyError(err, '用户保存失败')
     } finally {
       setFormLoading(false)
     }
@@ -144,7 +144,7 @@ export const ManageAllUsers = () => {
       setSelectedIds([])
       await Promise.all([loadUsers(), loadActivity()])
     } catch (err) {
-      notifyError(err, 'Bulk update failed.')
+      notifyError(err, '批量更新失败。')
     } finally {
       setBulkLoading(false)
     }
@@ -182,7 +182,7 @@ export const ManageAllUsers = () => {
     { key: 'role', label: '权限等级', render: (u) => <Badge color={statusColor(u.role)}>{ROLE_LABELS[u.role] || u.role}</Badge> },
     { key: 'employeeId', label: '工号', render: (u) => u.employeeId || '—' },
     {
-      key: 'active',
+      key: '进行中',
       label: '状态',
       render: (u) => (
         <Badge color={u.active ? 'green' : 'gray'}>{u.active ? '正常' : '已停用'}</Badge>
@@ -280,7 +280,7 @@ export const ManageAllUsers = () => {
       {selectedIds.length > 0 ? (
         <Group gap="xs">
           <Text size="sm" c="dimmed">{selectedIds.length} selected</Text>
-          <Button size="xs" variant="default" onClick={() => setBulkOpen(true)}>Bulk edit</Button>
+          <Button size="xs" variant="default" onClick={() => setBulkOpen(true)}>批量编辑</Button>
           <Button
             size="xs"
             variant="default"
@@ -290,7 +290,7 @@ export const ManageAllUsers = () => {
               bulk: true,
             })}
           >
-            Activate selected
+            启用所选
           </Button>
           <Button
             size="xs"
@@ -302,7 +302,7 @@ export const ManageAllUsers = () => {
               bulk: true,
             })}
           >
-            Deactivate selected
+            停用所选
           </Button>
         </Group>
       ) : null}
@@ -310,13 +310,13 @@ export const ManageAllUsers = () => {
       {loading ? (
         <Skeleton height={280} radius="sm" />
       ) : sortedUsers.length === 0 ? (
-        <EmptyState title="No users found" description="Try a different search or filter combination." />
+        <EmptyState title="未找到用户" description="请更换搜索关键词或筛选条件。" />
       ) : (
         <DataTable
           columns={columns}
           rows={sortedUsers}
           selection={{ selected: selectedIds, onChange: setSelectedIds }}
-          emptyLabel="No users found."
+          emptyLabel="未找到用户。"
         />
       )}
 
@@ -343,12 +343,12 @@ export const ManageAllUsers = () => {
         onConfirm={runToggle}
         loading={bulkLoading}
         danger={confirmAction?.type === 'deactivate'}
-        title={confirmAction?.type === 'activate' ? 'Activate account(s)?' : 'Deactivate account(s)?'}
-        confirmLabel={confirmAction?.type === 'activate' ? 'Activate' : 'Deactivate'}
+        title={confirmAction?.type === 'activate' ? '确认启用账号？' : '确认停用账号？'}
+        confirmLabel={confirmAction?.type === 'activate' ? '启用' : '停用'}
         message={confirmAction ? (
           confirmAction.bulk
-            ? `${confirmAction.type === 'activate' ? 'Activate' : 'Deactivate'} ${confirmAction.users.length} selected user(s)?`
-            : `${confirmAction.type === 'activate' ? 'Activate' : 'Deactivate'} account ${confirmAction.users[0]?.username}?`
+            ? `${confirmAction.type === 'activate' ? '启用' : '停用'} ${confirmAction.users.length} selected user(s)?`
+            : `${confirmAction.type === 'activate' ? '启用' : '停用'} account ${confirmAction.users[0]?.username}?`
         ) : ''}
       />
     </Stack>

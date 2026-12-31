@@ -26,7 +26,7 @@ export const DataTable = ({
   selection,
   onSort,
   pagination,
-  emptyLabel = 'No records to show.',
+  emptyLabel = '暂无记录。',
   maxHeight = 520,
 }) => {
   const [sort, setSort] = useState({ key: null, direction: 'asc' })
@@ -65,7 +65,7 @@ export const DataTable = ({
               {selection ? (
                 <Table.Th w={40}>
                   <Checkbox
-                    aria-label="Select all rows"
+                    aria-label="全选"
                     checked={allSelected}
                     indeterminate={someSelected}
                     onChange={toggleAll}
@@ -105,7 +105,7 @@ export const DataTable = ({
                     {selection ? (
                       <Table.Td>
                         <Checkbox
-                          aria-label="Select row"
+                          aria-label="选择"
                           checked={selectedSet.has(key)}
                           onChange={() => toggleRow(key)}
                         />

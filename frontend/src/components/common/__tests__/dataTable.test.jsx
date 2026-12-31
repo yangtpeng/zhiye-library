@@ -78,7 +78,7 @@ describe('DataTable', () => {
     const onChange = vi.fn()
     renderTable({ selection: { selected: [], onChange } })
 
-    const rowCheckboxes = screen.getAllByRole('checkbox', { name: 'Select row' })
+    const rowCheckboxes = screen.getAllByRole('checkbox', { name: '选择' })
     fireEvent.click(rowCheckboxes[0])
 
     expect(onChange).toHaveBeenCalledWith([1])

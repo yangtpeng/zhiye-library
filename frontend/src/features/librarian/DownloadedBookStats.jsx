@@ -13,12 +13,12 @@ import { useChartTheme } from '../../components/charts/chartTheme.js'
 import { downloadCsv } from './downloadFile.js'
 
 const WIDGET_CONFIG = [
-  { id: 'cards', label: 'Summary Cards' },
-  { id: 'portfolio', label: 'Portfolio Breakdown' },
-  { id: 'ratingDist', label: 'Rating Distribution' },
-  { id: 'borrows', label: 'Borrows per Book' },
-  { id: 'ratingPerBook', label: 'Avg Rating per Book' },
-  { id: 'trends', label: 'Borrow Trends' },
+  { id: 'cards', label: '概览卡片' },
+  { id: 'portfolio', label: '作品分类' },
+  { id: 'ratingDist', label: '评分分布' },
+  { id: 'borrows', label: '各图书借阅量' },
+  { id: 'ratingPerBook', label: '各图书平均评分' },
+  { id: 'trends', label: '借阅趋势' },
   { id: 'table', label: 'Downloaded Books Table' },
 ]
 
@@ -34,7 +34,7 @@ const loadWidgetPrefs = () => {
   }
 }
 
-const formatRating = (value) => (value == null ? 'N/A' : Number(value).toFixed(1))
+const formatRating = (value) => (value == null ? '暂无' : Number(value).toFixed(1))
 const truncate = (str, max = 18) => (str && str.length > max ? `${str.slice(0, max - 1)}…` : str)
 
 const exportCsv = (stats, trendData, trendPeriod) => {
@@ -45,23 +45,23 @@ const exportCsv = (stats, trendData, trendPeriod) => {
     [],
     ['SUMMARY'],
     ['Metric', 'Value'],
-    ['Total Books', summary.totalBooks],
-    ['Published', summary.publishedBooks],
-    ['Pending Review', summary.pendingBooks],
-    ['Rejected', summary.rejectedBooks],
-    ['Total Borrows', summary.totalBorrows],
-    ['Total Reviews', summary.totalReviews],
-    ['Overall Avg Rating', summary.overallAverageRating ?? 'N/A'],
+    ['图书总数', summary.totalBooks],
+    ['已发布', summary.publishedBooks],
+    ['待审核', summary.pendingBooks],
+    ['未通过', summary.rejectedBooks],
+    ['总借阅量', summary.totalBorrows],
+    ['书评总数', summary.totalReviews],
+    ['Overall 平均评分', summary.overallAverageRating ?? '暂无'],
     [],
     ['DOWNLOADED BOOKS'],
-    ['Title', 'Genre', 'Total Borrows', 'Active Borrows', 'Unique Readers', 'Avg Rating', 'Reviews', 'Published Date'],
+    ['书名', '分类', '总借阅量', '当前借阅', '独立读者', '平均评分', '书评管理', '上架日期'],
     ...books.filter((b) => b.status === 'APPROVED').sort((a, b) => b.totalBorrows - a.totalBorrows).map((b) => [
       b.title, b.genre, b.totalBorrows, b.activeBorrows, b.uniqueReaders,
-      b.averageRating != null ? formatRating(b.averageRating) : 'N/A', b.reviewCount, b.publishedDate || 'N/A',
+      b.averageRating != null ? formatRating(b.averageRating) : '暂无', b.reviewCount, b.publishedDate || '暂无',
     ]),
   ]
   if (trendData.length > 0) {
-    rows.push([], [`BORROW TRENDS (${trendPeriod.toUpperCase()})`], ['Period', 'Borrows'])
+    rows.push([], [`BORROW TRENDS (${trendPeriod.toUpperCase()})`], ['Period', '次借阅'])
     trendData.forEach((d) => rows.push([d.period, d.count]))
   }
   downloadCsv(rows, `downloaded-book-stats-${new Date().toISOString().slice(0, 10)}.csv`)
@@ -122,9 +122,9 @@ export const DownloadedBookStats = () => {
   }
 
   const statusPieData = [
-    { name: 'Published', value: summary.publishedBooks },
-    { name: 'Pending', value: summary.pendingBooks },
-    { name: 'Rejected', value: summary.rejectedBooks },
+    { name: '已发布', value: summary.publishedBooks },
+    { name: '待审核', value: summary.pendingBooks },
+    { name: '未通过', value: summary.rejectedBooks },
   ].filter((d) => d.value > 0)
 
   const borrowBarData = [...approvedBooks]
@@ -183,15 +183,15 @@ export const DownloadedBookStats = () => {
 
       {widgets.cards ? (
         <SimpleGrid cols={{ base: 2, sm: 4 }}>
-          <StatCard label="Total Books" value={summary.totalBooks} />
-          <StatCard label="Published" value={summary.publishedBooks} />
-          <StatCard label="Pending Review" value={summary.pendingBooks} />
-          <StatCard label="Rejected" value={summary.rejectedBooks} />
-          <StatCard label="Total Borrows" value={summary.totalBorrows} />
-          <StatCard label="Total Reviews" value={summary.totalReviews} />
+          <StatCard label="图书总数" value={summary.totalBooks} />
+          <StatCard label="已发布" value={summary.publishedBooks} />
+          <StatCard label="待审核" value={summary.pendingBooks} />
+          <StatCard label="未通过" value={summary.rejectedBooks} />
+          <StatCard label="总借阅量" value={summary.totalBorrows} />
+          <StatCard label="书评总数" value={summary.totalReviews} />
           <StatCard
-            label="Avg Rating"
-            value={summary.overallAverageRating != null ? `${formatRating(summary.overallAverageRating)} / 5` : 'N/A'}
+            label="平均评分"
+            value={summary.overallAverageRating != null ? `${formatRating(summary.overallAverageRating)} / 5` : '暂无'}
             hint={hasReviews ? `${summary.totalReviews} review${summary.totalReviews !== 1 ? 's' : ''}` : undefined}
           />
         </SimpleGrid>
@@ -218,19 +218,19 @@ export const DownloadedBookStats = () => {
                   ))}
                 </Pie>
                 <Legend {...legendProps} />
-                <Tooltip {...tooltipProps} formatter={(value) => [value, 'Books']} />
+                <Tooltip {...tooltipProps} formatter={(value) => [value, '本图书']} />
               </PieChart>
             </ChartCard>
           ) : null}
 
           {widgets.ratingDist ? (
-            <ChartCard title="Rating distribution" isEmpty={!hasReviews} emptyLabel="No reviews yet.">
+            <ChartCard title="Rating distribution" isEmpty={!hasReviews} emptyLabel="暂无书评">
               <BarChart data={ratingBarData}>
                 <CartesianGrid {...gridProps} />
                 <XAxis dataKey="name" {...axisProps} />
                 <YAxis allowDecimals={false} {...axisProps} />
                 <Tooltip {...tooltipProps} />
-                <Bar dataKey="count" name="Reviews" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="count" name="书评管理" radius={[4, 4, 0, 0]}>
                   {ratingBarData.map((entry) => <Cell key={entry.name} fill={entry.fill} />)}
                 </Bar>
               </BarChart>
@@ -243,7 +243,7 @@ export const DownloadedBookStats = () => {
         <ChartCard
           title="Total borrows per downloaded book"
           isEmpty={!hasPublished || !hasBorrows}
-          emptyLabel={!hasPublished ? 'No published books yet.' : 'No borrows recorded yet.'}
+          emptyLabel={!hasPublished ? '暂无已发布图书' : '暂无借阅记录'}
           height={300}
         >
           <BarChart data={borrowBarData}>
@@ -251,7 +251,7 @@ export const DownloadedBookStats = () => {
             <XAxis dataKey="name" angle={-35} textAnchor="end" interval={0} {...axisProps} />
             <YAxis allowDecimals={false} {...axisProps} />
             <Tooltip {...tooltipProps} />
-            <Bar dataKey="borrows" name="Total Borrows" fill={chartColors[0]} radius={[4, 4, 0, 0]} />
+            <Bar dataKey="borrows" name="总借阅量" fill={chartColors[0]} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ChartCard>
       ) : null}
@@ -263,7 +263,7 @@ export const DownloadedBookStats = () => {
             <XAxis dataKey="name" angle={-30} textAnchor="end" interval={0} {...axisProps} />
             <YAxis domain={[0, 5]} ticks={[1, 2, 3, 4, 5]} {...axisProps} />
             <Tooltip {...tooltipProps} />
-            <Bar dataKey="rating" name="Avg Rating" fill={chartColors[1]} radius={[4, 4, 0, 0]} />
+            <Bar dataKey="rating" name="平均评分" fill={chartColors[1]} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ChartCard>
       ) : null}
@@ -273,15 +273,15 @@ export const DownloadedBookStats = () => {
           title="Borrow trends over time"
           loading={trendLoading}
           isEmpty={trendData.length === 0}
-          emptyLabel="No borrow history to show."
+          emptyLabel="暂无借阅历史"
           height={300}
           actions={(
             <Group gap={4}>
               <Button size="xs" variant={trendPeriod === 'monthly' ? 'filled' : 'default'} onClick={() => setTrendPeriod('monthly')}>
-                Monthly
+                按月
               </Button>
               <Button size="xs" variant={trendPeriod === 'weekly' ? 'filled' : 'default'} onClick={() => setTrendPeriod('weekly')}>
-                Weekly
+                按周
               </Button>
             </Group>
           )}
@@ -290,7 +290,7 @@ export const DownloadedBookStats = () => {
             <CartesianGrid {...gridProps} />
             <XAxis dataKey="period" angle={-35} textAnchor="end" interval="preserveStartEnd" {...axisProps} />
             <YAxis allowDecimals={false} {...axisProps} />
-            <Tooltip {...tooltipProps} formatter={(value) => [value, 'Borrows']} labelFormatter={(label) => `Period: ${label}`} />
+            <Tooltip {...tooltipProps} formatter={(value) => [value, '次借阅']} labelFormatter={(label) => `Period: ${label}`} />
             <Line type="monotone" dataKey="count" name="Borrows" stroke={chartColors[5]} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
           </LineChart>
         </ChartCard>
@@ -303,14 +303,14 @@ export const DownloadedBookStats = () => {
             <Table>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Title</Table.Th>
-                  <Table.Th>Genre</Table.Th>
-                  <Table.Th>Total Borrows</Table.Th>
-                  <Table.Th>Active Borrows</Table.Th>
-                  <Table.Th>Unique Readers</Table.Th>
-                  <Table.Th>Avg Rating</Table.Th>
-                  <Table.Th>Reviews</Table.Th>
-                  <Table.Th>Published</Table.Th>
+                  <Table.Th>书名</Table.Th>
+                  <Table.Th>分类</Table.Th>
+                  <Table.Th>总借阅量</Table.Th>
+                  <Table.Th>当前借阅</Table.Th>
+                  <Table.Th>独立读者</Table.Th>
+                  <Table.Th>平均评分</Table.Th>
+                  <Table.Th>书评管理</Table.Th>
+                  <Table.Th>已发布</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

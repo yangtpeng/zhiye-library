@@ -69,11 +69,11 @@ export const ManageOwnProfile = () => {
     if (avatarInputRef.current) avatarInputRef.current.value = ''
 
     if (!AVATAR_VALID_TYPES.includes(file.type)) {
-      setAvatarError('Please upload a JPG or PNG image')
+      setAvatarError('请上传 JPG 或 PNG 图片')
       return
     }
     if (file.size > AVATAR_MAX_SIZE) {
-      setAvatarError('Profile picture must be less than 2MB')
+      setAvatarError('头像文件不能超过 2MB')
       return
     }
 
@@ -85,10 +85,10 @@ export const ManageOwnProfile = () => {
       formData.append('avatar', file)
       await authAPI.uploadAvatar(userId, formData)
       setLocalAvatarPreview(URL.createObjectURL(file))
-      setAvatarSuccess('Profile picture updated!')
+      setAvatarSuccess('头像已更新')
       setTimeout(() => setAvatarSuccess(''), 2500)
     } catch (err) {
-      setAvatarError(err instanceof ApiError ? err.message : 'Failed to upload profile picture')
+      setAvatarError(err instanceof ApiError ? err.message : '头像上传失败')
     } finally {
       setAvatarUploading(false)
     }
@@ -96,15 +96,15 @@ export const ManageOwnProfile = () => {
 
   const validate = () => {
     if (!form.fullName.trim()) {
-      setError('Full Name is required')
+      setError('请输入姓名')
       return false
     }
     if (!form.currentPassword) {
-      setError('Current password is required for profile updates')
+      setError('修改资料需要输入当前密码')
       return false
     }
     if (form.password && form.password !== form.confirmPassword) {
-      setError('Password and confirm password do not match')
+      setError('两次输入的密码不一致')
       return false
     }
     if (form.password) {
@@ -136,21 +136,21 @@ export const ManageOwnProfile = () => {
       const updated = response.data?.user || response.data || {}
       const passwordChanged = !!response.data?.passwordChanged
 
-      setSuccess('Profile updated successfully')
+      setSuccess('个人资料已更新')
       setForm((prev) => ({ ...prev, currentPassword: '', password: '', confirmPassword: '' }))
       updateAuth({ fullName: updated.fullName || form.fullName.trim() })
 
       if (passwordChanged) {
         notifications.show({
           title: 'Signed out',
-          message: 'Profile updated successfully. Please sign in again with your new password.',
+          message: '资料更新成功，请使用新密码重新登录。',
           color: 'forest',
         })
         logout()
         navigate('/student/login')
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to update profile')
+      setError(err instanceof ApiError ? err.message : '资料更新失败')
     } finally {
       setSaving(false)
     }
@@ -195,21 +195,21 @@ export const ManageOwnProfile = () => {
             style={{ display: 'none' }}
           />
           <Stack gap={4}>
-            <Text size="sm" fw={500}>Profile picture</Text>
+            <Text size="sm" fw={500}>头像</Text>
             <Text size="xs" c="dimmed">JPG or PNG, max 2MB. Click the avatar to change it.</Text>
-            {avatarUploading ? <Text size="xs">Uploading...</Text> : null}
+            {avatarUploading ? <Text size="xs">正在上传……</Text> : null}
             {avatarError ? <Text size="xs" c="red">{avatarError}</Text> : null}
             {avatarSuccess ? <Text size="xs" c="green">{avatarSuccess}</Text> : null}
           </Stack>
         </Group>
       </Paper>
 
-      <TextInput label="Username" value={form.username} disabled />
-      <TextInput label="Role" value={form.role} disabled />
-      <TextInput label="Full Name" value={form.fullName} onChange={(e) => onChange('fullName', e.currentTarget.value)} />
+      <TextInput label="用户名" value={form.username} disabled />
+      <TextInput label="权限等级" value={form.role} disabled />
+      <TextInput label="姓名" value={form.fullName} onChange={(e) => onChange('fullName', e.currentTarget.value)} />
       <TextInput
         label="Employee ID"
-        placeholder="Optional for librarians"
+        placeholder="馆员可选填"
         value={form.employeeId}
         onChange={(e) => onChange('employeeId', e.currentTarget.value)}
       />
@@ -241,7 +241,7 @@ export const ManageOwnProfile = () => {
         opened={confirming}
         onClose={() => setConfirming(false)}
         onConfirm={handleConfirm}
-        title="Confirm profile update?"
+        title="确认更新资料？"
         confirmLabel="Confirm"
       />
     </Stack>

@@ -53,7 +53,7 @@ export const RequestActionModal = ({ actionRequest, onClose, onDone }) => {
     <Modal opened onClose={onClose} title={isApprove ? 'Approve request' : 'Reject request'} size="md">
       <Stack gap="sm">
         <Text size="sm">
-          {isApprove ? 'Approve' : 'Reject'} the request for &quot;{req.title}&quot; by {req.author}?
+          {isApprove ? '通过' : '拒绝'} the request for &quot;{req.title}&quot; by {req.author}?
         </Text>
         {targets.length > 1 ? (
           <Text size="sm" c="dimmed">
@@ -79,7 +79,7 @@ export const RequestActionModal = ({ actionRequest, onClose, onDone }) => {
         {error ? <Text size="sm" c="red">{error}</Text> : null}
 
         <Group justify="flex-end" gap="xs" mt="sm">
-          <Button variant="default" onClick={onClose} disabled={loading}>Cancel</Button>
+          <Button variant="default" onClick={onClose} disabled={loading}>取消</Button>
           <Button color={isApprove ? undefined : 'red'} onClick={handleConfirm} loading={loading}>
             {isApprove ? 'Confirm approve' : 'Confirm reject'}
           </Button>

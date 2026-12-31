@@ -29,18 +29,18 @@ import {
   RatingDistributionChart,
   RatingPerBookChart,
 } from './AuthorStatsCharts.jsx'
-import { formatRating, plural, truncate } from './authorUtils.js'
+import { formatRating, truncate } from './authorUtils.js'
 import classes from './authorStats.module.css'
 
 const WIDGET_CONFIG = [
-  { id: 'cards', label: 'Summary Cards' },
-  { id: 'portfolio', label: 'Portfolio Breakdown' },
-  { id: 'ratingDist', label: 'Rating Distribution' },
-  { id: 'borrows', label: 'Borrows per Book' },
-  { id: 'reads', label: 'Reads per Book' },
-  { id: 'ratingPerBook', label: 'Avg Rating per Book' },
-  { id: 'trends', label: 'Borrow Trends' },
-  { id: 'table', label: 'Published Books Table' },
+  { id: 'cards', label: '概览卡片' },
+  { id: 'portfolio', label: '作品分类' },
+  { id: 'ratingDist', label: '评分分布' },
+  { id: 'borrows', label: '各图书借阅量' },
+  { id: 'reads', label: '各图书阅读量' },
+  { id: 'ratingPerBook', label: '各图书平均评分' },
+  { id: 'trends', label: '借阅趋势' },
+  { id: 'table', label: '已发布图书表' },
 ]
 
 const DEFAULT_WIDGETS = Object.fromEntries(WIDGET_CONFIG.map((widget) => [widget.id, true]))
@@ -108,9 +108,9 @@ export const AuthorStats = ({ authorId }) => {
       summary,
       books,
       portfolio: [
-        { name: 'Published', value: summary.publishedBooks },
-        { name: 'Pending', value: summary.pendingBooks },
-        { name: 'Rejected', value: summary.rejectedBooks },
+        { name: '已发布', value: summary.publishedBooks },
+        { name: '待审核', value: summary.pendingBooks },
+        { name: '未通过', value: summary.rejectedBooks },
       ].filter((slice) => slice.value > 0),
       borrows: approved(books)
         .sort((a, b) => b.totalBorrows - a.totalBorrows)
@@ -162,7 +162,7 @@ export const AuthorStats = ({ authorId }) => {
   return (
     <Stack gap="md">
       <PageHeader
-        title="Your Publishing Statistics"
+        title="作品发布统计"
         actions={(
           <Group gap="xs" className={classes.noPrint}>
             <Button
@@ -210,17 +210,17 @@ export const AuthorStats = ({ authorId }) => {
 
       {widgets.cards ? (
         <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md">
-          <StatCard label="Total Books" value={summary.totalBooks} />
-          <StatCard label="Published" value={summary.publishedBooks} />
-          <StatCard label="Pending Review" value={summary.pendingBooks} />
-          <StatCard label="Rejected" value={summary.rejectedBooks} />
-          <StatCard label="Total Borrows" value={summary.totalBorrows} />
-          <StatCard label="Completed Reads" value={summary.totalCompletedReads ?? 0} hint="read to 100%" />
-          <StatCard label="Total Reviews" value={summary.totalReviews} />
+          <StatCard label="图书总数" value={summary.totalBooks} />
+          <StatCard label="已发布" value={summary.publishedBooks} />
+          <StatCard label="待审核" value={summary.pendingBooks} />
+          <StatCard label="未通过" value={summary.rejectedBooks} />
+          <StatCard label="总借阅量" value={summary.totalBorrows} />
+          <StatCard label="完成阅读" value={summary.totalCompletedReads ?? 0} hint="阅读完成度 100%" />
+          <StatCard label="书评总数" value={summary.totalReviews} />
           <StatCard
-            label="Avg Rating"
-            value={summary.overallAverageRating != null ? `${formatRating(summary.overallAverageRating)} / 5` : 'N/A'}
-            hint={hasReviews ? `${summary.totalReviews} ${plural(summary.totalReviews, 'review')}` : undefined}
+            label="平均评分"
+            value={summary.overallAverageRating != null ? `${formatRating(summary.overallAverageRating)} / 5` : '暂无'}
+            hint={hasReviews ? `${summary.totalReviews} ${'条书评'}` : undefined}
           />
         </SimpleGrid>
       ) : null}
@@ -234,24 +234,24 @@ export const AuthorStats = ({ authorId }) => {
 
       {widgets.borrows ? (
         <CountPerBookChart
-          title="Total Borrows per Published Book"
+          title="各已发布图书的借阅量"
           data={borrows}
           dataKey="borrows"
-          name="Total Borrows"
+          name="总借阅量"
           isEmpty={!hasPublished || !hasBorrows}
-          emptyLabel={!hasPublished ? 'No published books yet.' : 'No borrows recorded yet.'}
+          emptyLabel={!hasPublished ? '暂无已发布图书' : '暂无借阅记录'}
           colorIndex={0}
         />
       ) : null}
 
       {widgets.reads ? (
         <CountPerBookChart
-          title="Completed Reads per Published Book"
+          title="各已发布图书的完成阅读量"
           data={reads}
           dataKey="reads"
-          name="Completed Reads"
+          name="完成阅读"
           isEmpty={!hasPublished || !hasReads}
-          emptyLabel={!hasPublished ? 'No published books yet.' : 'No completed reads recorded yet.'}
+          emptyLabel={!hasPublished ? '暂无已发布图书' : '暂无完成阅读记录'}
           colorIndex={1}
         />
       ) : null}
@@ -279,21 +279,21 @@ export const AuthorStats = ({ authorId }) => {
       {widgets.table && hasPublished ? (
         <Paper withBorder p="md">
           <Text fw={600} size="sm" mb="sm">
-            Published Books Detail
+            已发布图书详情
           </Text>
           <Table.ScrollContainer minWidth={860} type="native">
             <Table>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Title</Table.Th>
-                  <Table.Th>Genre</Table.Th>
-                  <Table.Th>Total Borrows</Table.Th>
-                  <Table.Th>Active Borrows</Table.Th>
-                  <Table.Th>Unique Readers</Table.Th>
-                  <Table.Th>Completed Reads</Table.Th>
-                  <Table.Th>Avg Rating</Table.Th>
-                  <Table.Th>Reviews</Table.Th>
-                  <Table.Th>Published</Table.Th>
+                  <Table.Th>书名</Table.Th>
+                  <Table.Th>分类</Table.Th>
+                  <Table.Th>总借阅量</Table.Th>
+                  <Table.Th>当前借阅</Table.Th>
+                  <Table.Th>独立读者</Table.Th>
+                  <Table.Th>完成阅读</Table.Th>
+                  <Table.Th>平均评分</Table.Th>
+                  <Table.Th>书评管理</Table.Th>
+                  <Table.Th>已发布</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

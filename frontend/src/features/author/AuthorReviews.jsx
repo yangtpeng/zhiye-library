@@ -130,8 +130,8 @@ export const AuthorReviews = ({ authorId }) => {
     return (
       <EmptyState
         icon={IconMessage}
-        title="You have no published books with reviews yet."
-        description="Reviews from readers will appear here once your books are approved and borrowed."
+        title="你还没有收到书评的已发布图书。"
+        description="图书通过审核并被借阅后，读者书评会显示在这里。"
       />
     )
   }
@@ -145,14 +145,14 @@ export const AuthorReviews = ({ authorId }) => {
 
   return (
     <Stack gap="md">
-      <PageHeader title="Reviews & Feedback" />
+      <PageHeader title="书评与反馈" />
 
       <Group gap="xs" wrap="wrap">
         <Badge color="gray">
           {bookEntries.length} {plural(bookEntries.length, 'book')} with reviews
         </Badge>
         <Badge color="gray">
-          {totalReviews} total {plural(totalReviews, 'review')}
+          共 {totalReviews} 条书评
         </Badge>
         {flaggedCount > 0 ? (
           <Badge color="red" leftSection={<IconFlag size={12} stroke={1.5} />}>
@@ -215,7 +215,7 @@ export const AuthorReviews = ({ authorId }) => {
             </Group>
 
             {selected.reviews.length === 0 ? (
-              <EmptyState compact icon={IconMessage} title="No reviews yet for this book." />
+              <EmptyState compact icon={IconMessage} title="这本书暂时没有书评。" />
             ) : (
               selected.reviews.map((review) => (
                 <ReviewCard

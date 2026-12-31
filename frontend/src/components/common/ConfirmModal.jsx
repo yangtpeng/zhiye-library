@@ -8,7 +8,7 @@ export const ConfirmModal = ({
   opened,
   onClose,
   onConfirm,
-  title = 'Are you sure?',
+  title = '确定要继续吗？',
   message,
   confirmLabel = '确认',
   cancelLabel = '取消',

@@ -35,7 +35,7 @@ export const BorrowedBooksRecord = () => {
       setRecords(Array.isArray(response.data) ? response.data : [])
     } catch (err) {
       notifications.show({
-        title: 'Something went wrong',
+        title: '出现问题',
         message: err instanceof ApiError ? err.message : 'Failed to load borrowing records.',
         color: 'red',
       })

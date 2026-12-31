@@ -28,10 +28,10 @@ export const PortfolioChart = ({ data }) => {
 
   return (
     <ChartCard
-      title="Book Portfolio Breakdown"
+      title="作品分类分布"
       height={260}
       isEmpty={data.length === 0}
-      emptyLabel="No books submitted yet."
+      emptyLabel="暂无提交的图书"
     >
       <PieChart>
         <Pie
@@ -50,7 +50,7 @@ export const PortfolioChart = ({ data }) => {
           ))}
         </Pie>
         <Legend {...legendProps} />
-        <Tooltip {...tooltipProps} formatter={(value) => [value, 'Books']} />
+        <Tooltip {...tooltipProps} formatter={(value) => [value, '本图书']} />
       </PieChart>
     </ChartCard>
   )
@@ -60,13 +60,13 @@ export const RatingDistributionChart = ({ data, isEmpty }) => {
   const { axisProps, gridProps, ratingColors, tooltipProps } = useChartTheme()
 
   return (
-    <ChartCard title="Rating Distribution" height={260} isEmpty={isEmpty} emptyLabel="No reviews yet.">
+    <ChartCard title="评分分布" height={260} isEmpty={isEmpty} emptyLabel="暂无书评">
       <BarChart data={data} margin={chartMargin}>
         <CartesianGrid {...gridProps} />
         <XAxis dataKey="name" {...axisProps} />
         <YAxis allowDecimals={false} {...axisProps} />
         <Tooltip {...tooltipProps} />
-        <Bar dataKey="count" name="Reviews" radius={[2, 2, 0, 0]}>
+        <Bar dataKey="count" name="书评管理" radius={[2, 2, 0, 0]}>
           {data.map((entry) => (
             <Cell key={entry.name} fill={ratingColors[Number(entry.star) - 1]} />
           ))}
@@ -96,13 +96,13 @@ export const RatingPerBookChart = ({ data }) => {
   const { axisProps, gridProps, seriesColor, tooltipProps } = useChartTheme()
 
   return (
-    <ChartCard title="Average Rating per Published Book" height={300} isEmpty={data.length === 0}>
+    <ChartCard title="各已发布图书的平均评分" height={300} isEmpty={data.length === 0}>
       <BarChart data={data} margin={chartMargin}>
         <CartesianGrid {...gridProps} />
         <XAxis dataKey="name" {...rotated(axisProps)} />
         <YAxis domain={[0, 5]} ticks={[1, 2, 3, 4, 5]} {...axisProps} />
         <Tooltip {...tooltipProps} />
-        <Bar dataKey="rating" name="Avg Rating" fill={seriesColor(2)} radius={[2, 2, 0, 0]} />
+        <Bar dataKey="rating" name="平均评分" fill={seriesColor(2)} radius={[2, 2, 0, 0]} />
       </BarChart>
     </ChartCard>
   )
@@ -113,11 +113,11 @@ export const BorrowTrendsChart = ({ data, loading, period, onPeriodChange }) => 
 
   return (
     <ChartCard
-      title="Borrow Trends Over Time"
+      title="借阅趋势"
       height={300}
       loading={loading}
       isEmpty={data.length === 0}
-      emptyLabel="No borrow history to show."
+      emptyLabel="暂无借阅历史"
       actions={(
         <Group gap={4}>
           {['monthly', 'weekly'].map((value) => (
@@ -128,7 +128,7 @@ export const BorrowTrendsChart = ({ data, loading, period, onPeriodChange }) => 
               color="gray"
               onClick={() => onPeriodChange(value)}
             >
-              {value === 'monthly' ? 'Monthly' : 'Weekly'}
+              {value === 'monthly' ? '按月' : '按周'}
             </Button>
           ))}
         </Group>
@@ -140,8 +140,8 @@ export const BorrowTrendsChart = ({ data, loading, period, onPeriodChange }) => 
         <YAxis allowDecimals={false} {...axisProps} />
         <Tooltip
           {...tooltipProps}
-          formatter={(value) => [value, 'Borrows']}
-          labelFormatter={(label) => `Period: ${label}`}
+          formatter={(value) => [value, '次借阅']}
+          labelFormatter={(label) => `周期：${label}`}
         />
         <Line
           type="monotone"

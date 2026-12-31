@@ -18,8 +18,8 @@ const CATEGORY_META = {
   BOOK_SUBMISSION: { label: 'Book Submission', tone: 'info' },
   USER_ACCOUNT: { label: 'User Account', tone: 'neutral' },
   BORROWING: { label: 'Borrowing', tone: 'warning' },
-  ANNOUNCEMENT: { label: 'Announcement', tone: 'neutral' },
-  GENERAL: { label: 'General', tone: 'neutral' },
+  ANNOUNCEMENT: { label: '公告', tone: 'neutral' },
+  GENERAL: { label: '一般通知', tone: 'neutral' },
 }
 
 const getCategoryMeta = (category) => CATEGORY_META[category || 'GENERAL'] || CATEGORY_META.GENERAL
@@ -43,7 +43,7 @@ export const NotificationBoard = ({ onUnreadCountChange }) => {
       setItems(Array.isArray(response.data) ? response.data : [])
     } catch (err) {
       notifications.show({
-        title: 'Something went wrong',
+        title: '出现问题',
         message: err instanceof ApiError ? err.message : 'Failed to load notifications.',
         color: 'red',
       })
@@ -137,17 +137,17 @@ export const NotificationBoard = ({ onUnreadCountChange }) => {
         <Badge color="gray" variant="outline">Announcements: {categoryCounts.ANNOUNCEMENT || 0}</Badge>
       </Group>
 
-      <SearchToolbar value={search} onChange={setSearch} placeholder="Search notifications">
+      <SearchToolbar value={search} onChange={setSearch} placeholder="搜索消息">
         <Select
           value={category}
           onChange={(value) => setCategory(value || 'ALL')}
           data={[
-            { value: 'ALL', label: 'All Categories' },
+            { value: 'ALL', label: '全部分类' },
             { value: 'BOOK_SUBMISSION', label: 'Book Submission' },
             { value: 'USER_ACCOUNT', label: 'User Account' },
             { value: 'BORROWING', label: 'Borrowing' },
-            { value: 'ANNOUNCEMENT', label: 'Announcement' },
-            { value: 'GENERAL', label: 'General' },
+            { value: 'ANNOUNCEMENT', label: '公告' },
+            { value: 'GENERAL', label: '一般通知' },
           ]}
           allowDeselect={false}
           w={180}
@@ -155,7 +155,7 @@ export const NotificationBoard = ({ onUnreadCountChange }) => {
         <SegmentedControl
           value={view}
           onChange={setView}
-          data={[{ value: 'ACTIVE', label: 'Active' }, { value: 'ARCHIVED', label: 'Archived' }]}
+          data={[{ value: 'ACTIVE', label: '借阅中' }, { value: 'ARCHIVED', label: '已归档' }]}
         />
       </SearchToolbar>
 
@@ -165,7 +165,7 @@ export const NotificationBoard = ({ onUnreadCountChange }) => {
           <Text size="sm" c="dimmed">Loading notifications...</Text>
         </Group>
       ) : filtered.length === 0 ? (
-        <EmptyState title="No notifications found" />
+        <EmptyState title="暂无消息" />
       ) : (
         <Stack gap="xs">
           {filtered.map((item) => {
@@ -188,11 +188,11 @@ export const NotificationBoard = ({ onUnreadCountChange }) => {
                   </Stack>
                   <Group gap={4} wrap="nowrap">
                     <Button size="xs" variant="default" disabled={!isUnread} onClick={() => markAsRead(item._key)}>
-                      {isUnread ? 'Mark as read' : 'Read'}
+                      {isUnread ? 'Mark as read' : '已读'}
                     </Button>
                     {view === 'ACTIVE' ? (
                       <Button size="xs" color="red" variant="light" onClick={() => archiveNotification(item._key)}>
-                        Archive
+                        归档
                       </Button>
                     ) : (
                       <Button size="xs" variant="default" onClick={() => restoreNotification(item._key)}>

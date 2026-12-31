@@ -12,13 +12,13 @@ const summarizeText = (value) => {
 const normalize = (value) => (value === null || value === undefined ? '' : String(value).trim())
 
 const FIELDS = [
-  { key: 'title', label: 'Title' },
-  { key: 'status', label: 'Status' },
-  { key: 'genre', label: 'Genre' },
+  { key: 'title', label: '书名' },
+  { key: 'status', label: '状态' },
+  { key: 'genre', label: '分类' },
   { key: 'quantity', label: 'Quantity' },
-  { key: 'description', label: 'Summary' },
-  { key: 'fileName', label: 'Book File' },
-  { key: 'coverImageName', label: 'Cover Image' },
+  { key: 'description', label: '简介' },
+  { key: 'fileName', label: '图书文件' },
+  { key: 'coverImageName', label: '封面图片' },
 ]
 
 const getChangedFields = (detail) => {
@@ -52,7 +52,7 @@ export const BookHistoryModal = ({ opened, book, onClose }) => {
       ) : error ? (
         <Text size="sm" c="red">{error}</Text>
       ) : records.length === 0 ? (
-        <EmptyState title="No history available" compact />
+        <EmptyState title="暂无历史记录" compact />
       ) : (
         <Stack gap="md">
           {records.map((record) => {
@@ -70,7 +70,7 @@ export const BookHistoryModal = ({ opened, book, onClose }) => {
                 </Text>
                 {detail ? (
                   changedFields.length === 0 ? (
-                    <Text size="xs" c="dimmed">No field-level differences captured.</Text>
+                    <Text size="xs" c="dimmed">暂无字段级差异记录。</Text>
                   ) : (
                     changedFields.map((field) => (
                       <Text size="xs" key={field.key}>

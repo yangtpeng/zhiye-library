@@ -18,11 +18,11 @@ import { SentimentBadge, StarRating } from './ReviewPrimitives.jsx'
 import { formatReviewDate } from './authorUtils.js'
 
 export const REPLY_TEMPLATES = [
-  { label: 'Thank reader', text: 'Thank you so much for taking the time to read and review my book! Your support means a lot to me.' },
-  { label: 'Appreciate praise', text: "I'm thrilled you enjoyed the book! Your kind words are truly encouraging and motivate me to keep writing." },
-  { label: 'Acknowledge feedback', text: 'Thank you for your honest feedback. I take all reader opinions seriously and will keep your thoughts in mind for future work.' },
-  { label: 'Respond to criticism', text: "I'm sorry the book didn't fully meet your expectations. I appreciate you sharing your thoughts — it helps me grow as an author." },
-  { label: 'Invite further reading', text: "Thank you for your review! If you enjoyed this one, I hope you'll check out my other works in the library." },
+  { label: '感谢读者', text: 'Thank you so much for taking the time to read and review my book! Your support means a lot to me.' },
+  { label: '回应认可', text: "I'm thrilled you enjoyed the book! Your kind words are truly encouraging and motivate me to keep writing." },
+  { label: '回应反馈', text: 'Thank you for your honest feedback. I take all reader opinions seriously and will keep your thoughts in mind for future work.' },
+  { label: '回应批评', text: "I'm sorry the book didn't fully meet your expectations. I appreciate you sharing your thoughts — it helps me grow as an author." },
+  { label: '邀请继续阅读', text: "Thank you for your review! If you enjoyed this one, I hope you'll check out my other works in the library." },
 ]
 
 const REPLY_MAX = 1000
@@ -36,8 +36,8 @@ const FlagModal = ({ opened, onCancel, onConfirm }) => {
       opened={opened}
       onClose={onCancel}
       onConfirm={() => onConfirm(reason)}
-      title="Flag Inappropriate Review"
-      confirmLabel="Flag Review"
+      title="举报不当书评"
+      confirmLabel="举报书评"
       danger
     >
       <Text size="sm" c="dimmed">
@@ -47,7 +47,7 @@ const FlagModal = ({ opened, onCancel, onConfirm }) => {
         mt="sm"
         rows={3}
         maxLength={FLAG_REASON_MAX}
-        placeholder="Reason (optional)"
+        placeholder="原因（选填）"
         value={reason}
         onChange={(event) => setReason(event.currentTarget.value)}
         description={`${reason.length} / ${FLAG_REASON_MAX}`}
@@ -79,7 +79,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
   const handlePostReply = async () => {
     const text = replyText.trim()
     if (!text) {
-      setReplyError('Reply cannot be empty')
+      setReplyError('回复不能为空')
       return
     }
     if (text.length > REPLY_MAX) {
@@ -94,7 +94,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
       onUpdate(response.data)
       setReplyOpen(false)
     } catch (err) {
-      setReplyError(err?.message || 'Failed to post reply')
+      setReplyError(err?.message || '发布回复失败')
     } finally {
       setReplyLoading(false)
     }
@@ -108,7 +108,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
       onUpdate(response.data)
       setReplyOpen(false)
     } catch (err) {
-      setActionError(err?.message || 'Failed to delete reply')
+      setActionError(err?.message || '删除回复失败')
     } finally {
       setReplyLoading(false)
     }
@@ -122,7 +122,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
       const response = await reviewService.flagReview(review.reviewId, authorId, reason)
       onUpdate(response.data)
     } catch (err) {
-      setActionError(err?.message || 'Failed to flag review')
+      setActionError(err?.message || '举报书评失败')
     } finally {
       setFlagLoading(false)
     }
@@ -135,7 +135,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
       const response = await reviewService.unflagReview(review.reviewId, authorId)
       onUpdate(response.data)
     } catch (err) {
-      setActionError(err?.message || 'Failed to unflag review')
+      setActionError(err?.message || '取消举报失败')
     } finally {
       setFlagLoading(false)
     }
@@ -150,7 +150,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
           </Avatar>
           <Stack gap={0}>
             <Text size="sm" fw={500}>
-              {review.reviewerName || 'Anonymous'}
+              {review.reviewerName || '匿名用户'}
             </Text>
             <Text size="xs" c="dimmed">
               {formatReviewDate(review.createdAt)}
@@ -161,9 +161,9 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
           <StarRating rating={review.rating} />
           <SentimentBadge sentiment={sentiment} />
           {review.flagged ? (
-            <Tooltip label={review.flagReason || 'Flagged for review'}>
+            <Tooltip label={review.flagReason || '已标记待审核'}>
               <Badge size="xs" color="red" leftSection={<IconFlag size={12} stroke={1.5} />}>
-                Flagged
+                已举报
               </Badge>
             </Tooltip>
           ) : null}
@@ -179,7 +179,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
       {hasReply && !replyOpen ? (
         <Paper withBorder p="sm" mt="sm" bg="var(--app-inset)">
           <Text size="xs" fw={600} c="dimmed" tt="uppercase" lts={0.4}>
-            Your reply
+            你的回复
           </Text>
           <Text size="sm" mt={4}>
             {review.authorReply}
@@ -190,7 +190,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
             </Text>
             <Group gap={4}>
               <Button size="compact-xs" variant="subtle" color="gray" onClick={openReply}>
-                Edit
+                编辑
               </Button>
               <Button
                 size="compact-xs"
@@ -199,7 +199,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
                 loading={replyLoading}
                 onClick={handleDeleteReply}
               >
-                Delete
+                删除
               </Button>
             </Group>
           </Group>
@@ -209,11 +209,11 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
       {replyOpen ? (
         <Stack gap="xs" mt="sm">
           <Text size="sm" fw={500}>
-            {hasReply ? 'Edit your reply' : 'Write a reply'}
+            {hasReply ? '编辑回复' : '写回复'}
           </Text>
           <Group gap={4} wrap="wrap">
             <Text size="xs" c="dimmed">
-              Templates:
+              快捷模板：
             </Text>
             {REPLY_TEMPLATES.map((template) => (
               <Button
@@ -247,10 +247,10 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
           />
           <Group justify="flex-end" gap="xs">
             <Button variant="default" size="compact-sm" onClick={() => setReplyOpen(false)} disabled={replyLoading}>
-              Cancel
+              取消
             </Button>
             <Button size="compact-sm" loading={replyLoading} onClick={handlePostReply}>
-              {hasReply ? 'Update Reply' : 'Post Reply'}
+              {hasReply ? '更新回复' : '发布回复'}
             </Button>
           </Group>
         </Stack>
@@ -271,7 +271,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
             leftSection={<IconMessage size={16} stroke={1.5} />}
             onClick={openReply}
           >
-            Reply
+            回复
           </Button>
         ) : null}
         {review.reviewText ? (
@@ -284,7 +284,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
               loading={flagLoading}
               onClick={handleUnflag}
             >
-              Remove Flag
+              取消举报
             </Button>
           ) : (
             <Button
@@ -295,7 +295,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
               loading={flagLoading}
               onClick={() => setFlagOpen(true)}
             >
-              Flag
+              举报
             </Button>
           )
         ) : null}

@@ -49,7 +49,7 @@ export const BookPublishPreview = ({
     <Modal
       opened={opened}
       onClose={onClose}
-      title="Book Preview"
+      title="图书预览"
       size="lg"
       closeOnClickOutside={!loading}
       closeOnEscape={!loading}
@@ -67,24 +67,24 @@ export const BookPublishPreview = ({
           </Text>
         ) : null}
 
-        <Section title="Title">
+        <Section title="书名">
           <Text fw={600}>{values.title}</Text>
         </Section>
 
         {coverUrl ? (
-          <Section title="Cover image">
-            <Image src={coverUrl} alt={`Cover image for ${values.title}`} w={140} radius="sm" />
+          <Section title="封面图片">
+            <Image src={coverUrl} alt={`封面图片 for ${values.title}`} w={140} radius="sm" />
             <Text size="xs" c="dimmed">
               {values.coverImage?.name} ({formatFileSize(values.coverImage?.size)})
             </Text>
           </Section>
         ) : null}
 
-        <Section title="Author">
+        <Section title="作者">
           <Text size="sm">{authorName}</Text>
         </Section>
 
-        <Section title="Genre(s)">
+        <Section title="分类">
           <Group gap={4} wrap="wrap">
             {genres.map((genre) => (
               <Badge key={genre} color="gray">
@@ -94,13 +94,13 @@ export const BookPublishPreview = ({
           </Group>
         </Section>
 
-        <Section title="Description">
+        <Section title="简介">
           <Text size="sm" c="dimmed">
             {values.description}
           </Text>
         </Section>
 
-        <Section title="File">
+        <Section title="图书文件">
           <Paper withBorder p="sm">
             <UnstyledButton onClick={() => setPdfOpen(true)} style={{ width: '100%' }}>
               <Group gap="xs" wrap="nowrap">
@@ -120,10 +120,10 @@ export const BookPublishPreview = ({
 
         <Group justify="flex-end" gap="xs">
           <Button variant="default" onClick={onClose} disabled={loading}>
-            Edit
+            编辑
           </Button>
           <Button onClick={onSubmit} loading={loading}>
-            Confirm &amp; Submit
+            确认并提交
           </Button>
         </Group>
       </Stack>
@@ -132,7 +132,7 @@ export const BookPublishPreview = ({
         isOpen={pdfOpen}
         onClose={() => setPdfOpen(false)}
         filePath={fileUrl}
-        bookTitle={values.title || 'Book Preview'}
+        bookTitle={values.title || '图书预览'}
       />
     </Modal>
   )

@@ -12,17 +12,17 @@ export const buildStatsCsv = (stats, trendData, trendPeriod) => {
     [],
     ['SUMMARY'],
     ['Metric', 'Value'],
-    ['Total Books', summary.totalBooks],
-    ['Published', summary.publishedBooks],
-    ['Pending Review', summary.pendingBooks],
-    ['Rejected', summary.rejectedBooks],
-    ['Total Borrows', summary.totalBorrows],
-    ['Total Completed Reads', summary.totalCompletedReads ?? 0],
-    ['Total Reviews', summary.totalReviews],
-    ['Overall Avg Rating', summary.overallAverageRating ?? 'N/A'],
+    ['图书总数', summary.totalBooks],
+    ['已发布', summary.publishedBooks],
+    ['待审核', summary.pendingBooks],
+    ['未通过', summary.rejectedBooks],
+    ['总借阅量', summary.totalBorrows],
+    ['Total 完成阅读', summary.totalCompletedReads ?? 0],
+    ['书评总数', summary.totalReviews],
+    ['Overall 平均评分', summary.overallAverageRating ?? '暂无'],
     [],
     ['PUBLISHED BOOKS'],
-    ['Title', 'Genre', 'Total Borrows', 'Active Borrows', 'Unique Readers', 'Completed Reads', 'Avg Rating', 'Reviews', 'Published Date'],
+    ['书名', '分类', '总借阅量', '当前借阅', '独立读者', '完成阅读', '平均评分', '书评管理', '上架日期'],
     ...books
       .filter((book) => book.status === 'APPROVED')
       .sort((a, b) => b.totalBorrows - a.totalBorrows)
@@ -33,14 +33,14 @@ export const buildStatsCsv = (stats, trendData, trendPeriod) => {
         book.activeBorrows,
         book.uniqueReaders,
         book.completedReads ?? 0,
-        book.averageRating != null ? formatRating(book.averageRating) : 'N/A',
+        book.averageRating != null ? formatRating(book.averageRating) : '暂无',
         book.reviewCount,
-        book.publishedDate || 'N/A',
+        book.publishedDate || '暂无',
       ]),
   ]
 
   if (trendData.length > 0) {
-    rows.push([], [`BORROW TRENDS (${trendPeriod.toUpperCase()})`], ['Period', 'Borrows'])
+    rows.push([], [`BORROW TRENDS (${trendPeriod.toUpperCase()})`], ['Period', '次借阅'])
     trendData.forEach((point) => rows.push([point.period, point.count]))
   }
 

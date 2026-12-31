@@ -7,12 +7,12 @@ export const BookDeleteDialog = ({ book, loading, onCancel, onConfirm }) => (
     opened={Boolean(book)}
     onClose={onCancel}
     onConfirm={onConfirm}
-    title={`Delete "${book?.title ?? ''}"?`}
-    confirmLabel="Delete Permanently"
+    title={`确定永久删除“${book?.title ?? ''}”吗？`}
+    confirmLabel="永久删除"
     danger
     loading={loading}
   >
-    <Text size="sm">This action is irreversible and cannot be undone.</Text>
+    <Text size="sm">此操作不可逆，且无法撤销。</Text>
     <Text size="sm" c="dimmed" mt={4}>
       The book record and submission data will be permanently removed.
     </Text>
@@ -26,11 +26,11 @@ export const BulkDeleteDialog = ({ opened, books, loading, onCancel, onConfirm }
     onClose={onCancel}
     onConfirm={onConfirm}
     title={`Delete ${books.length} selected books?`}
-    confirmLabel="Delete Selected Permanently"
+    confirmLabel="永久删除所选图书"
     danger
     loading={loading}
   >
-    <Text size="sm">This action is irreversible and cannot be undone.</Text>
+    <Text size="sm">此操作不可逆，且无法撤销。</Text>
     <Text size="sm" c="dimmed" mt={4}>
       Published books will be deleted only if they are not currently borrowed.
     </Text>

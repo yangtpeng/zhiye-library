@@ -135,37 +135,37 @@ const renderPortal = () =>
 describe('author portal', () => {
   it('renders the three portal tabs', async () => {
     renderPortal()
-    expect(await screen.findByText('My Books')).toBeInTheDocument()
-    expect(screen.getByText('Statistics')).toBeInTheDocument()
-    expect(screen.getByText('Reviews')).toBeInTheDocument()
+    expect(await screen.findByText('我的图书')).toBeInTheDocument()
+    expect(screen.getByText('数据统计')).toBeInTheDocument()
+    expect(screen.getByText('书评管理')).toBeInTheDocument()
   })
 
   it('shows the pending, rejected and published book sections', async () => {
     renderPortal()
 
-    const pending = (await screen.findByText('Submitted Books (Pending Review)')).closest('.mantine-Paper-root')
+    const pending = (await screen.findByText('已提交图书（待审核）')).closest('.mantine-Paper-root')
     expect(within(pending).getByText('Pending Novel')).toBeInTheDocument()
 
-    const published = screen.getByText('Published / Accepted Books').closest('.mantine-Paper-root')
+    const published = screen.getByText('已发布 / 已通过图书').closest('.mantine-Paper-root')
     expect(within(published).getByText('Published Novel')).toBeInTheDocument()
 
-    const rejected = screen.getByText('Rejected Books').closest('.mantine-Paper-root')
+    const rejected = screen.getByText('已拒绝图书').closest('.mantine-Paper-root')
     expect(within(rejected).getByText('Rejected Novel')).toBeInTheDocument()
   })
 
   it('renders the notification board next to the book list', async () => {
     renderPortal()
-    expect(await screen.findByText('Notification Board')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Search active notifications')).toBeInTheDocument()
+    expect(await screen.findByText('消息中心')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('搜索进行中消息')).toBeInTheDocument()
   })
 
   it('opens the publishing form from the header toggle', async () => {
     renderPortal()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Publish New Book' }))
+    fireEvent.click(await screen.findByRole('button', { name: '发布新书' }))
 
-    expect(await screen.findByRole('textbox', { name: /Book Title/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Preview & Submit' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Close Publish Form' })).toBeInTheDocument()
+    expect(await screen.findByRole('textbox', { name: /书名/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '预览并提交' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '关闭发布表单' })).toBeInTheDocument()
   })
 })

@@ -27,15 +27,15 @@ const validateProfile = (form) => {
   const fullName = form.fullName.trim()
   const bio = form.bio?.trim() || ''
 
-  if (!fullName) errors.fullName = 'Full Name is required'
-  else if (fullName.length > 255) errors.fullName = 'Full Name must not exceed 255 characters'
+  if (!fullName) errors.fullName = '请输入姓名'
+  else if (fullName.length > 255) errors.fullName = '姓名不能超过 255 个字符'
 
-  if (bio.length > 2000) errors.bio = 'Bio must not exceed 2000 characters'
+  if (bio.length > 2000) errors.bio = '个人简介不能超过 2000 个字符'
 
-  if (!form.currentPassword) errors.currentPassword = 'Current password is required for profile updates'
+  if (!form.currentPassword) errors.currentPassword = '修改资料需要输入当前密码'
 
   if (form.password && form.password !== form.confirmPassword) {
-    errors.confirmPassword = 'Password and confirm password do not match'
+    errors.confirmPassword = '两次输入的密码不一致'
   }
 
   if (form.password) {
@@ -93,11 +93,11 @@ export const AuthorProfileModal = ({
     if (!file) return
 
     if (!AVATAR_TYPES.includes(file.type)) {
-      setAvatarError('Please upload a JPG or PNG image')
+      setAvatarError('请上传 JPG 或 PNG 图片')
       return
     }
     if (file.size > AVATAR_MAX_BYTES) {
-      setAvatarError('Profile picture must be less than 2MB')
+      setAvatarError('头像文件不能超过 2MB')
       return
     }
 
@@ -110,9 +110,9 @@ export const AuthorProfileModal = ({
       await authAPI.uploadAvatar(authorId, formData)
       clearObjectUrlCache()
       setAvatarVersion((prev) => prev + 1)
-      setAvatarSuccess('Profile picture updated!')
+      setAvatarSuccess('头像已更新')
     } catch (err) {
-      setAvatarError(err?.message || 'Failed to upload profile picture')
+      setAvatarError(err?.message || '头像上传失败')
     } finally {
       setAvatarUploading(false)
     }
@@ -148,15 +148,15 @@ export const AuthorProfileModal = ({
       setForm((prev) => ({ ...prev, currentPassword: '', password: '', confirmPassword: '' }))
 
       if (data.passwordChanged) {
-        setSuccess('Profile updated successfully. Logging out...')
+        setSuccess('资料更新成功，正在退出……')
         setLogoutPending(true)
         setTimeout(onPasswordChanged, LOGOUT_DELAY_MS)
         return
       }
 
-      setSuccess(data.message || 'Profile updated successfully.')
+      setSuccess(data.message || '资料更新成功。')
     } catch (err) {
-      const message = err?.message || 'Failed to update profile'
+      const message = err?.message || '资料更新失败'
       if (message.toLowerCase().includes('current password')) {
         setErrors({ currentPassword: message })
       } else {
@@ -171,7 +171,7 @@ export const AuthorProfileModal = ({
     <Modal
       opened
       onClose={onClose}
-      title="Manage Profile"
+      title="管理个人资料"
       size="md"
       closeOnClickOutside={!busy}
       closeOnEscape={!busy}
@@ -193,7 +193,7 @@ export const AuthorProfileModal = ({
           <Stack gap={6} align="center">
             <UnstyledButton
               onClick={() => !avatarUploading && fileInputRef.current?.click()}
-              aria-label="Change profile picture"
+              aria-label="更换头像"
             >
               <AuthImage
                 key={avatarVersion}
@@ -211,7 +211,7 @@ export const AuthorProfileModal = ({
               style={{ display: 'none' }}
             />
             <Text size="xs" c="dimmed">
-              {avatarUploading ? 'Uploading...' : 'JPG or PNG, max 2MB. Click to change.'}
+              {avatarUploading ? '正在上传……' : 'JPG 或 PNG，最大 2MB。点击更换。'}
             </Text>
             {avatarError ? (
               <Text size="xs" c="red">
@@ -225,11 +225,11 @@ export const AuthorProfileModal = ({
             ) : null}
           </Stack>
 
-          <TextInput label="Username" value={username || ''} disabled />
-          <TextInput label="Role" value={role || 'AUTHOR'} disabled />
+          <TextInput label="用户名" value={username || ''} disabled />
+          <TextInput label="权限等级" value={role || 'AUTHOR'} disabled />
 
           <TextInput
-            label="Full Name"
+            label="姓名"
             maxLength={255}
             value={form.fullName}
             onChange={(event) => setField('fullName', event.currentTarget.value)}
@@ -238,7 +238,7 @@ export const AuthorProfileModal = ({
           />
 
           <PasswordInput
-            label="Current Password (required)"
+            label="当前密码（必填）"
             value={form.currentPassword}
             onChange={(event) => setField('currentPassword', event.currentTarget.value)}
             error={errors.currentPassword}
@@ -247,8 +247,8 @@ export const AuthorProfileModal = ({
           />
 
           <PasswordStrengthInput
-            label="New Password"
-            placeholder="Leave blank to keep current password"
+            label="新密码"
+            placeholder="留空表示保持当前密码"
             value={form.password}
             onChange={(value) => setField('password', value)}
             error={errors.password}
@@ -256,8 +256,8 @@ export const AuthorProfileModal = ({
           />
 
           <PasswordInput
-            label="Confirm New Password"
-            placeholder="Repeat new password"
+            label="确认新密码"
+            placeholder="再次输入新密码"
             value={form.confirmPassword}
             onChange={(event) => setField('confirmPassword', event.currentTarget.value)}
             error={errors.confirmPassword}
@@ -266,10 +266,10 @@ export const AuthorProfileModal = ({
           />
 
           <Textarea
-            label="Bio"
+            label="个人简介"
             rows={4}
             maxLength={2000}
-            placeholder="Tell readers about yourself"
+            placeholder="向读者介绍一下自己"
             value={form.bio}
             onChange={(event) => setField('bio', event.currentTarget.value)}
             error={errors.bio}
@@ -279,10 +279,10 @@ export const AuthorProfileModal = ({
 
           <Group justify="flex-end" gap="xs">
             <Button variant="default" onClick={onClose} disabled={busy}>
-              Cancel
+              取消
             </Button>
             <Button type="submit" loading={loading} disabled={logoutPending}>
-              {logoutPending ? 'Logging out...' : 'Update Profile'}
+              {logoutPending ? '正在退出……' : '更新资料'}
             </Button>
           </Group>
         </Stack>
@@ -292,9 +292,9 @@ export const AuthorProfileModal = ({
         opened={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         onConfirm={submitProfile}
-        title="Confirm profile update?"
-        message="Your account details will be updated with the values in this form."
-        confirmLabel="Update Profile"
+        title="确认更新资料？"
+        message="账户信息将更新为此表单中的内容。"
+        confirmLabel="更新资料"
       />
     </Modal>
   )

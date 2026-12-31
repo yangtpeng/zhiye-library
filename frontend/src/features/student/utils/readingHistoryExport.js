@@ -5,7 +5,7 @@ const formatDate = (dateStr) => {
 }
 
 export const exportReadingHistoryCSV = (data) => {
-  const header = ['Title', 'Author', 'Genre', 'Borrow Date', 'Return Date', 'Duration (days)', 'Status', 'Progress (%)']
+  const header = ['书名', '作者', '分类', '借阅日期', '归还日期', 'Duration (days)', '状态', 'Progress (%)']
   const rows = data.map((r) => [
     `"${(r.bookTitle || '').replace(/"/g, '""')}"`,
     `"${(r.author || '').replace(/"/g, '""')}"`,
@@ -47,7 +47,7 @@ export const exportReadingHistoryPDF = async (data) => {
   doc.text(`Generated: ${new Date().toLocaleDateString()}   |   Total Records: ${data.length}`, pageW / 2, 28, { align: 'center' })
 
   doc.setTextColor(0, 0, 0)
-  const headers = ['Book Title', 'Author', 'Genre', 'Borrowed', 'Returned', 'Days', 'Status', 'Progress']
+  const headers = ['书名', '作者', '分类', '借阅中', '已归还', 'Days', '状态', '阅读进度']
   const colWidths = [58, 42, 32, 26, 26, 14, 22, 17]
 
   let y = 42
@@ -81,7 +81,7 @@ export const exportReadingHistoryPDF = async (data) => {
 
     doc.setTextColor(75, 85, 99)
     let x = marginL + 2
-    const statusLabel = (r.status || '').toUpperCase() === 'RETURNED' ? 'Returned' : 'Active'
+    const statusLabel = (r.status || '').toUpperCase() === 'RETURNED' ? '已归还' : '借阅中'
     const row = [
       (r.bookTitle || '—').slice(0, 34),
       (r.author || '—').slice(0, 24),

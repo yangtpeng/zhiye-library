@@ -29,7 +29,7 @@ import { downloadBookFile } from './downloadFile.js'
 
 const notifyError = (err, fallback) => {
   notifications.show({
-    title: 'Something went wrong',
+    title: '出现问题',
     message: err instanceof ApiError ? err.message : fallback,
     color: 'red',
   })
@@ -69,7 +69,7 @@ export const LibrarianApproval = () => {
       setApprovedBooks(approved)
       setSelectedIds((prev) => prev.filter((id) => pending.some((book) => book.id === id)))
     } catch (err) {
-      notifyError(err, 'Failed to load submission data.')
+      notifyError(err, '提交记录加载失败')
     } finally {
       setLoading(false)
     }
@@ -128,7 +128,7 @@ export const LibrarianApproval = () => {
       } else {
         notifications.show({
           title: 'Partial success',
-          message: `${succeeded} updated, ${failed} failed. Please retry the rest.`,
+          message: `已更新 ${succeeded} 条，${failed} 条失败，请重试剩余项目。`,
           color: 'orange',
         })
       }
@@ -146,7 +146,7 @@ export const LibrarianApproval = () => {
     try {
       await downloadBookFile(book.filePath, book.title)
     } catch (err) {
-      notifyError(err, 'Failed to download the file.')
+      notifyError(err, '文件下载失败')
     }
   }
 
@@ -164,36 +164,36 @@ export const LibrarianApproval = () => {
         </Stack>
       ),
     },
-    { key: 'genre', label: 'Genre', render: (book) => book.genre || 'Uncategorized' },
+    { key: 'genre', label: '分类', render: (book) => book.genre || '未分类' },
     {
       key: 'submittedDate',
-      label: 'Submitted',
+      label: '已提交',
       render: (book) => (book.submittedDate ? new Date(book.submittedDate).toLocaleDateString() : '—'),
     },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '操作',
       render: (book) => (
         <Group gap={4} wrap="nowrap">
           <Button size="xs" variant="default" leftSection={<IconEye size={14} stroke={1.5} />}
             disabled={!book.filePath} onClick={() => setPreviewBook(book)}>
-            Preview
+            预览
           </Button>
           <Button size="xs" variant="default" leftSection={<IconDownload size={14} stroke={1.5} />}
             disabled={!book.filePath} onClick={() => handleDownload(book)}>
-            Download
+            下载
           </Button>
           <Button size="xs" color="green" leftSection={<IconCheck size={14} stroke={1.5} />}
             onClick={() => openApprove([book.id])}>
-            Approve
+            通过
           </Button>
           <Button size="xs" color="red" variant="light" leftSection={<IconX size={14} stroke={1.5} />}
             onClick={() => openReject([book.id])}>
-            Reject
+            拒绝
           </Button>
           <Button size="xs" variant="subtle" leftSection={<IconInfoCircle size={14} stroke={1.5} />}
             onClick={() => setDetailBook(book)}>
-            Details
+            详情
           </Button>
         </Group>
       ),
@@ -201,19 +201,19 @@ export const LibrarianApproval = () => {
   ]
 
   const approvedColumns = [
-    { key: 'title', label: 'Title', render: (book) => <Text fw={600} size="sm">{book.title}</Text> },
-    { key: 'author', label: 'Author', render: (book) => book.author || 'Unknown' },
-    { key: 'genre', label: 'Genre', render: (book) => book.genre || 'Uncategorized' },
+    { key: 'title', label: '书名', render: (book) => <Text fw={600} size="sm">{book.title}</Text> },
+    { key: 'author', label: '作者', render: (book) => book.author || '未知' },
+    { key: 'genre', label: '分类', render: (book) => book.genre || '未分类' },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '操作',
       render: (book) => (
         <Group gap={4} wrap="nowrap">
           <Button size="xs" variant="default" disabled={!book.filePath} onClick={() => setPreviewBook(book)}>
-            Preview
+            预览
           </Button>
           <Button size="xs" variant="default" disabled={!book.filePath} onClick={() => handleDownload(book)}>
-            Download
+            下载
           </Button>
           <Button size="xs" variant="subtle" onClick={() => setDetailBook(book)}>Details</Button>
         </Group>
@@ -231,8 +231,8 @@ export const LibrarianApproval = () => {
       />
 
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <StatCard label="Pending" value={pendingBooks.length} loading={loading} />
-        <StatCard label="Selected" value={selectedIds.length} />
+        <StatCard label="待审核" value={pendingBooks.length} loading={loading} />
+        <StatCard label="已选择" value={selectedIds.length} />
         <StatCard label="Approved" value={approvedBooks.length} loading={loading} />
       </SimpleGrid>
 
@@ -243,14 +243,14 @@ export const LibrarianApproval = () => {
             <Select
               value={statusFilter}
               onChange={(value) => setStatusFilter(value || 'ALL')}
-              data={[{ value: 'ALL', label: 'All Status' }, { value: 'PENDING', label: 'Pending' }]}
+              data={[{ value: 'ALL', label: 'All Status' }, { value: 'PENDING', label: '待审核' }]}
               allowDeselect={false}
               w={140}
             />
             <DateInput
               value={submittedDate}
               onChange={setSubmittedDate}
-              placeholder="Submitted date"
+              placeholder="提交日期"
               clearable
               w={160}
             />
@@ -298,20 +298,20 @@ export const LibrarianApproval = () => {
       <Modal opened={!!detailBook} onClose={() => setDetailBook(null)} title={detailBook?.title || 'Book details'} size="md">
         {detailBook ? (
           <Stack gap="xs">
-            <Text size="sm"><b>Author:</b> {detailBook.author || detailBook.authorFullName || 'Unknown'}</Text>
-            <Text size="sm"><b>Genre:</b> {detailBook.genre || 'Uncategorized'}</Text>
+            <Text size="sm"><b>Author:</b> {detailBook.author || detailBook.authorFullName || '未知'}</Text>
+            <Text size="sm"><b>Genre:</b> {detailBook.genre || '未分类'}</Text>
             <Text size="sm">
-              <b>Published:</b>{' '}
-              {detailBook.publishedDate ? new Date(detailBook.publishedDate).toLocaleDateString() : 'N/A'}
+                <b>发布日期：</b>{' '}
+              {detailBook.publishedDate ? new Date(detailBook.publishedDate).toLocaleDateString() : '暂无'}
             </Text>
-            <Text size="sm">{detailBook.description || 'No description provided.'}</Text>
+            <Text size="sm">{detailBook.description || '暂无简介。'}</Text>
             <Group justify="flex-end">
               <Button
                 variant="default"
                 disabled={!detailBook.filePath}
                 onClick={() => { setPreviewBook(detailBook); setDetailBook(null) }}
               >
-                Preview PDF
+                预览 PDF
               </Button>
             </Group>
           </Stack>
@@ -325,7 +325,7 @@ export const LibrarianApproval = () => {
         loading={actionLoading}
         danger={confirmAction ? !confirmAction.approved : false}
         title={confirmAction?.approved ? 'Confirm approval' : 'Confirm rejection'}
-        confirmLabel={actionLoading ? 'Processing…' : confirmAction?.approved ? 'Approve' : 'Reject'}
+        confirmLabel={actionLoading ? 'Processing…' : confirmAction?.approved ? '通过' : '拒绝'}
         message={`You are about to ${confirmAction?.approved ? 'approve' : 'reject'} ${confirmCount} submission${confirmCount === 1 ? '' : 's'}.`}
       >
         {confirmAction?.approved ? (

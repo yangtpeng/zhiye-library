@@ -43,9 +43,9 @@ const EMPTY_FORM = {
 }
 
 const friendlySubmitError = (message) => {
-  if (!message) return 'Failed to submit book'
+  if (!message) return '提交图书失败'
   if (message.toLowerCase().includes('author not found')) {
-    return 'Your author session is no longer valid. Please log out, sign in again, and retry.'
+    return '作者登录状态已失效，请退出后重新登录再试'
   }
   return message
 }
@@ -97,11 +97,11 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
 
   const handleBookFile = (file) => {
     if (!BOOK_FILE_TYPES.includes(file.type)) {
-      setErrors((prev) => ({ ...prev, file: 'Please upload a PDF, TXT, or DOCX file' }))
+      setErrors((prev) => ({ ...prev, file: '请上传 PDF、TXT 或 DOCX 文件' }))
       return
     }
     if (file.size > BOOK_FILE_MAX_BYTES) {
-      setErrors((prev) => ({ ...prev, file: 'File size must be less than 10MB' }))
+      setErrors((prev) => ({ ...prev, file: '文件大小不能超过 10MB' }))
       return
     }
     setField('file', file)
@@ -109,11 +109,11 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
 
   const handleCoverFile = (file) => {
     if (!COVER_TYPES.includes(file.type)) {
-      setErrors((prev) => ({ ...prev, coverImage: 'Please upload a JPG or PNG image file' }))
+      setErrors((prev) => ({ ...prev, coverImage: '请上传 JPG 或 PNG 图片' }))
       return
     }
     if (file.size > COVER_MAX_BYTES) {
-      setErrors((prev) => ({ ...prev, coverImage: 'Cover image size must be less than 5MB' }))
+      setErrors((prev) => ({ ...prev, coverImage: '封面图片大小不能超过 5MB' }))
       return
     }
     setField('coverImage', file)
@@ -121,7 +121,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
 
   const handleGenerate = async (style) => {
     if (!form.title.trim()) {
-      setErrors((prev) => ({ ...prev, title: 'Enter a title first to generate a summary' }))
+      setErrors((prev) => ({ ...prev, title: '请先填写书名，再生成简介' }))
       return
     }
 
@@ -137,7 +137,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
       setField('description', response.data?.summary || '')
     } catch (err) {
       if (!isAiUnavailableError(err)) {
-        setAiError(err?.message || 'Failed to generate summary. Please try again.')
+        setAiError(err?.message || '简介生成失败，请稍后重试')
       }
     } finally {
       setGenerating(null)
@@ -146,15 +146,15 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
 
   const validate = () => {
     const next = {}
-    if (!form.title.trim()) next.title = 'Title is required'
-    if (form.genres.length === 0) next.genres = 'Please select at least one genre'
+    if (!form.title.trim()) next.title = '书名不能为空'
+    if (form.genres.length === 0) next.genres = '请至少选择一个分类'
     if (form.genres.includes('Others') && !form.otherGenreText.trim()) {
-      next.otherGenreText = 'Please specify your genre in Others'
+      next.otherGenreText = '请在“其他”中填写自定义分类'
     }
-    if (!form.description.trim()) next.description = 'Description is required'
-    else if (form.description.trim().length < 50) next.description = 'Description must be at least 50 characters'
-    else if (form.description.length > 5000) next.description = 'Description must not exceed 5000 characters'
-    if (!form.file) next.file = 'Please upload a book file'
+    if (!form.description.trim()) next.description = '简介不能为空'
+    else if (form.description.trim().length < 50) next.description = '简介至少需要 50 个字符'
+    else if (form.description.length > 5000) next.description = '简介不能超过 5000 个字符'
+    if (!form.file) next.file = '请上传图书文件'
 
     setErrors(next)
     return Object.keys(next).length === 0
@@ -163,12 +163,12 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
   const handleSubmit = async () => {
     if (!validate()) return
     if (!authorId) {
-      setErrors((prev) => ({ ...prev, submit: 'Author session is invalid. Please sign in again.' }))
+      setErrors((prev) => ({ ...prev, submit: '作者登录状态无效，请重新登录' }))
       return
     }
 
     setLoading(true)
-    setSubmitStage('Uploading and saving book...')
+    setSubmitStage('正在上传并保存图书……')
     setErrors((prev) => ({ ...prev, submit: '' }))
     try {
       const payload = new FormData()
@@ -220,7 +220,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
       <Paper withBorder p="sm">
         <Group justify="space-between" gap="sm" wrap="wrap">
           <Text size="xs" c="dimmed">
-            Auto-save {draft.savedAt ? `active (last saved ${new Date(draft.savedAt).toLocaleTimeString()})` : 'active'}
+            自动保存{draft.savedAt ? `（最近保存于 ${new Date(draft.savedAt).toLocaleTimeString()}）` : '（进行中）'}
           </Text>
           <Button
             size="compact-xs"
@@ -229,10 +229,10 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
             onClick={() => {
               setForm(EMPTY_FORM)
               setErrors({})
-              draft.clear('Draft cleared.')
+              draft.clear('草稿已清除。')
             }}
           >
-            Discard Draft
+            放弃草稿
           </Button>
         </Group>
         {draft.notice ? (
@@ -243,19 +243,19 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
       </Paper>
 
       <TextInput
-        label="Book Title"
+        label="书名"
         withAsterisk
-        placeholder="Enter the book title"
+        placeholder="请输入书名"
         value={form.title}
         onChange={(event) => setField('title', event.currentTarget.value)}
         error={errors.title}
       />
 
-      <TextInput label="Author Name" value={authorName || ''} disabled />
+      <TextInput label="作者姓名" value={authorName || ''} disabled />
 
       <Stack gap={6}>
         <Text size="sm" fw={500}>
-          Genre(s) <Text span size="xs" c="dimmed">Select all that apply</Text>
+          分类 <Text span size="xs" c="dimmed">可多选</Text>
         </Text>
         <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="xs" verticalSpacing={4}>
           {PREDEFINED_GENRES.map((genre) => (
@@ -269,9 +269,9 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
         </SimpleGrid>
         {form.genres.includes('Others') ? (
           <TextInput
-            label="Please specify"
+            label="请补充说明"
             withAsterisk
-            placeholder="Enter custom genre"
+            placeholder="请输入自定义分类"
             value={form.otherGenreText}
             onChange={(event) => setField('otherGenreText', event.currentTarget.value)}
             error={errors.otherGenreText}
@@ -284,7 +284,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
         ) : null}
         {genreSummary.length > 0 ? (
           <Text size="xs" c="dimmed">
-            Selected: {genreSummary.join(', ')}
+            已选择分类：{genreSummary.join('、')}
           </Text>
         ) : null}
       </Stack>
@@ -292,10 +292,10 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
       <Stack gap={6}>
         <Group justify="space-between" align="flex-end" gap="sm" wrap="wrap">
           <Text size="sm" fw={500}>
-            Description / Abstract <Text span size="xs" c="dimmed">Minimum 50 characters</Text>
+            内容简介 <Text span size="xs" c="dimmed">至少 50 个字符</Text>
           </Text>
           <AiSummaryButtons
-            label="AI Generate"
+            label="AI 生成"
             generating={generating}
             disabled={loading}
             onGenerate={handleGenerate}
@@ -310,7 +310,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
 
         <Textarea
           rows={6}
-          placeholder="Provide a brief summary or abstract of your book, or use AI to generate one..."
+          placeholder="请输入图书简介，也可以使用 AI 自动生成"
           value={form.description}
           onChange={(event) => {
             setField('description', event.currentTarget.value)
@@ -332,21 +332,21 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
                 setTimeout(() => setSummaryAccepted(false), 3000)
               }}
             >
-              Accept Summary
+              采用此简介
             </Button>
           ) : null}
         </Group>
 
         {summaryAccepted ? (
           <Text size="xs" c="green">
-            Summary accepted! You can still edit it before submitting.
+            简介已生成，你仍可以在提交前继续编辑。
           </Text>
         ) : null}
       </Stack>
 
       <Stack gap={6}>
         <Text size="sm" fw={500}>
-          Upload Book File <Text span size="xs" c="dimmed">PDF, TXT, or DOCX (max 10MB)</Text>
+          上传图书文件 <Text span size="xs" c="dimmed">PDF、TXT 或 DOCX，最大 10MB</Text>
         </Text>
         <FileDropZone
           inputId="book-file"
@@ -354,8 +354,8 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
           file={form.file}
           onSelect={handleBookFile}
           onClear={() => setField('file', null)}
-          prompt="Click to upload or drag and drop"
-          replaceLabel="Choose another file"
+          prompt="点击上传，或将文件拖放到这里"
+          replaceLabel="更换文件"
           icon={IconFile}
         />
         {errors.file ? (
@@ -367,7 +367,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
 
       <Stack gap={6}>
         <Text size="sm" fw={500}>
-          Upload Cover Image (Optional) <Text span size="xs" c="dimmed">JPG or PNG (max 5MB)</Text>
+          上传封面图片（可选） <Text span size="xs" c="dimmed">JPG 或 PNG，最大 5MB</Text>
         </Text>
         <FileDropZone
           inputId="cover-image-file"
@@ -375,8 +375,8 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
           file={form.coverImage}
           onSelect={handleCoverFile}
           onClear={() => setField('coverImage', null)}
-          prompt="Click to upload an optional cover image"
-          replaceLabel="Choose another image"
+          prompt="点击上传封面图片"
+          replaceLabel="更换图片"
           icon={IconPhoto}
         />
         {errors.coverImage ? (
@@ -389,7 +389,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
       <Group justify="flex-end" gap="xs">
         {onCancel ? (
           <Button variant="default" onClick={onCancel} disabled={loading}>
-            Cancel
+            取消
           </Button>
         ) : null}
         <Button
@@ -398,7 +398,7 @@ export const BookPublishing = ({ authorId, authorName, onSubmitSuccess, onCancel
           }}
           disabled={loading}
         >
-          Preview &amp; Submit
+          预览并提交
         </Button>
       </Group>
 

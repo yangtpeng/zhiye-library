@@ -2,9 +2,9 @@ import { Badge, Group } from '@mantine/core'
 import { IconStar, IconStarFilled } from '@tabler/icons-react'
 
 export const SENTIMENT_META = {
-  POSITIVE: { label: 'Positive', color: 'green' },
-  NEUTRAL: { label: 'Neutral', color: 'orange' },
-  NEGATIVE: { label: 'Negative', color: 'red' },
+  POSITIVE: { label: '正面', color: 'green' },
+  NEUTRAL: { label: '中性', color: 'orange' },
+  NEGATIVE: { label: '负面', color: 'red' },
 }
 
 export const ratingBasedSentiment = (rating) => {

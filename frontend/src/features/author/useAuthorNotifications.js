@@ -16,11 +16,11 @@ const STATIC_ANNOUNCEMENTS = [
 ]
 
 export const categoryLabel = (category) => {
-  if (category === 'APPROVAL') return 'Approval'
+  if (category === 'APPROVAL') return '审批'
   if (category === 'REJECTION') return 'Rejection'
   if (category === 'DELETION') return 'Deletion'
-  if (category === 'ANNOUNCEMENT') return 'Announcement'
-  return 'All'
+  if (category === 'ANNOUNCEMENT') return '公告'
+  return '全部'
 }
 
 export const notificationStorageKey = (authorId) => (

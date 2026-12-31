@@ -73,7 +73,7 @@ export const ManagePublishedBooks = () => {
       setBooks(Array.isArray(res.data) ? res.data : [])
       setSelectedIds([])
     } catch (err) {
-      notifyError(err, 'Failed to load books.')
+      notifyError(err, '图书加载失败。')
     } finally {
       setLoading(false)
     }
@@ -115,7 +115,7 @@ export const ManagePublishedBooks = () => {
       setDeleteBook(null)
       await loadBooks()
     } catch (err) {
-      notifyError(err, 'Failed to delete book.')
+      notifyError(err, '图书删除失败')
     } finally {
       setBulkLoading(false)
     }
@@ -140,12 +140,12 @@ export const ManagePublishedBooks = () => {
     setBulkLoading(true)
     try {
       await bookService.bulkUpdateBooks({ bookIds: selectedIds, ...payload })
-      notifySuccess('Bulk update completed.')
+      notifySuccess('批量更新成功。')
       setBulkEditOpen(false)
       setSelectedIds([])
       await loadBooks()
     } catch (err) {
-      notifyError(err, 'Bulk update failed.')
+      notifyError(err, '批量更新失败。')
     } finally {
       setBulkLoading(false)
     }
@@ -153,8 +153,8 @@ export const ManagePublishedBooks = () => {
 
   const columns = [
     { key: 'title', label: '书名', render: (b) => <Text fw={600} size="sm">{b.title}</Text> },
-    { key: 'author', label: '作者', render: (b) => b.author || 'Unknown' },
-    { key: 'genre', label: '分类', render: (b) => b.genre || 'Uncategorized' },
+    { key: 'author', label: '作者', render: (b) => b.author || '未知' },
+    { key: 'genre', label: '分类', render: (b) => b.genre || '未分类' },
     { key: 'status', label: '状态', render: (b) => <Badge color={statusColor(b.status)}>{states[b.status]}</Badge> },
     { key: 'source', label: '来源', render: (b) => <Badge color="gray">{SOURCE_OPTIONS.find((s) => s.value === b.source)?.label || '作者投稿'}</Badge> },
     { key: 'quantity', label: '可借册数' },

@@ -40,27 +40,27 @@ export const BookDetailModal = ({ book, onClose, onEdit, onDelete, onPreview }) 
           <Stack gap={6} style={{ flex: 1 }}>
             <Group gap="xs">
               <Text size="sm" fw={600}>
-                Status
+                状态
               </Text>
               <Badge color={statusColor(status)}>{status}</Badge>
             </Group>
-            <DetailRow label="Genre">{book.genre || 'Uncategorized'}</DetailRow>
-            <DetailRow label="Published Date">{formatBookDate(book.publishedDate)}</DetailRow>
-            <DetailRow label="Submitted Date">{formatBookDate(book.submittedDate)}</DetailRow>
+            <DetailRow label="分类">{book.genre || '未分类'}</DetailRow>
+            <DetailRow label="上架日期">{formatBookDate(book.publishedDate)}</DetailRow>
+            <DetailRow label="提交日期">{formatBookDate(book.submittedDate)}</DetailRow>
           </Stack>
         </Group>
 
         <Stack gap={2}>
           <Text size="sm" fw={600}>
-            Description
+            简介
           </Text>
           <Text size="sm" c="dimmed">
-            {book.description || 'No description provided.'}
+            {book.description || '暂无简介。'}
           </Text>
         </Stack>
 
         {rejected && book.rejectionReason ? (
-          <DetailRow label="Rejection Reason">{book.rejectionReason}</DetailRow>
+          <DetailRow label="拒绝原因">{book.rejectionReason}</DetailRow>
         ) : null}
 
         {!rejected && !deletable ? (
@@ -81,7 +81,7 @@ export const BookDetailModal = ({ book, onClose, onEdit, onDelete, onPreview }) 
               leftSection={<IconEye size={16} stroke={1.5} />}
               onClick={() => onPreview(book)}
             >
-              Preview Book File
+              预览图书文件
             </Button>
           ) : null}
           {rejected ? null : (
@@ -94,7 +94,7 @@ export const BookDetailModal = ({ book, onClose, onEdit, onDelete, onPreview }) 
                     disabled={!editable}
                     onClick={() => onEdit(book)}
                   >
-                    Edit Details
+                    编辑信息
                   </Button>
                 </Box>
               </Tooltip>
@@ -107,7 +107,7 @@ export const BookDetailModal = ({ book, onClose, onEdit, onDelete, onPreview }) 
                     disabled={!deletable}
                     onClick={() => onDelete(book)}
                   >
-                    Delete Book
+                    删除图书
                   </Button>
                 </Box>
               </Tooltip>

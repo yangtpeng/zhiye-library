@@ -48,7 +48,7 @@ const emptyForm = {
 
 const notifyError = (err, fallback) => {
   notifications.show({
-    title: 'Something went wrong',
+    title: '出现问题',
     message: err instanceof ApiError ? err.message : fallback,
     color: 'red',
   })
@@ -134,7 +134,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
       return
     }
     if (file.size > FILE_MAX_SIZE) {
-      setErrors((prev) => ({ ...prev, file: 'File size must be under 10MB.' }))
+      setErrors((prev) => ({ ...prev, file: '图书文件 size must be under 10MB.' }))
       return
     }
     setForm((prev) => ({ ...prev, file }))
@@ -239,7 +239,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
       }
       onSaved()
     } catch (err) {
-      notifyError(err, 'Failed to save book.')
+      notifyError(err, '图书保存失败。')
     } finally {
       setSaving(false)
     }
@@ -251,7 +251,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
     try {
       await downloadBookFile(book.filePath, book.title)
     } catch (err) {
-      notifyError(err, 'Failed to download the file.')
+      notifyError(err, '文件下载失败')
     }
   }
 
@@ -350,7 +350,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
               采用摘要
             </Button>
           </Group>
-          {summaryAccepted ? <Text size="xs" c="green">Summary finalized. You can still edit it before saving.</Text> : null}
+          {summaryAccepted ? <Text size="xs" c="green">简介已确认，保存前仍可继续编辑。</Text> : null}
           {aiError ? <Text size="xs" c="red">{aiError}</Text> : null}
 
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
@@ -381,7 +381,7 @@ export const BookFormModal = ({ opened, mode, book, authors, onClose, onSaved })
                 {form.coverImage ? form.coverImage.name : '选择封面'}
                 <input ref={coverInputRef} type="file" hidden onChange={handleCoverChange} />
               </Button>
-              {coverPreviewUrl ? <Image src={coverPreviewUrl} alt="Cover preview" h={80} w="auto" fit="contain" /> : null}
+              {coverPreviewUrl ? <Image src={coverPreviewUrl} alt="封面预览" h={80} w="auto" fit="contain" /> : null}
               {errors.coverImage ? <Text size="xs" c="red">{errors.coverImage}</Text> : null}
             </Stack>
           </SimpleGrid>

@@ -12,14 +12,14 @@ const validate = (form) => {
   const genre = form.genre.trim()
   const description = form.description.trim()
 
-  if (!title) errors.title = 'Title is required'
-  else if (title.length > 255) errors.title = 'Title must not exceed 255 characters'
+  if (!title) errors.title = '书名不能为空'
+  else if (title.length > 255) errors.title = '书名不能超过 255 个字符'
 
-  if (!genre) errors.genre = 'Genre is required'
-  else if (genre.length > 100) errors.genre = 'Genre must not exceed 100 characters'
+  if (!genre) errors.genre = '分类不能为空'
+  else if (genre.length > 100) errors.genre = '分类不能超过 100 个字符'
 
-  if (!description) errors.description = 'Description is required'
-  else if (description.length > 1000) errors.description = 'Description must not exceed 1000 characters'
+  if (!description) errors.description = '简介不能为空'
+  else if (description.length > 1000) errors.description = '简介不能超过 1000 个字符'
 
   return errors
 }
@@ -43,7 +43,7 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
 
   const handleGenerate = async (style) => {
     if (!form.title.trim()) {
-      setErrors((prev) => ({ ...prev, title: 'Enter a title first to generate a summary' }))
+      setErrors((prev) => ({ ...prev, title: '请先填写书名，再生成简介' }))
       return
     }
 
@@ -55,7 +55,7 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
       setField('description', response.data?.summary || '')
     } catch (err) {
       if (!isAiUnavailableError(err)) {
-        setAiError(err?.message || 'Failed to generate summary. Please try again.')
+        setAiError(err?.message || '简介生成失败，请稍后重试')
       }
     } finally {
       setGenerating(null)
@@ -84,10 +84,10 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
         description: form.description.trim(),
       }
       await bookService.updateAuthorBook(authorId, book.id, payload)
-      notifications.show({ message: 'Book details updated successfully.', color: 'green', withBorder: true })
+      notifications.show({ message: '图书信息更新成功。', color: 'green', withBorder: true })
       onSaved(payload)
     } catch (err) {
-      setErrors({ submit: err?.message || 'Failed to update book' })
+      setErrors({ submit: err?.message || '图书更新失败' })
     } finally {
       setLoading(false)
     }
@@ -97,7 +97,7 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
     <Modal
       opened
       onClose={onClose}
-      title="Edit Book Details"
+      title="编辑图书信息"
       size="lg"
       closeOnClickOutside={!loading}
       closeOnEscape={!loading}
@@ -112,7 +112,7 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
           ) : null}
 
           <TextInput
-            label="Title"
+            label="书名"
             maxLength={255}
             value={form.title}
             onChange={(event) => setField('title', event.currentTarget.value)}
@@ -121,7 +121,7 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
           />
 
           <TextInput
-            label="Genre"
+            label="分类"
             maxLength={100}
             value={form.genre}
             onChange={(event) => setField('genre', event.currentTarget.value)}
@@ -138,7 +138,7 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
           ) : null}
 
           <Textarea
-            label="Description"
+            label="简介"
             rows={6}
             maxLength={1000}
             value={form.description}
@@ -150,10 +150,10 @@ export const BookEditModal = ({ book, authorId, onClose, onSaved }) => {
 
           <Group justify="flex-end" gap="xs">
             <Button variant="default" onClick={onClose} disabled={loading}>
-              Cancel
+              取消
             </Button>
             <Button type="submit" loading={loading} disabled={Boolean(generating)}>
-              Save Changes
+              保存修改
             </Button>
           </Group>
         </Stack>

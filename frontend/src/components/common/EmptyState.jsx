@@ -34,7 +34,7 @@ const ShelfGlyph = ({ size = 80 }) => (
  */
 export const EmptyState = ({
   icon: Icon,
-  title = 'Nothing here yet',
+  title = '暂无内容',
   description,
   action,
   compact = false,

@@ -10,12 +10,12 @@ export const NotFoundPage = () => {
         <Text size="xs" c="dimmed" tt="uppercase" fw={600} lts={0.6}>
           404
         </Text>
-        <Title order={1}>Page not found</Title>
+        <Title order={1}>页面不存在</Title>
         <Text size="sm" c="dimmed">
           That address does not exist. It may have been moved or the link may be out of date.
         </Text>
         <Button variant="default" onClick={() => navigate('/')}>
-          Back to portals
+          返回工作台
         </Button>
       </Stack>
     </Container>

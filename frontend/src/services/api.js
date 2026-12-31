@@ -168,7 +168,7 @@ apiClient.interceptors.response.use(
           : 'Cannot reach the server. Check your connection and try again.',
         status: 0,
       })
-      notify(aborted ? 'Request timed out' : 'Connection problem', apiError.message)
+      notify(aborted ? '请求超时' : '连接异常', apiError.message)
       return Promise.reject(apiError)
     }
 
@@ -185,7 +185,7 @@ apiClient.interceptors.response.use(
     if (status === 401) {
       handleUnauthenticated()
     } else if (status === 403) {
-      notify('Not allowed', apiError.message || 'You do not have access to that.')
+      notify('无权访问', apiError.message || '你没有访问权限。')
     } else if (apiError.code === ERROR_CODES.AI_DISABLED || apiError.code === ERROR_CODES.AI_UNAVAILABLE) {
       notify('AI features unavailable', apiError.message || 'This feature needs an AI key configured.', 'gray')
     }

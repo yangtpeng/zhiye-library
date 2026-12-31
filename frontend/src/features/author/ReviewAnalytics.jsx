@@ -55,7 +55,7 @@ export const ReviewAnalytics = ({ bookEntries, sentimentMap, sentimentLoading })
       <UnstyledButton onClick={() => setOpen((prev) => !prev)} style={{ width: '100%' }}>
         <Group justify="space-between" wrap="nowrap">
           <Text fw={600} size="sm">
-            Feedback Analytics
+            书评分析
           </Text>
           {open
             ? <IconChevronUp size={16} stroke={1.5} />
@@ -73,17 +73,17 @@ export const ReviewAnalytics = ({ bookEntries, sentimentMap, sentimentLoading })
           <Badge color="gray">
             {bookEntries.length} {plural(bookEntries.length, 'book')}
           </Badge>
-          {sentimentLoading ? <Badge color="gray" variant="outline">Analyzing sentiment…</Badge> : null}
+          {sentimentLoading ? <Badge color="gray" variant="outline">正在分析情感……</Badge> : null}
         </Group>
 
         <SimpleGrid cols={{ base: 1, md: 3 }} spacing="lg">
-          <Section title="Sentiment Analysis">
-            <AnalyticsBar label="Positive" count={sentimentCounts.POSITIVE} total={total} color={SENTIMENT_META.POSITIVE.color} />
-            <AnalyticsBar label="Neutral" count={sentimentCounts.NEUTRAL} total={total} color={SENTIMENT_META.NEUTRAL.color} />
-            <AnalyticsBar label="Negative" count={sentimentCounts.NEGATIVE} total={total} color={SENTIMENT_META.NEGATIVE.color} />
+          <Section title="情感分析">
+            <AnalyticsBar label="正面" count={sentimentCounts.POSITIVE} total={total} color={SENTIMENT_META.POSITIVE.color} />
+            <AnalyticsBar label="中性" count={sentimentCounts.NEUTRAL} total={total} color={SENTIMENT_META.NEUTRAL.color} />
+            <AnalyticsBar label="负面" count={sentimentCounts.NEGATIVE} total={total} color={SENTIMENT_META.NEGATIVE.color} />
           </Section>
 
-          <Section title="Rating Distribution">
+          <Section title="评分分布">
             {[5, 4, 3, 2, 1].map((star) => (
               <AnalyticsBar
                 key={star}
@@ -95,7 +95,7 @@ export const ReviewAnalytics = ({ bookEntries, sentimentMap, sentimentLoading })
             ))}
           </Section>
 
-          <Section title="Reply Rate by Book">
+          <Section title="各图书回复率">
             {bookEntries.map((entry) => (
               <AnalyticsBar
                 key={entry.bookId}
