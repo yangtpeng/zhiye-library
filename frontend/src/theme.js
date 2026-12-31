@@ -20,8 +20,8 @@ import {
 } from '@mantine/core'
 
 const forest = [
-  '#edf9f7', '#d6f2ed', '#ade6de', '#87d7ce', '#60c9bc',
-  '#36b1a3', '#0c9487', '#00796d', '#036357', '#074840',
+  '#eef2ff', '#dfe6ff', '#c4d0ff', '#a4b5ff', '#8195f2',
+  '#667eea', '#5268d6', '#4054b8', '#33458f', '#253264',
 ]
 
 /**
@@ -29,16 +29,8 @@ const forest = [
  * Never a second primary — there is still at most one filled primary per view.
  */
 const amber = [
-  '#fdf6e9',
-  '#f8ecd6',
-  '#f0d7a8',
-  '#e7c076',
-  '#ddaa4d',
-  '#d29a37',
-  '#c98a2d',
-  '#a97022',
-  '#87591c',
-  '#6b4514',
+  '#fff1ec', '#ffe3da', '#ffc9ba', '#ffad98', '#ff9078',
+  '#f47b61', '#e8664d', '#c94c38', '#a93b2c', '#7d2e25',
 ]
 
 /**
@@ -46,8 +38,8 @@ const amber = [
  * background, 3/4 are the borders, 6 is dimmed text (5.2:1 on paper).
  */
 const parchment = [
-  '#f7f9fa', '#eff3f5', '#e6ebee', '#dce4e8', '#c9d3d9',
-  '#89969e', '#60717c', '#43545e', '#2a3742', '#192633',
+  '#fbfaf7', '#f4f1eb', '#ebe7df', '#ded9cf', '#c8c2b8',
+  '#918b82', '#6c665e', '#48433d', '#2f2b27', '#1f1c19',
 ]
 
 /**
@@ -56,16 +48,8 @@ const parchment = [
  * which Paper/Card/Modal/Menu all read), 4 is the border.
  */
 const charcoal = [
-  '#e9ece9',
-  '#cbd2cc',
-  '#98a49c',
-  '#6d7a72',
-  '#2e372f',
-  '#38423a',
-  '#262e28',
-  '#1e2420',
-  '#191e1b',
-  '#151a17',
+  '#e8ebf5', '#c8cde0', '#969db8', '#69718f', '#3f4764',
+  '#323a58', '#282f4b', '#20263e', '#191e32', '#111522',
 ]
 
 /**
@@ -120,7 +104,7 @@ export const theme = createTheme({
   primaryColor: 'forest',
   primaryShade: { light: 7, dark: 4 },
   autoContrast: true,
-  defaultRadius: 'md',
+  defaultRadius: 'lg',
   colors: {
     forest,
     amber,
@@ -152,21 +136,21 @@ export const theme = createTheme({
 
   // Still nothing rounder than 8px anywhere in the product.
   radius: {
-    xs: '2px',
-    sm: '4px',
-    md: '6px',
-    lg: '8px',
-    xl: '8px',
+    xs: '4px',
+    sm: '8px',
+    md: '12px',
+    lg: '16px',
+    xl: '22px',
   },
 
   // Warm-tinted and shallow: borders still carry the structure, shadows only
   // separate a surface from the paper behind it.
   shadows: {
-    xs: '0 1px 2px rgba(58, 46, 28, 0.06)',
-    sm: '0 1px 3px rgba(58, 46, 28, 0.09), 0 1px 2px rgba(58, 46, 28, 0.04)',
-    md: '0 2px 8px rgba(58, 46, 28, 0.10)',
-    lg: '0 6px 18px rgba(58, 46, 28, 0.12)',
-    xl: '0 10px 28px rgba(58, 46, 28, 0.14)',
+    xs: '0 1px 2px rgba(28, 35, 66, 0.06)',
+    sm: '0 4px 12px rgba(28, 35, 66, 0.08)',
+    md: '0 10px 26px rgba(28, 35, 66, 0.10)',
+    lg: '0 18px 42px rgba(28, 35, 66, 0.14)',
+    xl: '0 28px 70px rgba(28, 35, 66, 0.18)',
   },
 
   components: {

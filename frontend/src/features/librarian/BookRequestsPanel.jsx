@@ -15,7 +15,8 @@ import { RequestActionModal } from './RequestActionModal.jsx'
 const StatusBadge = ({ status }) => {
   const s = (status || '').toUpperCase()
   const color = s === 'APPROVED' ? 'green' : s === 'REJECTED' ? 'red' : 'gray'
-  return <Badge color={color}>{s.charAt(0) + s.slice(1).toLowerCase()}</Badge>
+  const label = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '未通过' }[s] || s
+  return <Badge color={color}>{label}</Badge>
 }
 
 /** Book requests: grouped by title+author, with download, priority and analytics. */
@@ -99,8 +100,8 @@ export const BookRequestsPanel = () => {
     requests.forEach((req) => {
       const author = (req.author || '未知').trim()
       authorCount[author] = (authorCount[author] || 0) + 1
-      const genres = (req.genre || 'Unspecified').split(',').map((g) => g.trim()).filter(Boolean)
-      if (genres.length === 0) genres.push('Unspecified')
+      const genres = (req.genre || '未指定').split(',').map((g) => g.trim()).filter(Boolean)
+      if (genres.length === 0) genres.push('未指定')
       genres.forEach((g) => { genreCount[g] = (genreCount[g] || 0) + 1 })
     })
     return {
@@ -119,7 +120,7 @@ export const BookRequestsPanel = () => {
 
   const handleActionDone = ({ type, message }) => {
     notifications.show({
-      title: type === 'success' ? 'Done' : 'Partial success',
+      title: type === 'success' ? '已完成' : '部分完成',
       message,
       color: type === 'success' ? 'green' : 'orange',
     })
@@ -172,7 +173,7 @@ export const BookRequestsPanel = () => {
       ? '已下载并加入图书馆。'
       : '已下载，简介仍在等待生成。请在图书管理中使用“生成简介”。'
     return data?.alternativeUsed && data?.requestedTitle && data?.downloadedTitle
-      ? `${base} Alternative used: requested "${data.requestedTitle}", downloaded "${data.downloadedTitle}".`
+      ? `${base} 已使用替代图书：申请“${data.requestedTitle}”，实际下载“${data.downloadedTitle}”。`
       : base
   }
 
@@ -201,7 +202,7 @@ export const BookRequestsPanel = () => {
   const handleDownloadFromUrl = (req, explicitUrl, suggestedPaper = null) => {
     const sourceUrl = (explicitUrl || urlInputs[req.requestId] || '').trim()
     if (!sourceUrl) {
-      setDownloadError((prev) => ({ ...prev, [req.requestId]: { message: 'Please provide a URL.', suggestedArxivResults: [] } }))
+      setDownloadError((prev) => ({ ...prev, [req.requestId]: { message: '请输入网址。', suggestedArxivResults: [] } }))
       return
     }
     runDownload(req, {
@@ -221,7 +222,7 @@ export const BookRequestsPanel = () => {
       const resolvedTitle = response.data?.resolvedBookTitle || suggestedBook.title
       setDownloadMessage((prev) => ({
         ...prev,
-        [req.requestId]: `Request resolved with alternative title "${resolvedTitle}". Requester has been notified.`,
+        [req.requestId]: `已使用替代图书“${resolvedTitle}”处理申请，申请人已收到通知。`,
       }))
       await Promise.all([loadRequests(), loadCatalog()])
     } catch (err) {
@@ -240,7 +241,7 @@ export const BookRequestsPanel = () => {
 
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         <Paper p="md" withBorder>
-          <Text fw={600} size="sm" mb="xs">Top requested authors</Text>
+          <Text fw={600} size="sm" mb="xs">热门作者</Text>
           {analytics.topAuthors.length === 0 ? (
             <Text size="sm" c="dimmed">暂无数据。</Text>
           ) : (
@@ -255,7 +256,7 @@ export const BookRequestsPanel = () => {
           )}
         </Paper>
         <Paper p="md" withBorder>
-          <Text fw={600} size="sm" mb="xs">Top requested genres</Text>
+          <Text fw={600} size="sm" mb="xs">热门分类</Text>
           {analytics.topGenres.length === 0 ? (
             <Text size="sm" c="dimmed">暂无数据。</Text>
           ) : (
@@ -275,16 +276,16 @@ export const BookRequestsPanel = () => {
             value={downloadStyle}
             onChange={(value) => setDownloadStyle(value || 'medium')}
             data={[
-              { value: 'short', label: 'Short' },
-              { value: 'medium', label: 'Medium' },
-              { value: 'detailed', label: 'Detailed' },
+              { value: 'short', label: '简洁' },
+              { value: 'medium', label: '标准' },
+              { value: 'detailed', label: '详细' },
             ]}
             allowDeselect={false}
           />
           <Text size="xs" c="dimmed" mt={6}>
             {aiAvailable
-              ? 'Used when generating summaries for downloaded books.'
-              : 'Descriptions auto-generate only when AI is configured.'}
+              ? '用于生成下载图书的内容简介。'
+              : '配置 AI 后才会自动生成简介。'}
           </Text>
         </Paper>
       </SimpleGrid>
@@ -292,15 +293,15 @@ export const BookRequestsPanel = () => {
       <SearchToolbar
         value={searchTerm}
         onChange={setSearchTerm}
-        placeholder="Title, author, or requester..."
-        actions={<Button variant="default" leftSection={<IconRefresh size={16} stroke={1.5} />} onClick={loadRequests}>Refresh</Button>}
+        placeholder="搜索书名、作者或申请人……"
+        actions={<Button variant="default" leftSection={<IconRefresh size={16} stroke={1.5} />} onClick={loadRequests}>刷新</Button>}
       >
         <Select
           value={statusFilter}
           onChange={(value) => setStatusFilter(value || 'PENDING')}
           data={[
             { value: 'PENDING', label: '待审核' },
-            { value: 'APPROVED', label: 'Approved' },
+            { value: 'APPROVED', label: '已通过' },
             { value: 'REJECTED', label: '未通过' },
             { value: 'ALL', label: '全部' },
           ]}
@@ -315,13 +316,13 @@ export const BookRequestsPanel = () => {
         <EmptyState
           title="暂无图书申请"
           description={requests.length === 0
-            ? `No ${statusFilter !== 'ALL' ? statusFilter.toLowerCase() : ''} book requests.`
+            ? `${statusFilter !== 'ALL' ? ({ PENDING: '待审核', APPROVED: '已通过', REJECTED: '未通过' }[statusFilter] || '') : ''}图书申请为空。`
             : '没有符合搜索条件的申请。'}
         />
       ) : (
         <>
           <Text size="sm" c="dimmed">
-            {groupedRequests.length} book{groupedRequests.length !== 1 ? 's' : ''} requested ({filteredRequests.length} total request{filteredRequests.length !== 1 ? 's' : ''})
+            共 {groupedRequests.length} 本图书，{filteredRequests.length} 条申请
           </Text>
           <Grid>
             {groupedRequests.map(({ primary: req, requesters }) => {
@@ -336,9 +337,9 @@ export const BookRequestsPanel = () => {
                       <Group justify="space-between" align="flex-start" wrap="nowrap">
                         <Stack gap={2}>
                           <Text fw={600} size="sm">&quot;{req.title}&quot;</Text>
-                          <Text size="xs" c="dimmed">by {req.author}</Text>
+                          <Text size="xs" c="dimmed">作者：{req.author}</Text>
                           {req.genre ? <Text size="xs" c="dimmed">{req.genre}</Text> : null}
-                          {req.keywords ? <Text size="xs" c="dimmed">Keywords: {req.keywords}</Text> : null}
+                          {req.keywords ? <Text size="xs" c="dimmed">关键词：{req.keywords}</Text> : null}
                         </Stack>
                         <Group gap={4}>
                           <StatusBadge status={req.status} />
@@ -348,24 +349,24 @@ export const BookRequestsPanel = () => {
 
                       {requesters.length > 1 ? (
                         <Stack gap={4}>
-                          <Badge color="gray" variant="outline">{requesters.length} students requested</Badge>
+                          <Badge color="gray" variant="outline">{requesters.length} 位读者申请</Badge>
                           <Text size="xs" c="dimmed">
-                            {requesters.map((r) => r.requesterName || `User #${r.userId}`).join(', ')}
+                            {requesters.map((r) => r.requesterName || `用户 #${r.userId}`).join('、')}
                           </Text>
                         </Stack>
                       ) : (
                         <Text size="xs" c="dimmed">
-                          Requested by: <b>{req.requesterName || `User #${req.userId}`}</b>
-                          {req.createdAt ? ` on ${new Date(req.createdAt).toLocaleDateString()}` : ''}
+                          申请人：<b>{req.requesterName || `用户 #${req.userId}`}</b>
+                          {req.createdAt ? `，申请日期 ${new Date(req.createdAt).toLocaleDateString()}` : ''}
                         </Text>
                       )}
 
-                      <Text size="sm">Reason: {req.reason}</Text>
-                      {req.rejectionReason ? <Text size="sm" c="red">Rejection reason: {req.rejectionReason}</Text> : null}
+                      <Text size="sm">申请理由：{req.reason}</Text>
+                      {req.rejectionReason ? <Text size="sm" c="red">驳回理由：{req.rejectionReason}</Text> : null}
 
                       {alternatives.length > 0 ? (
                         <Group gap={4}>
-                          <Text size="xs" c="dimmed">Alternatives:</Text>
+                          <Text size="xs" c="dimmed">可选替代图书：</Text>
                           {alternatives.map((book) => (
                             <Button
                               key={book.id}
@@ -383,16 +384,16 @@ export const BookRequestsPanel = () => {
                         {req.status === 'PENDING' ? (
                           <>
                             <Button size="xs" color="green" onClick={() => openAction(req, 'APPROVED', requesters)}>
-                              Approve{requesters.length > 1 ? ` all (${requesters.length})` : ''}
+                              通过{requesters.length > 1 ? `全部（${requesters.length}）` : ''}
                             </Button>
                             <Button size="xs" color="red" variant="light" onClick={() => openAction(req, 'REJECTED', requesters)}>
-                              Reject{requesters.length > 1 ? ` all (${requesters.length})` : ''}
+                              驳回{requesters.length > 1 ? `全部（${requesters.length}）` : ''}
                             </Button>
                           </>
                         ) : null}
                         {req.status !== 'REJECTED' ? (
                           <Button size="xs" variant="default" disabled={!!progress} onClick={() => handleDownload(req)}>
-                            {req.status === 'PENDING' ? 'Download & approve' : 'Download'}
+                            {req.status === 'PENDING' ? '下载并通过' : '下载'}
                           </Button>
                         ) : null}
                         <Button
@@ -401,13 +402,13 @@ export const BookRequestsPanel = () => {
                           loading={priorityLoading === req.requestId}
                           onClick={() => handleTogglePriority(req)}
                         >
-                          {req.priority === 'URGENT' ? 'Remove urgent' : 'Mark urgent'}
+                          {req.priority === 'URGENT' ? '取消紧急' : '标记紧急'}
                         </Button>
                       </Group>
 
                       <Group gap={4} wrap="nowrap">
                         <TextInput
-                          placeholder="Paste direct PDF or page URL..."
+                          placeholder="粘贴 PDF 或网页地址……"
                           value={urlInputs[req.requestId] || ''}
                           onChange={(e) => setUrlInputs((prev) => ({ ...prev, [req.requestId]: e.currentTarget.value }))}
                           style={{ flex: 1 }}
@@ -431,11 +432,11 @@ export const BookRequestsPanel = () => {
                           <Text size="sm" c="red">{errorInfo.message}</Text>
                           {errorInfo.suggestedArxivResults?.length > 0 ? (
                             <Stack gap={4}>
-                              <Text size="xs" fw={600}>Top arXiv results:</Text>
+                              <Text size="xs" fw={600}>arXiv 推荐结果：</Text>
                               {errorInfo.suggestedArxivResults.slice(0, 3).map((paper) => (
                                 <Paper key={paper.pdfUrl} p={6} withBorder>
                                   <Text size="xs" fw={600}>{paper.title}</Text>
-                                  <Text size="xs" c="dimmed">{paper.author || 'Unknown author'}</Text>
+                                  <Text size="xs" c="dimmed">{paper.author || '未知作者'}</Text>
                                   <Anchor href={paper.pdfUrl} target="_blank" rel="noreferrer" size="xs">{paper.pdfUrl}</Anchor>
                                   <Group justify="flex-end">
                                     <Button

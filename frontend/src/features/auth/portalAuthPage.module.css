@@ -1,38 +1,122 @@
 .shell {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 54fr 46fr;
-  background: var(--mantine-color-body);
+  grid-template-columns: minmax(420px, 0.9fr) minmax(500px, 1.1fr);
+  background: #f5f2ec;
 }
 .hall {
-  background: url('../../pages/reading-room.jpg') center / cover;
   position: sticky;
   top: 0;
   height: 100dvh;
+  overflow: hidden;
+  color: #f8f4ec;
+  background:
+    radial-gradient(circle at 80% 18%, rgba(244, 123, 97, 0.28), transparent 26%),
+    radial-gradient(circle at 16% 82%, rgba(102, 126, 234, 0.34), transparent 30%),
+    #1c2340;
 }
-.panel { padding: 36px 9% 65px; display: flex; flex-direction:column; min-width: 0; }
+.hall::before {
+  position: absolute;
+  inset: 8% 10% auto auto;
+  width: 320px;
+  height: 320px;
+  content: '';
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  box-shadow: 0 0 0 36px rgba(255, 255, 255, 0.03), 0 0 0 74px rgba(255, 255, 255, 0.025);
+}
+.hall::after {
+  position: absolute;
+  right: 9%;
+  bottom: 10%;
+  width: 150px;
+  height: 150px;
+  content: '';
+  border: 1px solid rgba(244, 123, 97, 0.45);
+  transform: rotate(45deg);
+}
+.hallGlow {
+  position: absolute;
+  left: -90px;
+  bottom: 16%;
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+.hallContent {
+  position: absolute;
+  z-index: 1;
+  left: clamp(34px, 9vw, 120px);
+  right: 36px;
+  bottom: 18%;
+}
+.hallKicker {
+  color: #ffad98;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+.hallTitle {
+  margin-top: 24px;
+  color: #fffaf1;
+  font-family: var(--mantine-font-family-headings);
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.hallMeta {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 42px;
+  color: rgba(255, 250, 241, 0.65);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.hallMeta strong {
+  color: #ff9078;
+  font-size: 28px;
+  line-height: 1;
+}
+.hallStamp {
+  position: absolute;
+  z-index: 1;
+  top: 42px;
+  left: clamp(34px, 9vw, 120px);
+  color: rgba(255, 250, 241, 0.92);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+}
+.panel { padding: 38px clamp(30px, 8vw, 126px) 65px; display: flex; flex-direction:column; min-width: 0; background: #fffdf9; }
 .panel header, .panel header span, .form nav { display:flex; align-items:center; }
 .panel header { justify-content:space-between; margin-bottom:42px; }
-.panel header span { gap:10px; font-size:21px; font-weight:700; }
+.panel header span { gap:10px; color: #1f1c19; font-size:19px; font-weight:800; }
 .panel header svg { color:var(--mantine-primary-color-filled); }
-.form { margin:auto; width:100%; max-width:390px; }
+.form { margin:auto; width:100%; max-width:430px; }
 .eyebrow { display:flex; align-items:center; gap:7px; width:max-content; color:var(--mantine-primary-color-filled); font-size:12px; font-weight:700; letter-spacing:.08em; }
-.roleNote { display:flex; justify-content:space-between; gap:12px; margin-top:24px; padding-top:14px; border-top:1px solid var(--mantine-color-default-border); color:var(--mantine-color-dimmed); font-size:12px; }
+.roleNote { display:flex; justify-content:space-between; gap:12px; margin-top:30px; padding:14px 16px; background: #f4f1eb; border: 1px solid #e8e1d6; border-radius: 12px; color:var(--mantine-color-dimmed); font-size:12px; }
 .roleNote span:first-child { color:var(--mantine-color-text); font-weight:600; }
-.form h1 { margin:34px 0 6px; font-size:28px; }
+.form h1 { margin:34px 0 8px; color: #1f1c19; font-size:34px; letter-spacing: -0.04em; }
 .form > p { margin:0 0 28px; font-size:14px; color:var(--mantine-color-dimmed); }
 .form nav { gap:36px; border-bottom:1px solid var(--mantine-color-default-border); }
 .form nav a { color:var(--mantine-color-dimmed); font-size:15px; padding:10px 4px; text-decoration:none; border-bottom:3px solid transparent; }
 .form nav [aria-current], .form nav a:hover { color:var(--mantine-primary-color-filled); border-color:currentColor; font-weight:600; }
 .form form { margin-top:22px; }
-.form :global(.mantine-Input-input),.form button[type=submit] { min-height:46px; }
-.form :global(.mantine-Input-input) { padding-inline:16px; }
+.form :global(.mantine-Input-input),.form button[type=submit] { min-height:50px; border-radius: 12px; }
+.form :global(.mantine-Input-input) { padding-inline:16px; background: #fffdf9; }
 .form :global(.mantine-InputWrapper-label) { margin-bottom:6px; }
-.form button[type=submit] { margin:10px 0; font-size:16px; }
+.form button[type=submit] { margin:10px 0; font-size:16px; box-shadow: 0 10px 20px rgba(244, 123, 97, 0.18); }
 @media(max-width:800px) {
   .shell { display:block; }
-  .hall { position:relative; height:21dvh; }
+  .hall { position:relative; height:300px; }
   .panel { padding:22px 7% 38px; }
   .panel header { margin-bottom:20px; }
-  .form h1 { margin-top:22px; font-size:24px; }
+  .hallContent { left: 28px; bottom: 32px; }
+  .hallStamp { top: 26px; left: 28px; }
+  .hallTitle { font-size: 38px; }
+  .form h1 { margin-top:22px; font-size:28px; }
 }

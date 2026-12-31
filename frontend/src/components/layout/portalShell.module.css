@@ -8,6 +8,7 @@
   background-color: var(--app-header-bg);
   border-bottom: 1px solid var(--app-header-border);
   color: var(--app-header-fg);
+  box-shadow: 0 1px 0 rgba(31, 28, 25, 0.03);
 }
 
 .wordmark {
@@ -30,8 +31,14 @@
 }
 
 .mark {
-  color: var(--mantine-color-amber-4);
+  color: var(--mantine-color-amber-6);
   display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  background: var(--mantine-color-amber-1);
+  border-radius: 10px;
 }
 
 /*
@@ -45,6 +52,7 @@
   background: transparent;
   color: var(--app-header-fg);
   border: 1px solid var(--app-header-outline);
+  border-radius: 10px;
 }
 
 .actions :global(.mantine-ActionIcon-root:hover),
@@ -60,7 +68,7 @@
 }
 
 .account {
-  border-radius: var(--mantine-radius-md);
+  border-radius: 12px;
   padding: 4px 8px;
   color: var(--app-header-fg);
   transition: background-color 100ms ease;
@@ -82,16 +90,29 @@
  * the page and the rail as chrome. */
 .navbar {
   background-color: var(--app-nav-bg);
+  border-right: 0;
+  padding: 18px 12px;
 }
 
 .navLink {
-  border-radius: var(--mantine-radius-md);
+  border-radius: 12px;
   font-size: var(--mantine-font-size-sm);
+  color: rgba(255, 255, 255, 0.68);
+  margin: 4px 0;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
 .navLink[data-active] {
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--app-accent-line);
+  color: #ffffff;
+  font-weight: 700;
+  background: var(--mantine-color-amber-6);
+  box-shadow: 0 8px 18px rgba(244, 123, 97, 0.2);
+}
+
+.navLink:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(2px);
 }
 
 .main {
@@ -99,7 +120,7 @@
 }
 .navLink { min-height:44px; margin-top:4px; }
 .navLink[data-active] { box-shadow:none; }
-.navbar { border-right:1px solid var(--mantine-color-default-border); }
+.navbar { border-right: 0; }
 .main > :global(.mantine-Stack-root) { max-width:1440px; margin:10px auto; }
 @media(max-width:760px) { .divider,.portalName {display:none} }
 @media(max-width:430px) { .mark {display:none} .wordmark {font-size:14px} .account {padding:2px} }

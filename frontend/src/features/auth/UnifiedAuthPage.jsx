@@ -36,7 +36,18 @@ export const UnifiedAuthPage = () => {
 
   return (
     <main className={classes.shell}>
-      <div className={classes.hall} role="img" aria-label="图书馆阅览室" />
+      <div className={classes.hall} role="img" aria-label="知页图书馆数字阅览空间">
+        <div className={classes.hallGlow} />
+        <div className={classes.hallContent}>
+          <div className={classes.hallKicker}>ZHIYE / LIBRARY SYSTEM</div>
+          <div className={classes.hallTitle}>把每一次检索<br />变成一次发现</div>
+          <div className={classes.hallMeta}>
+            <strong>04</strong>
+            <span>角色自动识别<br />智能借阅 · Agent 助手</span>
+          </div>
+        </div>
+        <div className={classes.hallStamp}>知页<br />图书馆</div>
+      </div>
       <div className={classes.panel}>
         <header>
           <span><IconBook2 size={29} />知页图书馆</span>

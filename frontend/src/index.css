@@ -8,18 +8,18 @@
    */
   :root {
     /* Page ground — warm paper. Surfaces stay white on top of it. */
-    --app-ground: #f4f7f9;
+    --app-ground: #f5f2ec;
 
     /* The identity band: deep bound-cloth green with cream text. */
-    --app-header-bg: #123c40;
-    --app-header-fg: #ffffff;
-    --app-header-fg-dimmed: #b5d9d5;
-    --app-header-border: #16241d;
-    --app-header-hover: rgba(255, 255, 255, 0.1);
-    --app-header-outline: rgba(255, 255, 255, 0.2);
+    --app-header-bg: #fffdf9;
+    --app-header-fg: #1f1c19;
+    --app-header-fg-dimmed: #756f67;
+    --app-header-border: #e8e1d6;
+    --app-header-hover: #f3eee6;
+    --app-header-outline: #ded7cb;
 
     /* Navigation rail: a tinted strip, one step off the paper. */
-    --app-nav-bg: #ffffff;
+    --app-nav-bg: #1c2340;
 
     /* Recessed panel inside a surface (a review reply, a quoted block). */
     --app-inset: var(--mantine-color-gray-1);
@@ -27,7 +27,7 @@
     /* Amber that stays legible on the surface behind it. */
     --app-star: var(--mantine-color-amber-7);
     --app-star-empty: var(--mantine-color-gray-4);
-    --app-accent-line: var(--mantine-color-amber-6);
+    --app-accent-line: var(--mantine-color-amber-5);
 
     /* Reader chrome — the page canvas itself always stays white. */
     --app-reader-bg: var(--mantine-color-gray-2);
@@ -36,16 +36,16 @@
   }
 
   [data-mantine-color-scheme='dark'] {
-    --app-ground: var(--mantine-color-dark-9);
+    --app-ground: #111522;
 
-    --app-header-bg: #1d2a24;
-    --app-header-fg: #e6ece6;
-    --app-header-fg-dimmed: #9fb0a5;
-    --app-header-border: #131c17;
+    --app-header-bg: #181d31;
+    --app-header-fg: #f2f0ea;
+    --app-header-fg-dimmed: #b6b4bc;
+    --app-header-border: #2b3351;
     --app-header-hover: rgba(255, 255, 255, 0.08);
-    --app-header-outline: rgba(255, 255, 255, 0.16);
+    --app-header-outline: rgba(255, 255, 255, 0.17);
 
-    --app-nav-bg: #1a201c;
+    --app-nav-bg: #171c30;
 
     --app-inset: var(--mantine-color-dark-6);
 
