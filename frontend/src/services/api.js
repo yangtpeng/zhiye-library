@@ -164,7 +164,7 @@ apiClient.interceptors.response.use(
       const apiError = new ApiError({
         code: ERROR_CODES.NETWORK_ERROR,
         message: aborted
-          ? 'The server took too long to respond. Please try again.'
+          ? '服务器响应超时，请稍后重试。'
           : 'Cannot reach the server. Check your connection and try again.',
         status: 0,
       })

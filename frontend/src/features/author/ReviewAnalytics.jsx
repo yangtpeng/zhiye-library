@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Badge, Collapse, Group, Paper, Progress, SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core'
 import { IconChevronDown, IconChevronUp, IconStarFilled } from '@tabler/icons-react'
 import { SENTIMENT_META } from './ReviewPrimitives.jsx'
-import { plural, truncate } from './authorUtils.js'
+import { truncate } from './authorUtils.js'
 
 const AnalyticsBar = ({ label, count, total, color }) => {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0
@@ -65,13 +65,13 @@ export const ReviewAnalytics = ({ bookEntries, sentimentMap, sentimentLoading })
 
       <Collapse in={open}>
         <Group gap="xs" mt="sm" mb="md" wrap="wrap">
-          <Badge color="gray">{total} reviews</Badge>
-          <Badge color="gray" leftSection={<IconStarFilled size={10} />}>{avgRating} avg</Badge>
+          <Badge color="gray">{total} 条书评</Badge>
+          <Badge color="gray" leftSection={<IconStarFilled size={10} />}>{avgRating} 平均分</Badge>
           <Badge color="gray">
             {replied} replied ({Math.round((replied / total) * 100)}%)
           </Badge>
           <Badge color="gray">
-            {bookEntries.length} {plural(bookEntries.length, 'book')}
+            {bookEntries.length} 本图书
           </Badge>
           {sentimentLoading ? <Badge color="gray" variant="outline">正在分析情感……</Badge> : null}
         </Group>

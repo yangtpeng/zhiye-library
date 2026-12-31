@@ -18,11 +18,11 @@ import { SentimentBadge, StarRating } from './ReviewPrimitives.jsx'
 import { formatReviewDate } from './authorUtils.js'
 
 export const REPLY_TEMPLATES = [
-  { label: '感谢读者', text: 'Thank you so much for taking the time to read and review my book! Your support means a lot to me.' },
-  { label: '回应认可', text: "I'm thrilled you enjoyed the book! Your kind words are truly encouraging and motivate me to keep writing." },
+  { label: '感谢读者', text: '感谢你花时间阅读并评价我的作品！你的支持对我意义重大。' },
+  { label: '回应认可', text: '很高兴你喜欢这本书！你的鼓励让我更有动力继续创作。' },
   { label: '回应反馈', text: 'Thank you for your honest feedback. I take all reader opinions seriously and will keep your thoughts in mind for future work.' },
-  { label: '回应批评', text: "I'm sorry the book didn't fully meet your expectations. I appreciate you sharing your thoughts — it helps me grow as an author." },
-  { label: '邀请继续阅读', text: "Thank you for your review! If you enjoyed this one, I hope you'll check out my other works in the library." },
+  { label: '回应批评', text: '很抱歉这本书没有完全达到你的期待。感谢你分享想法，这会帮助我继续成长。' },
+  { label: '邀请继续阅读', text: '感谢你的书评！如果你喜欢这本书，也欢迎继续看看我在图书馆的其他作品。' },
 ]
 
 const REPLY_MAX = 1000
@@ -41,7 +41,7 @@ const FlagModal = ({ opened, onCancel, onConfirm }) => {
       danger
     >
       <Text size="sm" c="dimmed">
-        This review will be marked for librarian moderation. Optionally describe the issue.
+        这条书评将提交给馆员审核，你也可以补充说明具体问题。
       </Text>
       <Textarea
         mt="sm"
@@ -237,7 +237,7 @@ export const ReviewCard = ({ review, authorId, sentiment, onUpdate }) => {
             rows={3}
             maxLength={REPLY_MAX}
             value={replyText}
-            placeholder="Write a thoughtful reply to this review…"
+            placeholder="请输入对这条书评的认真回复……"
             onChange={(event) => {
               setReplyText(event.currentTarget.value)
               setReplyError('')

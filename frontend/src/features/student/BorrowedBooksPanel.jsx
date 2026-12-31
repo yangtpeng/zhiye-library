@@ -43,9 +43,9 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
       }
       const response = await borrowService.getUserActiveBorrowings(userId)
       setRecords(Array.isArray(response.data) ? response.data : [])
-      if (showRefreshed) notifications.show({ color: 'green', message: 'Borrowed records refreshed.' })
+      if (showRefreshed) notifications.show({ color: 'green', message: '借阅记录已刷新。' })
     } catch (err) {
-      notifications.show({ color: 'red', message: err?.message || 'Failed to load borrowed books' })
+      notifications.show({ color: 'red', message: err?.message || '借阅记录加载失败' })
     } finally {
       setLoading(false)
     }
@@ -95,7 +95,7 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
       notifications.show({ color: 'green', message: `已归还《${record.book?.title || '图书'}》。` })
       await loadRecords()
     } catch (err) {
-      notifications.show({ color: 'red', message: err?.message || 'Failed to return book' })
+      notifications.show({ color: 'red', message: err?.message || '图书归还失败' })
     }
   }
 
@@ -111,12 +111,12 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
       const alreadyReturned = data.alreadyReturnedCount || 0
       notifications.show({
         color: 'green',
-        message: `Returned ${data.returnedCount || 0} book(s) successfully.${alreadyReturned ? ` ${alreadyReturned} were already returned.` : ''}`,
+        message: `成功归还 ${data.returnedCount || 0} 本图书。${alreadyReturned ? `其中 ${alreadyReturned} 本已归还。` : ''}`,
       })
       if (data.errors?.length) notifications.show({ color: 'orange', message: data.errors.join('; ') })
       await loadRecords()
     } catch (err) {
-      notifications.show({ color: 'red', message: err?.message || 'Failed to return selected books' })
+      notifications.show({ color: 'red', message: err?.message || '所选图书归还失败' })
     } finally {
       setBulkReturning(false)
     }
@@ -130,7 +130,7 @@ export const BorrowedBooksPanel = ({ userId, restoreRecordId, onReaderRecordChan
         <Group gap="sm" wrap="nowrap">
           <AuthImage path={record.book?.id ? coverPath(record.book.id) : null} kind="cover" name={record.book?.title} width={36} height={48} />
           <Stack gap={0}>
-            <Text size="sm" fw={600}>{record.book?.title || 'Untitled book'}</Text>
+            <Text size="sm" fw={600}>{record.book?.title || '未命名图书'}</Text>
             <Text size="xs" c="dimmed">{record.book?.author || '-'} · {record.book?.genre || '-'}</Text>
           </Stack>
         </Group>

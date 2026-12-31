@@ -19,7 +19,7 @@ const WIDGET_CONFIG = [
   { id: 'borrows', label: '各图书借阅量' },
   { id: 'ratingPerBook', label: '各图书平均评分' },
   { id: 'trends', label: '借阅趋势' },
-  { id: 'table', label: 'Downloaded Books Table' },
+  { id: 'table', label: '已下载图书表' },
 ]
 
 const STORAGE_KEY = 'librarian-downloaded-stats-widgets'
@@ -51,7 +51,7 @@ const exportCsv = (stats, trendData, trendPeriod) => {
     ['未通过', summary.rejectedBooks],
     ['总借阅量', summary.totalBorrows],
     ['书评总数', summary.totalReviews],
-    ['Overall 平均评分', summary.overallAverageRating ?? '暂无'],
+    ['总体平均评分', summary.overallAverageRating ?? '暂无'],
     [],
     ['DOWNLOADED BOOKS'],
     ['书名', '分类', '总借阅量', '当前借阅', '独立读者', '平均评分', '书评管理', '上架日期'],
@@ -83,7 +83,7 @@ export const DownloadedBookStats = () => {
     setLoading(true)
     bookService.getDownloadedBookStats()
       .then((res) => setStats(res.data))
-      .catch((err) => setError(err instanceof ApiError ? err.message : 'Failed to load downloaded book statistics.'))
+      .catch((err) => setError(err instanceof ApiError ? err.message : '已下载图书统计加载失败'))
       .finally(() => setLoading(false))
   }, [])
 
@@ -148,8 +148,8 @@ export const DownloadedBookStats = () => {
   return (
     <Stack gap="md">
       <PageHeader
-        title="Downloaded book statistics"
-        description="Performance of books that were fulfilled through student requests."
+        title="已下载图书统计"
+        description="查看通过学生申请完成入库的图书表现。"
         actions={(
           <Group gap="xs">
             <Button
@@ -157,17 +157,17 @@ export const DownloadedBookStats = () => {
               leftSection={<IconAdjustments size={16} stroke={1.5} />}
               onClick={() => setShowSettings((s) => !s)}
             >
-              Customize
+             自定义显示
             </Button>
             <Button
               variant="default"
               leftSection={<IconDownload size={16} stroke={1.5} />}
               onClick={() => exportCsv(stats, trendData, trendPeriod)}
             >
-              Export CSV
+              导出 CSV
             </Button>
             <Button variant="default" leftSection={<IconPrinter size={16} stroke={1.5} />} onClick={() => window.print()}>
-              Print / PDF
+              打印 / PDF
             </Button>
           </Group>
         )}
@@ -192,7 +192,7 @@ export const DownloadedBookStats = () => {
           <StatCard
             label="平均评分"
             value={summary.overallAverageRating != null ? `${formatRating(summary.overallAverageRating)} / 5` : '暂无'}
-            hint={hasReviews ? `${summary.totalReviews} review${summary.totalReviews !== 1 ? 's' : ''}` : undefined}
+            hint={hasReviews ? `${summary.totalReviews} 条书评` : undefined}
           />
         </SimpleGrid>
       ) : null}
@@ -200,7 +200,7 @@ export const DownloadedBookStats = () => {
       {widgets.portfolio || widgets.ratingDist ? (
         <SimpleGrid cols={{ base: 1, md: 2 }}>
           {widgets.portfolio ? (
-            <ChartCard title="Downloaded portfolio" isEmpty={statusPieData.length === 0} emptyLabel="No downloaded books yet.">
+            <ChartCard title="已下载作品分布" isEmpty={statusPieData.length === 0} emptyLabel="暂无已下载图书">
               <PieChart>
                 <Pie
                   data={statusPieData}
@@ -224,7 +224,7 @@ export const DownloadedBookStats = () => {
           ) : null}
 
           {widgets.ratingDist ? (
-            <ChartCard title="Rating distribution" isEmpty={!hasReviews} emptyLabel="暂无书评">
+            <ChartCard title="评分分布" isEmpty={!hasReviews} emptyLabel="暂无书评">
               <BarChart data={ratingBarData}>
                 <CartesianGrid {...gridProps} />
                 <XAxis dataKey="name" {...axisProps} />
@@ -241,7 +241,7 @@ export const DownloadedBookStats = () => {
 
       {widgets.borrows ? (
         <ChartCard
-          title="Total borrows per downloaded book"
+          title="各已下载图书的借阅量"
           isEmpty={!hasPublished || !hasBorrows}
           emptyLabel={!hasPublished ? '暂无已发布图书' : '暂无借阅记录'}
           height={300}
@@ -257,7 +257,7 @@ export const DownloadedBookStats = () => {
       ) : null}
 
       {widgets.ratingPerBook && ratingPerBookData.length > 0 ? (
-        <ChartCard title="Average rating per downloaded book" height={300}>
+        <ChartCard title="各已下载图书的平均评分" height={300}>
           <BarChart data={ratingPerBookData}>
             <CartesianGrid {...gridProps} />
             <XAxis dataKey="name" angle={-30} textAnchor="end" interval={0} {...axisProps} />
@@ -270,7 +270,7 @@ export const DownloadedBookStats = () => {
 
       {widgets.trends ? (
         <ChartCard
-          title="Borrow trends over time"
+          title="借阅趋势"
           loading={trendLoading}
           isEmpty={trendData.length === 0}
           emptyLabel="暂无借阅历史"
@@ -290,15 +290,15 @@ export const DownloadedBookStats = () => {
             <CartesianGrid {...gridProps} />
             <XAxis dataKey="period" angle={-35} textAnchor="end" interval="preserveStartEnd" {...axisProps} />
             <YAxis allowDecimals={false} {...axisProps} />
-            <Tooltip {...tooltipProps} formatter={(value) => [value, '次借阅']} labelFormatter={(label) => `Period: ${label}`} />
-            <Line type="monotone" dataKey="count" name="Borrows" stroke={chartColors[5]} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+            <Tooltip {...tooltipProps} formatter={(value) => [value, '次借阅']} labelFormatter={(label) => `周期：${label}`} />
+            <Line type="monotone" dataKey="count" name="借阅量" stroke={chartColors[5]} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
           </LineChart>
         </ChartCard>
       ) : null}
 
       {widgets.table && hasPublished ? (
         <Stack gap="xs">
-          <Text fw={600} size="sm">Downloaded books detail</Text>
+          <Text fw={600} size="sm">已下载图书详情</Text>
           <Table.ScrollContainer minWidth={640}>
             <Table>
               <Table.Thead>
