@@ -43,7 +43,7 @@ catalog and user base. Built with Spring Boot, React, and PostgreSQL.
 ### Student / Staff portal
 - Browse the approved catalog and borrow/return books, with a per-user
   active-borrow limit and automatic expiry-driven auto-return
-- In-browser PDF reader with highlights and bookmarks
+- In-browser PDF reader with highlights, bookmarks and Qwen selection analysis
 - Reading history with charts, exportable as PDF or CSV
 - Book reviews, with AI-assisted sentiment display
 - Book requests, including auto-download of papers from arXiv
@@ -51,7 +51,7 @@ catalog and user base. Built with Spring Boot, React, and PostgreSQL.
 
 ### Author portal
 - Submit and manage book manuscripts, including file/cover uploads
-- Optional AI-generated book descriptions (Google Gemini)
+- Optional Qwen-generated book descriptions
 - Reply to and flag reviews on owned books
 
 ### Librarian portal
@@ -95,10 +95,11 @@ Edit `backend/.env`:
   openssl rand -base64 48
   ```
   The backend fails fast at startup if this is missing or shorter than 32 bytes.
-- `GEMINI_API_KEY` — optional. Get a key at
-  [Google AI Studio](https://aistudio.google.com/apikey). When left empty,
-  AI-dependent features (book descriptions, review sentiment) disable
-  cleanly and the rest of the app works normally.
+- `DASHSCOPE_API_KEY` — optional Qwen key. When left empty, AI-dependent
+  features disable cleanly and the rest of the app works normally.
+- `DASHSCOPE_BASE_URL` — optional OpenAI-compatible DashScope endpoint. It
+  defaults to `https://dashscope.aliyuncs.com/compatible-mode/v1`.
+- `QWEN_MODEL` — optional model name. It defaults to `qwen-plus`.
 
 ### 3. Run the backend
 ```bash
@@ -157,7 +158,9 @@ Disable it in any shared/public deployment with `SPRINGDOC_ENABLED=false`.
 | `DB_USERNAME` | No | `postgres` | PostgreSQL role. |
 | `DB_PASSWORD` | No | — | PostgreSQL password. |
 | `JWT_SECRET` | **Yes** | — | HS256 signing secret, ≥32 bytes. No default; startup fails without it. |
-| `GEMINI_API_KEY` | No | — | Enables AI description generation and sentiment analysis when set. |
+| `DASHSCOPE_API_KEY` | No | — | Enables Qwen Agent, text analysis, descriptions, sentiment analysis and recommendation explanations. |
+| `DASHSCOPE_BASE_URL` | No | `https://dashscope.aliyuncs.com/compatible-mode/v1` | OpenAI-compatible DashScope endpoint. |
+| `QWEN_MODEL` | No | `qwen-plus` | Qwen model used by the unified AI gateway. |
 | `CORS_ALLOWED_ORIGINS` | No | `http://localhost:3000` | Comma-separated list of allowed origins. |
 | `SPRINGDOC_ENABLED` | No | `true` | Toggles Swagger UI / OpenAPI docs. |
 

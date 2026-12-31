@@ -14,6 +14,7 @@ import com.comp3111.library.repository.UserRepository;
 import com.comp3111.library.security.LibraryPrincipal;
 import com.comp3111.library.security.OwnershipGuard;
 import com.comp3111.library.service.BorrowingService;
+import com.comp3111.library.service.QwenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -56,6 +57,9 @@ public class BorrowingController {
 
     @Autowired
     private OwnershipGuard ownershipGuard;
+
+    @Autowired
+    private QwenService qwenService;
 
     /**
      * Borrow a book. The acting user is always taken from the JWT; a {@code userId} in the
@@ -381,6 +385,28 @@ public class BorrowingController {
                     .collect(Collectors.toList());
         }
 
+        // The database remains the source of truth for eligible books. Qwen adds
+        // the user-facing explanation and fails open to the deterministic reason.
+        if (qwenService.enabled() && !recommendations.isEmpty()) {
+            try {
+                List<Map<String, Object>> candidates = recommendations.stream().map(item -> {
+                    Map<String, Object> candidate = new HashMap<>();
+                    candidate.put("bookId", item.getBookId());
+                    candidate.put("title", item.getTitle());
+                    candidate.put("author", item.getAuthor());
+                    candidate.put("genre", item.getGenre());
+                    candidate.put("availableQuantity", item.getAvailableQuantity());
+                    return candidate;
+                }).collect(Collectors.toList());
+                Map<Long, String> aiReasons = qwenService.explainRecommendations(candidates, preferredGenres);
+                recommendations = recommendations.stream()
+                        .map(item -> aiReasons.containsKey(item.getBookId()) ? item.withReason(aiReasons.get(item.getBookId())) : item)
+                        .collect(Collectors.toList());
+            } catch (RuntimeException ignored) {
+                logger.fine("Qwen recommendation explanation unavailable, using deterministic reasons");
+            }
+        }
+
         return ResponseEntity.ok(recommendations);
     }
 
@@ -696,6 +722,11 @@ public class BorrowingController {
 
         public String getReason() {
             return reason;
+        }
+
+        Recommendation withReason(String nextReason) {
+            return new Recommendation(bookId, title, author, genre, availableQuantity,
+                    popularityScore, genreMatchScore, score, nextReason);
         }
     }
 }

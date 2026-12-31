@@ -17,7 +17,7 @@ import com.comp3111.library.repository.StudentNotificationRepository;
 import com.comp3111.library.repository.UserRepository;
 import com.comp3111.library.security.LibraryPrincipal;
 import com.comp3111.library.security.OwnershipGuard;
-import com.comp3111.library.service.GeminiService;
+import com.comp3111.library.service.QwenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -63,7 +63,7 @@ public class BookReviewController {
     private OwnershipGuard ownershipGuard;
 
     @Autowired
-    private GeminiService geminiService;
+    private QwenService qwenService;
 
     /**
      * Submit a new review/rating for a book. The reviewer is taken from the JWT claim
@@ -363,7 +363,7 @@ public class BookReviewController {
         assertReviewsBelongToAuthor(reviews, principal);
 
         try {
-            Map<Long, String> sentiments = geminiService.analyzeSentimentBatch(reviews);
+            Map<Long, String> sentiments = qwenService.analyzeSentimentBatch(reviews);
             Map<String, Object> response = new HashMap<>();
             response.put("sentiments", sentiments);
             return ResponseEntity.ok(response);

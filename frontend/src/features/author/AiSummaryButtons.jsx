@@ -12,7 +12,7 @@ export const SUMMARY_STYLES = [
  * whole row turns into a disabled, explained control when the server reports no
  * AI key, rather than failing on click.
  */
-export const AiSummaryButtons = ({ generating, disabled, onGenerate, label = 'AI summary' }) => (
+export const AiSummaryButtons = ({ generating, disabled, onGenerate, label = 'AI 生成' }) => (
   <Group gap={6} wrap="wrap">
     <Text size="xs" c="dimmed">
       {label}

@@ -24,7 +24,7 @@ import com.comp3111.library.security.LibraryPrincipal;
 import com.comp3111.library.security.OwnershipGuard;
 import com.comp3111.library.service.BookSubmissionService;
 import com.comp3111.library.service.FileStorageService;
-import com.comp3111.library.service.GeminiService;
+import com.comp3111.library.service.QwenService;
 import com.comp3111.library.service.PreparedBookFile;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -93,12 +93,12 @@ public class BookController {
     private OwnershipGuard ownershipGuard;
 
     @Autowired
-    private GeminiService geminiService;
+    private QwenService qwenService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * Generate an AI book summary using Gemini.
+     * Generate an AI book summary using Qwen.
      * Supports both JSON and multipart form submissions so uploaded files can be used as context.
      */
     @PostMapping(value = "/generate-summary", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -114,8 +114,8 @@ public class BookController {
 
         try {
             String summary = (file != null && !file.isEmpty())
-                    ? geminiService.generateBookSummary(title, genres, style, file)
-                    : geminiService.generateBookSummary(title, genres, style);
+                    ? qwenService.generateBookSummary(title, genres, style, file)
+                    : qwenService.generateBookSummary(title, genres, style);
             Map<String, String> response = new HashMap<>();
             response.put("summary", summary);
             return ResponseEntity.ok(response);
@@ -136,7 +136,7 @@ public class BookController {
         }
 
         try {
-            String summary = geminiService.generateBookSummary(title, genres, style);
+            String summary = qwenService.generateBookSummary(title, genres, style);
             Map<String, String> response = new HashMap<>();
             response.put("summary", summary);
             return ResponseEntity.ok(response);

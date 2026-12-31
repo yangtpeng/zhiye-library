@@ -101,13 +101,16 @@ envelope independently.
 
 ## 6. AI capability probe
 
-`GET /api/system/ai-status` → `200 {"aiEnabled": bool, "features": {"summary": bool, "sentiment": bool}}`
-(driven by `GeminiService.isEnabled()` = key non-blank). Book-request download is NOT an
-AI feature — it works without a key (description falls back to placeholder text); only
-its auto-description caption reflects AI availability. Gemini key sent via
-`x-goog-api-key` header, never in the URL. Shared `RestTemplate` bean (the shared
-`RestTemplateConfig`, bean name `externalRestTemplate`, 10s connect / 30s read) used by
-GeminiService AND BookDownloadService.
+`GET /api/system/ai-status` → `200 {"aiEnabled": bool, "features": {"summary": bool, "sentiment": bool, "agent": bool, "textAnalysis": bool, "recommendation": bool}}`
+The flags are driven by the unified Qwen gateway. Configure it with
+`DASHSCOPE_API_KEY`, with optional `DASHSCOPE_BASE_URL` and `QWEN_MODEL`.
+Book-request download is NOT an AI feature. It works without a key and falls back
+to placeholder text when description generation is unavailable.
+
+`POST /api/agent/analyze-text` accepts `{ "text": "..." }` and returns
+`{ "summary": "...", "keywords": ["..."], "interpretation": "..." }`.
+The endpoint is used by the PDF reader selection popup. The server limits the
+selection to 12,000 characters and does not persist the selected passage.
 
 ## 7. SSRF rules for BookDownloadService
 

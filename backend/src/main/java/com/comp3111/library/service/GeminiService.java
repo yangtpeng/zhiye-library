@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.client.RestTemplate;
@@ -20,7 +19,11 @@ import java.io.InputStream;
 import java.util.*;
 import java.util.logging.Logger;
 
-@Service
+/**
+ * @deprecated Kept only for compatibility with the historical unit tests.
+ * All runtime controllers use {@link QwenService}.
+ */
+@Deprecated
 public class GeminiService {
 
     private static final Logger logger = Logger.getLogger(GeminiService.class.getName());

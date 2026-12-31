@@ -1,6 +1,5 @@
 package com.comp3111.library.controller;
 
-import com.comp3111.library.service.GeminiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,27 +13,26 @@ import java.util.Map;
 @RequestMapping("/api/system")
 public class SystemController {
 
-    private final GeminiService geminiService;
+    private final com.comp3111.library.service.QwenService qwenService;
 
     @Autowired
-    public SystemController(GeminiService geminiService) {
-        this.geminiService = geminiService;
+    public SystemController(com.comp3111.library.service.QwenService qwenService) {
+        this.qwenService = qwenService;
     }
-
-    @Autowired
-    private com.comp3111.library.service.QwenService qwen;
 
     @GetMapping("/ai-status")
     public ResponseEntity<Map<String, Object>> aiStatus() {
-        boolean enabled = geminiService.isEnabled();
+        boolean enabled = qwenService.enabled();
 
         Map<String, Object> features = new LinkedHashMap<>();
         features.put("summary", enabled);
         features.put("sentiment", enabled);
-        features.put("agent", qwen.enabled());
+        features.put("agent", enabled);
+        features.put("textAnalysis", enabled);
+        features.put("recommendation", enabled);
 
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("aiEnabled", enabled || qwen.enabled());
+        body.put("aiEnabled", enabled);
         body.put("features", features);
 
         return ResponseEntity.ok(body);

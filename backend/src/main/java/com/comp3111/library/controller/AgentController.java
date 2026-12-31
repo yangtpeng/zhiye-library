@@ -19,6 +19,7 @@ public class AgentController {
     }
 
     public record Question(@NotBlank @Size(max = 500) String query) {}
+    public record TextSelection(@NotBlank @Size(max = 12000) String text) {}
 
     @PostMapping("/chat")
     public Map<String, Object> chat(@Valid @RequestBody Question question) {
@@ -42,5 +43,10 @@ public class AgentController {
                 """ + filter + " ORDER BY b.submitted_date DESC, b.id DESC LIMIT ?", params.toArray());
         return Map.of("books", books, "text", books.isEmpty() ? "当前没有符合条件的书。" :
                 "从已上架馆藏中选出 " + books.size() + " 本，库存以查询时为准。");
+    }
+
+    @PostMapping("/analyze-text")
+    public QwenService.TextAnalysis analyzeText(@Valid @RequestBody TextSelection selection) {
+        return qwen.analyzeText(selection.text());
     }
 }

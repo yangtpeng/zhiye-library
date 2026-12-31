@@ -39,9 +39,10 @@ export const bookService = {
       formData.append('file', file)
       return apiClient.post('/books/generate-summary', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 42000,
       })
     }
-    return apiClient.post('/books/generate-summary', { title, genres, style })
+    return apiClient.post('/books/generate-summary', { title, genres, style }, { timeout: 42000 })
   },
   getAuthorStats: (authorId) => apiClient.get(`/books/author/${authorId}/stats`),
   getAuthorStatsTrends: (authorId, period = 'monthly') => apiClient.get(`/books/author/${authorId}/stats/trends?period=${period}`),
@@ -61,7 +62,7 @@ export const borrowService = {
   markNotificationRead: (notificationId) => apiClient.put(`/notifications/${notificationId}/read`),
   markAllNotificationsRead: (userId) => apiClient.put(`/notifications/user/${userId}/read-all`),
   deleteNotification: (notificationId) => apiClient.delete(`/notifications/${notificationId}`),
-  getRecommendations: (userId, limit = 5) => apiClient.get(`/recommendations/user/${userId}`, { params: { limit } }),
+  getRecommendations: (userId, limit = 5) => apiClient.get(`/recommendations/user/${userId}`, { params: { limit }, timeout: 42000 }),
   getAllBorrowingRecords: () => apiClient.get('/borrowing-records'),
 }
 
@@ -89,7 +90,7 @@ export const reviewService = {
   deleteReply: (reviewId, authorId) => apiClient.delete(`/reviews/${reviewId}/reply`, { data: { authorId } }),
   flagReview: (reviewId, authorId, reason) => apiClient.post(`/reviews/${reviewId}/flag`, { authorId, reason }),
   unflagReview: (reviewId, authorId) => apiClient.delete(`/reviews/${reviewId}/flag`, { data: { authorId } }),
-  analyzeSentiment: (reviews) => apiClient.post('/reviews/analyze-sentiment', { reviews }),
+  analyzeSentiment: (reviews) => apiClient.post('/reviews/analyze-sentiment', { reviews }, { timeout: 42000 }),
 }
 
 export const bookRequestService = {
@@ -109,4 +110,8 @@ export const readingHistoryService = {
 
 export const systemService = {
   getAiStatus: () => apiClient.get('/system/ai-status'),
+}
+
+export const aiService = {
+  analyzeSelectedText: (text) => apiClient.post('/agent/analyze-text', { text }, { timeout: 42000 }),
 }

@@ -86,7 +86,7 @@ describe('api.js response interceptor', () => {
     expect(caught).toBeInstanceOf(ApiError)
     expect(caught.code).toBe('AI_DISABLED')
     expect(notifications.show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'AI features unavailable', color: 'gray' }),
+      expect.objectContaining({ title: 'AI 功能暂不可用', color: 'gray' }),
     )
   })
 

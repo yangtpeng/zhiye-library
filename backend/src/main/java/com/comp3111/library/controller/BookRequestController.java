@@ -17,7 +17,7 @@ import com.comp3111.library.security.LibraryPrincipal;
 import com.comp3111.library.security.OwnershipGuard;
 import com.comp3111.library.service.BookDownloadService;
 import com.comp3111.library.service.FileStorageService;
-import com.comp3111.library.service.GeminiService;
+import com.comp3111.library.service.QwenService;
 import com.comp3111.library.service.PreparedBookFile;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,7 +63,7 @@ public class BookRequestController {
     private FileStorageService fileStorageService;
 
     @Autowired
-    private GeminiService geminiService;
+    private QwenService qwenService;
 
     @Autowired
     private OwnershipGuard ownershipGuard;
@@ -543,7 +543,7 @@ public class BookRequestController {
     private String buildDownloadedDescription(String title, List<String> genres, Object styleObj) {
         String style = styleObj != null ? styleObj.toString() : "medium";
         try {
-            return geminiService.generateBookSummary(title, genres, style);
+            return qwenService.generateBookSummary(title, genres, style);
         } catch (Exception e) {
             return "Summary pending. Use the Generate Summary tool to add a description.";
         }

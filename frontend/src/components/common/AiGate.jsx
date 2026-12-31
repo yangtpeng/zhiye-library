@@ -2,7 +2,7 @@ import { Children, cloneElement, isValidElement } from 'react'
 import { Box, Tooltip } from '@mantine/core'
 import { useAiCapability } from '../../ai/AiCapabilityContext.jsx'
 
-const DEFAULT_TOOLTIP = 'AI features are turned off on this server.'
+const DEFAULT_TOOLTIP = '千问未启用，请先配置 DASHSCOPE_API_KEY。'
 
 /**
  * Renders AI-dependent UI only when the backend reports the feature as usable.

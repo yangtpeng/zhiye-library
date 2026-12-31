@@ -20,7 +20,7 @@ import './reader.css'
  * Tip shown when the user finishes selecting text in the PDF.
  * Lets them optionally add a note, then confirms or cancels the highlight.
  */
-const SelectionTip = ({ onConfirm, onCancel }) => {
+const SelectionTip = ({ onConfirm, onAnalyze, onCancel, analysisLoading }) => {
   const [note, setNote] = useState('')
 
   return (
@@ -37,6 +37,11 @@ const SelectionTip = ({ onConfirm, onCancel }) => {
         }}
       />
       <div className="pdf-selection-tip-actions">
+        {onAnalyze ? (
+          <button type="button" className="ai" disabled={analysisLoading} onClick={() => onAnalyze(note)}>
+            {analysisLoading ? '分析中…' : 'AI解读'}
+          </button>
+        ) : null}
         <button type="button" onClick={() => onConfirm(note)}>
           高亮
         </button>
@@ -68,6 +73,8 @@ export const PDFReaderModal = ({
   url,
   highlights,
   onAddHighlight,
+  onAnalyzeText,
+  analysisLoading,
   onScrollRefReady,
   onDocumentLoad,
 }) => {
@@ -122,6 +129,8 @@ export const PDFReaderModal = ({
             }}
             onSelectionFinished={(position, content, hideTipAndSelection) => (
               <SelectionTip
+                onAnalyze={(note) => onAnalyzeText?.(content.text, note)}
+                analysisLoading={analysisLoading}
                 onConfirm={(note) => {
                   onAddHighlight({
                     content,

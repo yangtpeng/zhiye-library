@@ -57,6 +57,9 @@ export const ReaderModal = ({
   highlightQuery,
   onHighlightQueryChange,
   onAddHighlight,
+  onAnalyzeSelectedText,
+  textAnalysis,
+  analysisLoading,
   onScrollToHighlight,
   onRemoveHighlight,
   onScrollRefReady,
@@ -77,6 +80,8 @@ export const ReaderModal = ({
               url={url}
               highlights={highlights}
               onAddHighlight={onAddHighlight}
+              onAnalyzeText={onAnalyzeSelectedText}
+              analysisLoading={analysisLoading}
               onScrollRefReady={onScrollRefReady}
               onDocumentLoad={onDocumentLoad}
             />
@@ -127,6 +132,21 @@ export const ReaderModal = ({
                 )}
               </Stack>
             </Stack>
+
+            {textAnalysis ? (
+              <Paper withBorder p="sm" radius="md">
+                <Stack gap="xs">
+                  <Text fw={600} size="sm">AI 阅读解读</Text>
+                  <Text size="xs" c="dimmed" lineClamp={4}>{textAnalysis.text}</Text>
+                  <Text size="xs" fw={600}>摘要</Text>
+                  <Text size="sm">{textAnalysis.summary}</Text>
+                  <Text size="xs" fw={600}>关键词</Text>
+                  <Text size="sm" c="dimmed">{textAnalysis.keywords?.join(' · ') || '暂无'}</Text>
+                  <Text size="xs" fw={600}>通俗解读</Text>
+                  <Text size="sm">{textAnalysis.interpretation}</Text>
+                </Stack>
+              </Paper>
+            ) : null}
 
             {lastSavedAt ? <Text size="xs" c="dimmed">最近保存于 {formatDateTime(lastSavedAt)}</Text> : null}
           </Stack>

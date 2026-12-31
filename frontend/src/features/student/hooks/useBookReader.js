@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { notifications } from '@mantine/notifications'
 import apiClient from '../../../services/api'
-import { readingHistoryService } from '../../../services'
+import { aiService, readingHistoryService } from '../../../services'
 import { getDueDate } from '../../../utils/helpers'
 import {
   READER_STATE_VERSION,
@@ -51,6 +51,8 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
   const [highlights, setHighlights] = useState([])
   const [lastSavedAt, setLastSavedAt] = useState('')
   const [readerTotalPages, setReaderTotalPages] = useState(0)
+  const [textAnalysis, setTextAnalysis] = useState(null)
+  const [analysisLoading, setAnalysisLoading] = useState(false)
 
   const closeReader = useCallback(() => {
     if (readerUrlRef.current) URL.revokeObjectURL(readerUrlRef.current)
@@ -63,6 +65,8 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
     setHighlightQuery('')
     setLastSavedAt('')
     setReaderTotalPages(0)
+    setTextAnalysis(null)
+    setAnalysisLoading(false)
     scrollViewerToRef.current = null
     onReaderRecordChange?.(null)
   }, [onReaderRecordChange])
@@ -199,6 +203,19 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
     persistReader({ bookmarks, highlights: nextHighlights })
   }
 
+  const analyzeSelectedText = async (text) => {
+    if (!text?.trim() || analysisLoading) return
+    setAnalysisLoading(true)
+    try {
+      const response = await aiService.analyzeSelectedText(text.trim())
+      setTextAnalysis({ text: text.trim(), ...response.data })
+    } catch {
+      notifications.show({ color: 'red', message: '选中文本分析失败，请检查千问配置后重试。' })
+    } finally {
+      setAnalysisLoading(false)
+    }
+  }
+
   const handleRemoveHighlight = (id) => {
     const nextHighlights = highlights.filter((item) => item.id !== id)
     setHighlights(nextHighlights)
@@ -238,6 +255,8 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
     highlightQuery,
     setHighlightQuery,
     lastSavedAt,
+    textAnalysis,
+    analysisLoading,
     openReader,
     closeReader,
     closeReaderWithProgress,
@@ -245,6 +264,7 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
     handleRemoveBookmark,
     handleScrollToBookmark,
     handleAddHighlight,
+    analyzeSelectedText,
     handleRemoveHighlight,
     handleScrollToHighlight,
     onScrollRefReady: (scrollTo) => { scrollViewerToRef.current = scrollTo },

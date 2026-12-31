@@ -187,7 +187,7 @@ apiClient.interceptors.response.use(
     } else if (status === 403) {
       notify('无权访问', apiError.message || '你没有访问权限。')
     } else if (apiError.code === ERROR_CODES.AI_DISABLED || apiError.code === ERROR_CODES.AI_UNAVAILABLE) {
-      notify('AI features unavailable', apiError.message || 'This feature needs an AI key configured.', 'gray')
+      notify('AI 功能暂不可用', apiError.message || '请先配置千问 API Key。', 'gray')
     }
 
     return Promise.reject(apiError)
