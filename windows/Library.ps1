@@ -63,6 +63,14 @@ if(!$app){
     $env:CORS_ALLOWED_ORIGINS="$url,http://127.0.0.1:5173"
     $env:SPRING_WEB_RESOURCES_STATIC_LOCATIONS='file:./frontend/dist/'
     $env:LOGGING_LEVEL_COM_COMP3111='INFO'
+    $qwenEnv = Join-Path $state 'qwen.env'
+    if(Test-Path $qwenEnv){
+        foreach($line in Get-Content $qwenEnv){
+            if($line -match '^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$'){
+                [Environment]::SetEnvironmentVariable($matches[1], $matches[2].Trim().Trim('"'), 'Process')
+            }
+        }
+    }
     $app=Start-Process -FilePath $java -ArgumentList "-Dfile.encoding=UTF-8 -Xmx512m -jar ""$jar""" -WorkingDirectory "$PSScriptRoot\library-management-system" -WindowStyle Hidden -RedirectStandardOutput "$state\server.log" -RedirectStandardError "$state\errors.log" -PassThru
     $app.Id | Set-Content $pidFile
 }
