@@ -29,7 +29,7 @@ export const BookRequestForm = ({ userId }) => {
       const res = await bookRequestService.getUserRequests(userId)
       setRequests(Array.isArray(res.data.requests) ? res.data.requests : [])
     } catch {
-      notifications.show({ color: 'red', message: 'Failed to load your book requests.' })
+      notifications.show({ color: 'red', message: '荐购记录加载失败，请稍后重试。' })
     } finally {
       setLoadingRequests(false)
     }
@@ -44,11 +44,11 @@ export const BookRequestForm = ({ userId }) => {
   }
 
   const validate = () => {
-    if (!form.title.trim()) return 'Book title is required.'
-    if (form.title.trim().length > 255) return 'Title must not exceed 255 characters.'
-    if (!form.author.trim()) return 'Author name is required.'
-    if (form.author.trim().length > 255) return 'Author must not exceed 255 characters.'
-    if (!form.reason.trim()) return 'Reason for request is required.'
+    if (!form.title.trim()) return '请填写书名。'
+    if (form.title.trim().length > 255) return '书名不能超过 255 个字符。'
+    if (!form.author.trim()) return '请填写作者。'
+    if (form.author.trim().length > 255) return '作者名不能超过 255 个字符。'
+    if (!form.reason.trim()) return '请填写荐购理由。'
     return null
   }
 
@@ -65,7 +65,7 @@ export const BookRequestForm = ({ userId }) => {
         && r.author.trim().toLowerCase() === lowerAuthor,
     )
     if (clientDuplicate) {
-      setDuplicateWarning(`You already have a pending request for "${form.title}" by ${form.author}. Please wait for the librarian's review or cancel it before requesting again.`)
+      setDuplicateWarning(`你已经提交过《${form.title}》的荐购申请，请等待馆员审核，或先取消原申请。`)
       return
     }
 
@@ -81,12 +81,12 @@ export const BookRequestForm = ({ userId }) => {
         keywords: form.keywords.trim() || null,
         reason: form.reason.trim(),
       })
-      notifications.show({ color: 'green', message: 'Your book request has been submitted! The librarian will review it shortly.' })
+      notifications.show({ color: 'green', message: '荐购申请已提交，馆员会尽快审核。' })
       setForm(EMPTY_FORM)
       setShowForm(false)
       loadRequests()
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Failed to submit request. Please try again.'
+      const message = err instanceof ApiError ? err.message : '荐购申请提交失败，请稍后重试。'
       if (err instanceof ApiError && err.status === 409) {
         setDuplicateWarning(message)
       } else {
@@ -107,51 +107,51 @@ export const BookRequestForm = ({ userId }) => {
   const columns = [
     {
       key: 'title',
-      label: 'Request',
+      label: '荐购内容',
       render: (req) => (
         <Stack gap={0}>
           <Text size="sm" fw={600}>&quot;{req.title}&quot; by {req.author}</Text>
           {req.genre ? <Text size="xs" c="dimmed">{req.genre}</Text> : null}
-          {req.keywords ? <Text size="xs" c="dimmed">Keywords: {req.keywords}</Text> : null}
+          {req.keywords ? <Text size="xs" c="dimmed">关键词：{req.keywords}</Text> : null}
         </Stack>
       ),
     },
     {
       key: 'status',
-      label: 'Status',
+      label: '状态',
       render: (req) => (
         <Group gap={4}>
           <Badge color={statusColor(req.status)}>{(req.status || 'PENDING')}</Badge>
-          {req.priority && req.priority !== 'NORMAL' ? <Badge color="red">Urgent</Badge> : null}
+          {req.priority && req.priority !== 'NORMAL' ? <Badge color="red">紧急</Badge> : null}
         </Group>
       ),
     },
     {
       key: 'reason',
-      label: 'Reason',
+      label: '理由',
       render: (req) => (
         <Stack gap={0}>
           <Text size="sm" lineClamp={2}>{req.reason}</Text>
-          {req.rejectionReason ? <Text size="xs" c="red">Rejection reason: {req.rejectionReason}</Text> : null}
+          {req.rejectionReason ? <Text size="xs" c="red">拒绝理由：{req.rejectionReason}</Text> : null}
         </Stack>
       ),
     },
     {
       key: 'createdAt',
-      label: 'Submitted',
+      label: '提交时间',
       render: (req) => (req.createdAt ? new Date(req.createdAt).toLocaleDateString() : '—'),
     },
   ]
 
   return (
     <Stack gap="md">
-      <Title order={3}>Request a Book</Title>
+      <Title order={3}>图书荐购</Title>
 
       <Group>
         <Button
           onClick={() => { setShowForm((v) => !v); setForm(EMPTY_FORM); setFormError(''); setDuplicateWarning('') }}
         >
-          {showForm ? 'Cancel Request' : 'New Book Request'}
+          {showForm ? '取消荐购' : '新建荐购'}
         </Button>
       </Group>
 
@@ -164,55 +164,55 @@ export const BookRequestForm = ({ userId }) => {
               {formError ? <Text size="sm" c="red">{formError}</Text> : null}
               <Group grow>
                 <TextInput
-                  label="Book Title"
+                  label="书名"
                   required
                   value={form.title}
                   onChange={(e) => setField('title', e.currentTarget.value)}
                   maxLength={255}
                   disabled={submitting}
-                  placeholder="e.g. The Great Gatsby"
+                  placeholder="例如：了不起的盖茨比"
                 />
                 <TextInput
-                  label="Author"
+                  label="作者"
                   required
                   value={form.author}
                   onChange={(e) => setField('author', e.currentTarget.value)}
                   maxLength={255}
                   disabled={submitting}
-                  placeholder="e.g. F. Scott Fitzgerald"
+                  placeholder="例如：F. Scott Fitzgerald"
                 />
               </Group>
               <Group grow align="flex-start">
                 <MultiSelect
-                  label="Genres (optional)"
+                  label="分类（选填）"
                   data={PREDEFINED_GENRES}
                   value={form.genres}
                   onChange={(value) => setField('genres', value)}
                   disabled={submitting}
-                  placeholder="Select genres..."
+                  placeholder="选择分类……"
                   clearable
                   searchable
                 />
                 <TextInput
-                  label="Keywords / Search Hints (optional)"
+                  label="关键词 / 检索提示（选填）"
                   value={form.keywords}
                   onChange={(e) => setField('keywords', e.currentTarget.value)}
                   maxLength={255}
                   disabled={submitting}
-                  placeholder="e.g. Wavelet Matrix"
+                  placeholder="例如：小波矩阵"
                 />
               </Group>
               <Textarea
-                label="Reason for Request"
+                label="荐购理由"
                 required
                 rows={4}
                 value={form.reason}
                 onChange={(e) => setField('reason', e.currentTarget.value)}
                 disabled={submitting}
-                placeholder="Why should the library add this book? How will it benefit readers?"
+                placeholder="为什么希望图书馆收录这本书？它能为读者带来什么帮助？"
               />
               <Group>
-                <Button type="submit" loading={submitting}>Submit Request</Button>
+                <Button type="submit" loading={submitting}>提交荐购</Button>
               </Group>
             </Stack>
           </form>
@@ -221,13 +221,13 @@ export const BookRequestForm = ({ userId }) => {
 
       <Stack gap="xs">
         <Group justify="space-between">
-          <Title order={4}>Your Request History ({requests.length})</Title>
+          <Title order={4}>我的荐购记录（{requests.length}）</Title>
         </Group>
         <Tabs value={statusFilter} onChange={setStatusFilter}>
           <Tabs.List>
             {['ALL', 'PENDING', 'APPROVED', 'REJECTED'].map((s) => (
               <Tabs.Tab key={s} value={s}>
-                {s.charAt(0) + s.slice(1).toLowerCase()}{s !== 'ALL' && statusCounts[s] ? ` (${statusCounts[s]})` : ''}
+                {{ ALL: '全部', PENDING: '待审核', APPROVED: '已通过', REJECTED: '已拒绝' }[s]}{s !== 'ALL' && statusCounts[s] ? `（${statusCounts[s]}）` : ''}
               </Tabs.Tab>
             ))}
           </Tabs.List>
@@ -238,11 +238,11 @@ export const BookRequestForm = ({ userId }) => {
         ) : filteredRequests.length === 0 ? (
           <EmptyState
             icon={IconClipboardList}
-            title="No requests"
-            description={requests.length === 0 ? 'No book requests yet. Submit your first request above!' : `No ${statusFilter !== 'ALL' ? statusFilter.toLowerCase() : ''} requests.`}
+            title="暂无荐购记录"
+            description={requests.length === 0 ? '还没有荐购记录，提交你的第一条申请吧！' : '当前筛选条件下没有荐购记录。'}
           />
         ) : (
-          <DataTable columns={columns} rows={filteredRequests} rowKey="requestId" emptyLabel="No book requests yet." />
+          <DataTable columns={columns} rows={filteredRequests} rowKey="requestId" emptyLabel="暂无荐购记录。" />
         )}
       </Stack>
     </Stack>

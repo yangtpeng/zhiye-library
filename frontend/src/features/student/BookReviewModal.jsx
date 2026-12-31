@@ -16,7 +16,7 @@ import { IconStar, IconStarFilled } from '@tabler/icons-react'
 import { reviewService } from '../../services'
 import { ApiError } from '../../services/api'
 
-const RATING_LABELS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
+const RATING_LABELS = ['', '较差', '一般', '良好', '很好', '非常优秀']
 
 /** 5 clickable stars with hover preview; `readonly` renders a static display. */
 export const StarRating = ({ value, onChange, readonly = false, size = 22 }) => {
@@ -24,7 +24,7 @@ export const StarRating = ({ value, onChange, readonly = false, size = 22 }) => 
   const display = hovered || value
 
   return (
-    <Group gap={2} aria-label={`Rating: ${value} of 5`}>
+    <Group gap={2} aria-label={`评分 ${value} / 5`}>
       {[1, 2, 3, 4, 5].map((star) => (
         <Button
           key={star}
@@ -37,7 +37,7 @@ export const StarRating = ({ value, onChange, readonly = false, size = 22 }) => 
           onMouseEnter={() => !readonly && setHovered(star)}
           onMouseLeave={() => !readonly && setHovered(0)}
           disabled={readonly}
-          aria-label={`${star} star`}
+          aria-label={`${star} 星`}
           style={{ cursor: readonly ? 'default' : 'pointer' }}
         >
           {display >= star ? <IconStarFilled size={size} /> : <IconStar size={size} stroke={1.5} />}
@@ -96,7 +96,7 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (rating < 1) {
-      setError('Please select a rating (1-5 stars).')
+      setError('请选择评分（1 至 5 星）。')
       return
     }
     setLoading(true)
@@ -108,7 +108,7 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
       } else {
         response = await reviewService.submitReview({ userId, bookId, rating, reviewText, isAnonymous })
       }
-      notifications.show({ color: 'green', message: 'Review saved!' })
+      notifications.show({ color: 'green', message: '书评已保存！' })
       onSaved?.(response.data)
       setTimeout(onClose, 800)
     } catch (err) {
@@ -120,7 +120,7 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
             setActiveReview(existing)
             setRating(existing.rating || 0)
             setReviewText(existing.reviewText || '')
-            setError('You already reviewed this book. You can edit your existing review now.')
+            setError('你已经评价过这本书，可以直接编辑已有书评。')
             setLoading(false)
             return
           }
@@ -128,14 +128,14 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
           // Fall back to generic error handling below.
         }
       }
-      setError(err instanceof ApiError ? err.message : 'Failed to save review.')
+      setError(err instanceof ApiError ? err.message : '书评保存失败，请稍后重试。')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <Modal opened onClose={onClose} title={activeReview ? 'Edit Your Review' : 'Write a Review'} size="md">
+    <Modal opened onClose={onClose} title={activeReview ? '编辑书评' : '写书评'} size="md">
       <Stack gap="sm">
         <Badge variant="light" size="lg" radius="sm">{bookTitle}</Badge>
 
@@ -144,7 +144,7 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
         <form onSubmit={handleSubmit}>
           <Stack gap="md">
             <Stack gap={4}>
-              <Text size="sm" fw={600}>Your Rating</Text>
+              <Text size="sm" fw={600}>你的评分</Text>
               <Group gap="sm">
                 <StarRating value={rating} onChange={setRating} />
                 {rating > 0 ? <Badge color="amber">{RATING_LABELS[rating]}</Badge> : null}
@@ -153,10 +153,10 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
 
             <Stack gap={4}>
               <Textarea
-                label="Review (optional)"
+                label="书评（选填）"
                 rows={4}
                 maxLength={1000}
-                placeholder="Share your thoughts about this book..."
+                placeholder="分享你对这本书的想法……"
                 value={reviewText}
                 onChange={(event) => setReviewText(event.currentTarget.value)}
                 disabled={loading}
@@ -166,18 +166,18 @@ export const BookReviewModal = ({ bookId, bookTitle, userId, existingReview, onC
 
             <Stack gap={4}>
               <Checkbox
-                label="Submit anonymously"
+                label="匿名提交"
                 checked={isAnonymous}
                 onChange={(event) => setIsAnonymous(event.currentTarget.checked)}
                 disabled={loading}
               />
-              <Text size="xs" c="dimmed">Your name will appear as &quot;Anonymous&quot; to other readers.</Text>
+              <Text size="xs" c="dimmed">其他读者看到的署名将显示为“匿名用户”。</Text>
             </Stack>
 
             <Group justify="flex-end" gap="xs">
-              <Button variant="default" onClick={onClose} disabled={loading}>Cancel</Button>
+              <Button variant="default" onClick={onClose} disabled={loading}>取消</Button>
               <Button type="submit" loading={loading} disabled={rating < 1}>
-                {activeReview ? 'Update Review' : 'Submit Review'}
+                {activeReview ? '更新书评' : '提交书评'}
               </Button>
             </Group>
           </Stack>
@@ -215,7 +215,7 @@ export const BookReviewsPanel = ({ bookId }) => {
   }
 
   if (!data || data.reviewCount === 0) {
-    return <Text size="sm" c="dimmed">No reviews yet. Be the first to review!</Text>
+    return <Text size="sm" c="dimmed">暂无书评，来写下第一条评价吧！</Text>
   }
 
   return (
@@ -226,8 +226,8 @@ export const BookReviewsPanel = ({ bookId }) => {
           value={sort}
           onChange={(value) => { setSort(value); loadReviews(value) }}
           data={[
-            { value: 'recent', label: 'Most Recent' },
-            { value: 'rating', label: 'Highest Rated' },
+            { value: 'recent', label: '最新发布' },
+            { value: 'rating', label: '评分最高' },
           ]}
           w={160}
           allowDeselect={false}
@@ -237,7 +237,7 @@ export const BookReviewsPanel = ({ bookId }) => {
         {(data.reviews || []).map((review) => (
           <Stack key={review.reviewId} gap={2} p="xs" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
             <Group justify="space-between">
-              <Text size="sm" fw={600}>{review.isAnonymous ? 'Anonymous' : (review.reviewerName || 'Unknown')}</Text>
+              <Text size="sm" fw={600}>{review.isAnonymous ? '匿名用户' : (review.reviewerName || '未知读者')}</Text>
               <Group gap="sm">
                 <StarDisplay value={review.rating} />
                 <Text size="xs" c="dimmed">{review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ''}</Text>

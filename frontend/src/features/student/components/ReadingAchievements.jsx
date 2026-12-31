@@ -10,28 +10,28 @@ import {
 } from '@tabler/icons-react'
 
 const ACHIEVEMENTS = [
-  { id: 'first_book', icon: IconBook, label: 'First Book', desc: 'Borrowed your first book', check: (h) => h.length >= 1 },
-  { id: 'five_books', icon: IconBooks, label: '5-Book Club', desc: 'Borrowed 5 books', check: (h) => h.length >= 5 },
-  { id: 'ten_books', icon: IconTrophy, label: '10-Book Club', desc: 'Borrowed 10 books', check: (h) => h.length >= 10 },
+  { id: 'first_book', icon: IconBook, label: '初次借阅', desc: '完成第一次借阅', check: (h) => h.length >= 1 },
+  { id: 'five_books', icon: IconBooks, label: '五本读者', desc: '累计借阅 5 本书', check: (h) => h.length >= 5 },
+  { id: 'ten_books', icon: IconTrophy, label: '十本读者', desc: '累计借阅 10 本书', check: (h) => h.length >= 10 },
   {
     id: 'genre_explorer',
     icon: IconWorld,
-    label: 'Genre Explorer',
-    desc: 'Read books in 3+ different genres',
+    label: '分类探索者',
+    desc: '阅读 3 个或更多不同分类的图书',
     check: (h) => new Set(h.map((r) => r.genre).filter(Boolean)).size >= 3,
   },
   {
     id: 'speed_reader',
     icon: IconAward,
-    label: 'Speed Reader',
-    desc: 'Finished a book in under 3 days',
+    label: '速读达人',
+    desc: '在 3 天内读完一本书',
     check: (h) => h.some((r) => r.status?.toUpperCase() === 'RETURNED' && r.readingDurationDays != null && r.readingDurationDays <= 3),
   },
   {
     id: 'completionist',
     icon: IconCircleCheck,
-    label: 'Completionist',
-    desc: 'Reached 100% progress on a book',
+    label: '完整阅读',
+    desc: '完成一本书 100% 的阅读进度',
     check: (h) => h.some((r) => Number(r.readingProgress) >= 100),
   },
 ]

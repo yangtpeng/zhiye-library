@@ -91,17 +91,17 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
 
   const openReader = async (record) => {
     if ((record.status || '').toUpperCase() !== 'BORROWED') {
-      notifications.show({ color: 'red', message: 'Only active borrowings can be opened for reading.' })
+      notifications.show({ color: 'red', message: '只有在借图书可以打开阅读。' })
       return
     }
     if (isExpired(record)) {
-      notifications.show({ color: 'red', message: 'Borrowing has expired and was auto-returned. Please refresh.' })
+      notifications.show({ color: 'red', message: '借阅已到期并自动归还，请刷新页面。' })
       onExpired?.()
       return
     }
     const filePath = record.book?.filePath
     if (!filePath) {
-      notifications.show({ color: 'red', message: 'This book does not have a readable file attached.' })
+      notifications.show({ color: 'red', message: '这本书没有可在线阅读的文件。' })
       return
     }
 
@@ -122,7 +122,7 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
       readerUrlRef.current = url
       setReaderUrl(url)
     } catch (err) {
-      setReaderError(err?.message || 'Failed to open reader')
+      setReaderError(err?.message || '阅读器打开失败，请稍后重试。')
     } finally {
       setReaderLoading(false)
     }
@@ -138,7 +138,7 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
     }
     const ok = saveReaderState(userId, readerRecord.id, payload)
     if (ok) { setLastSavedAt(payload.updatedAt); return }
-    notifications.show({ color: 'red', message: 'Unable to save reading state. Local storage may be full.' })
+    notifications.show({ color: 'red', message: '阅读状态保存失败，本地存储空间可能已满。' })
   }
 
   const scrollToPage = useCallback((page) => {
@@ -170,7 +170,7 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
   const handleAddBookmark = () => {
     const page = getCurrentPage()
     if (bookmarks.some((item) => item.page === page)) {
-      notifications.show({ color: 'orange', message: `Page ${page} is already bookmarked.` })
+      notifications.show({ color: 'orange', message: `第 ${page} 页已经添加过书签。` })
       return
     }
     const nextBookmarks = [
@@ -189,7 +189,7 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
   }
 
   const handleScrollToBookmark = (bookmark) => {
-    if (!scrollToPage(bookmark.page)) notifications.show({ color: 'orange', message: 'Unable to jump right now. Please try again in a moment.' })
+    if (!scrollToPage(bookmark.page)) notifications.show({ color: 'orange', message: '暂时无法跳转，请稍后再试。' })
   }
 
   const handleAddHighlight = ({ content, position, comment }) => {
@@ -212,7 +212,7 @@ export const useBookReader = ({ userId, onReaderRecordChange, onExpired }) => {
       // Fallback below: jump to highlight page if direct highlight scroll fails.
     }
     const page = highlight?.position?.pageNumber || highlight?.position?.boundingRect?.pageNumber
-    if (!scrollToPage(page)) notifications.show({ color: 'orange', message: 'Unable to jump right now. Please try again in a moment.' })
+    if (!scrollToPage(page)) notifications.show({ color: 'orange', message: '暂时无法跳转，请稍后再试。' })
   }
 
   const visibleHighlights = useMemo(() => {

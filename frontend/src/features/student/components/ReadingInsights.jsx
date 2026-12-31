@@ -10,7 +10,7 @@ export const ReadingInsights = ({ history }) => {
   const genreData = useMemo(() => {
     const counts = {}
     history.forEach((r) => {
-      const genres = (r.genre || 'Unknown').split(/[,;]/).map((g) => g.trim()).filter(Boolean)
+      const genres = (r.genre || '未分类').split(/[,;]/).map((g) => g.trim()).filter(Boolean)
       genres.forEach((g) => { counts[g] = (counts[g] || 0) + 1 })
     })
     return Object.entries(counts)
@@ -36,23 +36,23 @@ export const ReadingInsights = ({ history }) => {
 
   return (
     <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-      <ChartCard title="Genre Distribution" isEmpty={genreData.length === 0} height={300}>
+      <ChartCard title="分类分布" isEmpty={genreData.length === 0} height={300}>
         <PieChart>
           <Pie data={genreData} dataKey="value" nameKey="name" cx="50%" cy="45%" outerRadius={90} innerRadius={40}>
             {genreData.map((_, index) => <Cell key={index} fill={chartColors[index % chartColors.length]} />)}
           </Pie>
-          <RTooltip {...tooltipProps} formatter={(value, name) => [`${value} book${value !== 1 ? 's' : ''}`, name]} />
+          <RTooltip {...tooltipProps} formatter={(value, name) => [`${value} 本`, name]} />
           <Legend {...legendProps} layout="horizontal" verticalAlign="bottom" align="center" />
         </PieChart>
       </ChartCard>
 
-      <ChartCard title="Monthly Borrowing Trend" description="Last 12 months" isEmpty={monthlyData.length === 0} height={300}>
+      <ChartCard title="月度借阅趋势" description="最近 12 个月" isEmpty={monthlyData.length === 0} height={300}>
         <BarChart data={monthlyData} margin={chartMargin}>
           <CartesianGrid {...gridProps} />
           <XAxis dataKey="month" {...axisProps} />
           <YAxis allowDecimals={false} {...axisProps} />
           <RTooltip {...tooltipProps} />
-          <Bar dataKey="count" name="Books Borrowed" fill={chartColors[0]} radius={[3, 3, 0, 0]} />
+          <Bar dataKey="count" name="借阅册数" fill={chartColors[0]} radius={[3, 3, 0, 0]} />
         </BarChart>
       </ChartCard>
     </SimpleGrid>

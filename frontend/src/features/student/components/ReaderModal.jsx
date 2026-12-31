@@ -8,14 +8,14 @@ const PDFReaderModal = lazy(() => import('../../reader/PDFReaderModal.jsx'))
 const BookmarkRow = ({ bookmark, onGoTo, onDelete }) => (
   <Paper withBorder p="xs" radius="sm">
     <Stack gap={2}>
-      <Text size="sm" fw={600}>Page {bookmark.page}{bookmark.label ? ` — ${bookmark.label}` : ''}</Text>
+      <Text size="sm" fw={600}>第 {bookmark.page} 页{bookmark.label ? ` · ${bookmark.label}` : ''}</Text>
       <Text size="xs" c="dimmed">{formatDateTime(bookmark.createdAt)}</Text>
       <Group gap="xs" mt={2}>
         <Button size="compact-xs" variant="default" leftSection={<IconMapPin size={12} stroke={1.5} />} onClick={() => onGoTo(bookmark)}>
-          Go to page
+          跳转到页面
         </Button>
         <Button size="compact-xs" variant="subtle" color="red" leftSection={<IconTrash size={12} stroke={1.5} />} onClick={() => onDelete(bookmark.id)}>
-          Delete
+          删除
         </Button>
       </Group>
     </Stack>
@@ -25,16 +25,16 @@ const BookmarkRow = ({ bookmark, onGoTo, onDelete }) => (
 const HighlightRow = ({ highlight, onGoTo, onDelete }) => (
   <Paper withBorder p="xs" radius="sm">
     <Stack gap={2}>
-      <Text size="xs" fw={600}>Page {highlight.position?.pageNumber || '-'}</Text>
-      <Text size="xs" lineClamp={3}>{highlight.content?.text || '(area highlight)'}</Text>
-      {highlight.comment?.text ? <Text size="xs" c="dimmed" fs="italic">Note: {highlight.comment.text}</Text> : null}
+      <Text size="xs" fw={600}>第 {highlight.position?.pageNumber || '-'} 页</Text>
+      <Text size="xs" lineClamp={3}>{highlight.content?.text || '区域高亮'}</Text>
+      {highlight.comment?.text ? <Text size="xs" c="dimmed" fs="italic">备注：{highlight.comment.text}</Text> : null}
       <Text size="xs" c="dimmed">{formatDateTime(highlight.createdAt)}</Text>
       <Group gap="xs" mt={2}>
         <Button size="compact-xs" variant="default" leftSection={<IconMapPin size={12} stroke={1.5} />} onClick={() => onGoTo(highlight)}>
-          Jump to highlight
+          跳转到高亮
         </Button>
         <Button size="compact-xs" variant="subtle" color="red" leftSection={<IconTrash size={12} stroke={1.5} />} onClick={() => onDelete(highlight.id)}>
-          Delete
+          删除
         </Button>
       </Group>
     </Stack>
@@ -64,7 +64,7 @@ export const ReaderModal = ({
   lastSavedAt,
   onClose,
 }) => (
-  <Modal opened onClose={onClose} title={record?.book?.title || 'Reader'} fullScreen>
+  <Modal opened onClose={onClose} title={record?.book?.title || '在线阅读'} fullScreen>
     {loading ? (
       <Center h="70vh"><Loader size="sm" /></Center>
     ) : error ? (
@@ -86,21 +86,21 @@ export const ReaderModal = ({
         <ScrollArea w={320} h="100%" type="auto">
           <Stack gap="md" pr="xs">
             <Stack gap="xs">
-              <Text fw={600} size="sm">Bookmarks</Text>
-              <Text size="xs" c="dimmed">Navigate to the page you want to bookmark, then save it below.</Text>
+              <Text fw={600} size="sm">书签</Text>
+              <Text size="xs" c="dimmed">跳转到想要标记的页面，然后在下方保存书签。</Text>
               <Group gap="xs" wrap="nowrap">
                 <TextInput
                   value={bookmarkLabel}
                   onChange={(e) => onBookmarkLabelChange(e.currentTarget.value)}
-                  placeholder="Optional label"
+                  placeholder="标签（选填）"
                   onKeyDown={(e) => { if (e.key === 'Enter') onAddBookmark() }}
                   style={{ flex: 1 }}
                 />
-                <Button size="sm" onClick={onAddBookmark}>Add</Button>
+                <Button size="sm" onClick={onAddBookmark}>添加</Button>
               </Group>
               <Stack gap="xs">
                 {bookmarks.length === 0 ? (
-                  <Text size="xs" c="dimmed">No bookmarks yet.</Text>
+                  <Text size="xs" c="dimmed">暂无书签。</Text>
                 ) : (
                   bookmarks.map((bookmark) => (
                     <BookmarkRow key={bookmark.id} bookmark={bookmark} onGoTo={onScrollToBookmark} onDelete={onRemoveBookmark} />
@@ -110,16 +110,16 @@ export const ReaderModal = ({
             </Stack>
 
             <Stack gap="xs">
-              <Text fw={600} size="sm">Text Highlights</Text>
-              <Text size="xs" c="dimmed">Select text in the PDF to highlight it. Hold Alt and drag to create an area highlight.</Text>
+              <Text fw={600} size="sm">文本高亮</Text>
+              <Text size="xs" c="dimmed">选中 PDF 中的文字即可高亮。按住 Alt 并拖动可以创建区域高亮。</Text>
               <TextInput
                 value={highlightQuery}
                 onChange={(e) => onHighlightQueryChange(e.currentTarget.value)}
-                placeholder="Filter highlights by text, note, or page"
+                placeholder="按文字、备注或页码筛选高亮"
               />
               <Stack gap="xs">
                 {highlights.length === 0 ? (
-                  <Text size="xs" c="dimmed">No highlights yet.</Text>
+                  <Text size="xs" c="dimmed">暂无高亮内容。</Text>
                 ) : (
                   highlights.map((highlight) => (
                     <HighlightRow key={highlight.id} highlight={highlight} onGoTo={onScrollToHighlight} onDelete={onRemoveHighlight} />
@@ -128,7 +128,7 @@ export const ReaderModal = ({
               </Stack>
             </Stack>
 
-            {lastSavedAt ? <Text size="xs" c="dimmed">Last saved {formatDateTime(lastSavedAt)}</Text> : null}
+            {lastSavedAt ? <Text size="xs" c="dimmed">最近保存于 {formatDateTime(lastSavedAt)}</Text> : null}
           </Stack>
         </ScrollArea>
       </Group>

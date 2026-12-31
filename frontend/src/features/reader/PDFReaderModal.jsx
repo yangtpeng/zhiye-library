@@ -28,7 +28,7 @@ const SelectionTip = ({ onConfirm, onCancel }) => {
       <input
         autoFocus
         type="text"
-        placeholder="Add a note (optional)"
+        placeholder="添加备注（选填）"
         value={note}
         onChange={(e) => setNote(e.target.value)}
         onKeyDown={(e) => {
@@ -38,10 +38,10 @@ const SelectionTip = ({ onConfirm, onCancel }) => {
       />
       <div className="pdf-selection-tip-actions">
         <button type="button" onClick={() => onConfirm(note)}>
-          Highlight
+          高亮
         </button>
         <button type="button" className="cancel" onClick={onCancel}>
-          Cancel
+          取消
         </button>
       </div>
     </div>
@@ -104,8 +104,8 @@ export const PDFReaderModal = ({
       <PdfLoader
         url={url}
         workerSrc={workerSrc}
-        beforeLoad={<div className="loading">Loading PDF…</div>}
-        errorMessage={<div className="error-message">Failed to load PDF. The file may be corrupted or unsupported.</div>}
+        beforeLoad={<div className="loading">正在加载 PDF……</div>}
+        errorMessage={<div className="error-message">PDF 加载失败，文件可能已损坏或格式不受支持。</div>}
       >
         {(pdfDocument) => {
           if (lastLoadedPagesRef.current !== pdfDocument.numPages) {

@@ -41,7 +41,7 @@ export const PDFPreviewModal = ({ isOpen, onClose, filePath, bookTitle }) => {
       })
       .catch((err) => {
         if (!active) return
-        setError(err?.message || 'Failed to load PDF')
+        setError(err?.message || 'PDF 加载失败，请稍后重试。')
         setLoading(false)
       })
 
@@ -55,7 +55,7 @@ export const PDFPreviewModal = ({ isOpen, onClose, filePath, bookTitle }) => {
     <Modal
       opened={Boolean(isOpen)}
       onClose={onClose}
-      title={bookTitle || 'Book preview'}
+      title={bookTitle || '图书预览'}
       size="xl"
       padding="md"
     >
@@ -75,7 +75,7 @@ export const PDFPreviewModal = ({ isOpen, onClose, filePath, bookTitle }) => {
         {pdfUrl && !loading && !error ? (
           <iframe
             src={pdfUrl}
-            title={`Preview of ${bookTitle || 'book'}`}
+            title={`预览 ${bookTitle || '图书'}`}
             style={{ width: '100%', height: '100%', border: 0 }}
           />
         ) : null}

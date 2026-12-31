@@ -16,41 +16,41 @@ export const BookDetailModal = ({ book, onClose, onBorrow, onWriteReview }) => {
       <Stack gap="md">
         <SimpleGrid cols={2} spacing="xs">
           <Stack gap={0}>
-            <Text size="xs" c="dimmed" tt="uppercase">Author</Text>
-            <Text size="sm" fw={600}>{book.author || 'Unknown'}</Text>
+            <Text size="xs" c="dimmed">作者</Text>
+            <Text size="sm" fw={600}>{book.author || '未知作者'}</Text>
           </Stack>
           <Stack gap={0}>
-            <Text size="xs" c="dimmed" tt="uppercase">Genre</Text>
-            <Text size="sm" fw={600}>{book.genre || 'Not specified'}</Text>
+            <Text size="xs" c="dimmed">分类</Text>
+            <Text size="sm" fw={600}>{book.genre || '未分类'}</Text>
           </Stack>
           {book.publishedDate ? (
             <Stack gap={0}>
-              <Text size="xs" c="dimmed" tt="uppercase">Published</Text>
+              <Text size="xs" c="dimmed">出版日期</Text>
               <Text size="sm" fw={600}>{new Date(book.publishedDate).toLocaleDateString()}</Text>
             </Stack>
           ) : null}
           <Stack gap={0}>
-            <Text size="xs" c="dimmed" tt="uppercase">Copies available</Text>
+            <Text size="xs" c="dimmed">可借册数</Text>
             <Text size="sm" fw={600}>{book.quantity ?? 0}</Text>
           </Stack>
         </SimpleGrid>
 
         <Stack gap={4}>
-          <Title order={4}>Summary</Title>
-          <Text size="sm">{book.description?.trim() || 'No summary available.'}</Text>
+          <Title order={4}>内容简介</Title>
+          <Text size="sm">{book.description?.trim() || '暂无内容简介。'}</Text>
         </Stack>
 
         <Divider />
 
         <Stack gap={4}>
-          <Title order={4}>Ratings &amp; Reviews</Title>
+          <Title order={4}>评分与书评</Title>
           <BookReviewsPanel bookId={book.id} />
         </Stack>
 
         <Group justify="flex-end" gap="xs">
-          <Button variant="default" onClick={() => onWriteReview?.(book)}>Write a Review</Button>
+          <Button variant="default" onClick={() => onWriteReview?.(book)}>写书评</Button>
           <Button disabled={!borrowable} onClick={() => onBorrow?.(book)}>
-            {borrowable ? 'Borrow This Book' : 'Unavailable'}
+            {borrowable ? '借阅这本书' : '暂不可借'}
           </Button>
         </Group>
       </Stack>

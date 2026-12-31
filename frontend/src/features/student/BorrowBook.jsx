@@ -64,7 +64,7 @@ export const BorrowBook = ({ books = [], userId, onClose, onSuccess }) => {
         notifications.show({ color:'red', message:message.includes('already borrowed') ? '本书已在你的借阅中。' : failedCount + ' 本未能借出，请检查额度及库存。' })
       }
     } catch (err) {
-      setError(err?.message || 'Failed to borrow book')
+      setError(err?.message || '借阅失败，请稍后重试。')
     } finally {
       setLoading(false)
     }
