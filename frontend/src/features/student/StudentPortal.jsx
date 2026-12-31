@@ -50,10 +50,15 @@ export const StudentPortal = () => {
   useEffect(() => {
     const session = loadPortalSession(SESSION_KEY)
     if (session) {
-      setActiveTab(session.activeTab || 'available')
-      setSelectedBooks(Array.isArray(session.selectedBooks) ? session.selectedBooks : [])
-      setOpenReaderRecordId(session.openReaderRecordId || null)
-      notifications.show({ message: '已恢复上次的借阅页面。', autoClose: 3500 })
+      const restoredTab = session.activeTab || 'available'
+      const restoredBooks = Array.isArray(session.selectedBooks) ? session.selectedBooks : []
+      const restoredRecordId = session.openReaderRecordId || null
+      setActiveTab(restoredTab)
+      setSelectedBooks(restoredBooks)
+      setOpenReaderRecordId(restoredRecordId)
+      if (restoredTab !== 'available' || restoredBooks.length > 0 || restoredRecordId) {
+        notifications.show({ message: '已恢复上次的借阅页面。', autoClose: 3500 })
+      }
     }
     restoredRef.current = true
   }, [])

@@ -185,10 +185,6 @@ export const LibraryAgent = ({ onBorrow, librarian = false, userId }) => {
 
   const handleBorrow = (book) => {
     onBorrow?.(book)
-    setMessages((previous) => [...previous, {
-      role: 'agent',
-      text: `已把《${book.title}》加入借阅确认。你可以在下一步检查借阅信息并完成确认。`,
-    }])
     setOpened(false)
   }
 
