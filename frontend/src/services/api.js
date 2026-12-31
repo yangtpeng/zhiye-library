@@ -87,10 +87,10 @@ export const clearAuth = () => {
   window.localStorage.removeItem(LEGACY_TOKEN_KEY)
 }
 
-/** Which portal's login page the current URL belongs to. */
+/** The unified login page used after an unauthenticated request. */
 export const loginPathForLocation = (pathname = '') => {
-  if (pathname.startsWith('/author')) return '/author/login'
-  if (pathname.startsWith('/librarian')) return '/librarian/login'
+  if (pathname.startsWith('/author')) return '/student/login'
+  if (pathname.startsWith('/librarian')) return '/student/login'
   if (pathname.startsWith('/student')) return '/student/login'
   return null
 }

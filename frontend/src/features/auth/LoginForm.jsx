@@ -58,10 +58,23 @@ export const LoginForm = ({
       })
       navigate(portalPathForRole(role))
     } catch (err) {
-      setError(err instanceof ApiError && [400, 401, 403].includes(err.status) ? '请检查用户名、密码与所选身份。' : '登录失败，请检查图书馆服务是否已启动。')
+      setError(err instanceof ApiError && [400, 401, 403].includes(err.status) ? '请检查用户名和密码。' : '登录失败，请检查图书馆服务是否已启动。')
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleUsernameChange = (event) => {
+    // Usernames never need leading whitespace. Removing it while typing also
+    // makes pasted values match what is sent to the server.
+    form.setFieldValue('username', event.currentTarget.value.replace(/^\s+/, ''))
+  }
+
+  const handleUsernamePaste = (event) => {
+    const pasted = event.clipboardData?.getData('text/plain')
+    if (pasted == null) return
+    event.preventDefault()
+    form.setFieldValue('username', pasted.trim())
   }
 
   return (
@@ -83,6 +96,9 @@ export const LoginForm = ({
           autoComplete="username"
           disabled={loading}
           {...form.getInputProps('username')}
+          onChange={handleUsernameChange}
+          onPaste={handleUsernamePaste}
+          onBlur={(event) => form.setFieldValue('username', event.currentTarget.value.trim())}
         />
         <PasswordInput
           label="密码"

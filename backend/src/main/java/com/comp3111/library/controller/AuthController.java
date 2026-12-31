@@ -83,10 +83,11 @@ public class AuthController {
         );
     }
 
-    /** Login for Student/Staff users */
+    /** Unified login. The account role determines the portal after authentication. */
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
-        return performLogin(request, List.of("STUDENT", "STAFF"), "Only students and staff can login here.");
+        return performLogin(request, List.of("STUDENT", "STAFF", "AUTHOR", "LIBRARIAN"),
+                "This account has no supported portal role.");
     }
 
     /** Login for Librarian users */

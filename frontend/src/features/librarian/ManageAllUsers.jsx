@@ -14,6 +14,13 @@ import { statusColor } from '../../theme.js'
 import { UserFormModal } from './UserFormModal.jsx'
 import { UserBulkEditModal } from './UserBulkEditModal.jsx'
 
+const ROLE_LABELS = {
+  STUDENT: '读者（基础权限）',
+  STAFF: '教职工（内部权限）',
+  AUTHOR: '作者（创作权限）',
+  LIBRARIAN: '馆员（管理权限）',
+}
+
 const notifyError = (err, fallback) => {
   notifications.show({
     title: 'Something went wrong',
@@ -169,31 +176,31 @@ export const ManageAllUsers = () => {
   }
 
   const columns = [
-    { key: 'username', label: 'Username', sortable: true },
-    { key: 'fullName', label: 'Full Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'role', label: 'Role', render: (u) => <Badge color={statusColor(u.role)}>{u.role}</Badge> },
-    { key: 'employeeId', label: 'Employee ID', render: (u) => u.employeeId || '—' },
+    { key: 'username', label: '用户名', sortable: true },
+    { key: 'fullName', label: '姓名' },
+    { key: 'email', label: '邮箱' },
+    { key: 'role', label: '权限等级', render: (u) => <Badge color={statusColor(u.role)}>{ROLE_LABELS[u.role] || u.role}</Badge> },
+    { key: 'employeeId', label: '工号', render: (u) => u.employeeId || '—' },
     {
       key: 'active',
-      label: 'Status',
+      label: '状态',
       render: (u) => (
-        <Badge color={u.active ? 'green' : 'gray'}>{u.active ? 'Active' : 'Deactivated'}</Badge>
+        <Badge color={u.active ? 'green' : 'gray'}>{u.active ? '正常' : '已停用'}</Badge>
       ),
     },
     {
       key: 'activity',
-      label: 'Activity',
+      label: '借阅概况',
       render: (u) => {
         const activity = activityMap[u.id]
         return (
           <Stack gap={0}>
-            <Text size="xs">Borrowed: {activity?.borrowedCount ?? 0}</Text>
+            <Text size="xs">已借阅：{activity?.borrowedCount ?? 0}</Text>
             <Text size="xs" c={activity?.overdueBorrowings ? 'red' : 'dimmed'}>
-              Overdue: {activity?.overdueBorrowings ?? 0}
+              逾期：{activity?.overdueBorrowings ?? 0}
             </Text>
             <Text size="xs" c="dimmed">
-              Last borrowed: {activity?.lastBorrowedAt ? new Date(activity.lastBorrowedAt).toLocaleDateString() : 'N/A'}
+              最近借阅：{activity?.lastBorrowedAt ? new Date(activity.lastBorrowedAt).toLocaleDateString() : '暂无'}
             </Text>
           </Stack>
         )
@@ -201,10 +208,10 @@ export const ManageAllUsers = () => {
     },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '操作',
       render: (u) => (
         <Group gap={4} wrap="nowrap">
-          <Button size="xs" variant="default" onClick={() => openEdit(u)}>Edit</Button>
+          <Button size="xs" variant="default" onClick={() => openEdit(u)}>编辑</Button>
           <Button
             size="xs"
             variant="light"
@@ -212,7 +219,7 @@ export const ManageAllUsers = () => {
             disabled={!u.active}
             onClick={() => setConfirmAction({ type: 'deactivate', users: [u], bulk: false })}
           >
-            Deactivate
+            停用
           </Button>
           <Button
             size="xs"
@@ -220,7 +227,7 @@ export const ManageAllUsers = () => {
             disabled={u.active}
             onClick={() => setConfirmAction({ type: 'activate', users: [u], bulk: false })}
           >
-            Activate
+            启用
           </Button>
         </Group>
       ),
@@ -230,11 +237,11 @@ export const ManageAllUsers = () => {
   return (
     <Stack gap="md">
       <PageHeader
-        title="Manage all users"
-        description="Search, edit, and moderate accounts across every role."
+        title="用户与权限等级"
+        description="管理员可以为账号分配读者、教职工、作者或馆员权限。登录后系统会自动进入对应工作台。"
         actions={(
           <Button leftSection={<IconUserPlus size={16} stroke={1.5} />} onClick={openCreate}>
-            Add user
+            添加用户
           </Button>
         )}
       />
@@ -242,17 +249,17 @@ export const ManageAllUsers = () => {
       <SearchToolbar
         value={search}
         onChange={setSearch}
-        placeholder="Search username, full name, email, employee ID"
+        placeholder="搜索用户名、姓名、邮箱或工号"
       >
         <Select
           value={roleFilter}
           onChange={(value) => setRoleFilter(value || 'ALL')}
           data={[
-            { value: 'ALL', label: 'All Roles' },
-            { value: 'STUDENT', label: 'Student' },
-            { value: 'STAFF', label: 'Staff' },
-            { value: 'AUTHOR', label: 'Author' },
-            { value: 'LIBRARIAN', label: 'Librarian' },
+            { value: 'ALL', label: '全部等级' },
+            { value: 'STUDENT', label: ROLE_LABELS.STUDENT },
+            { value: 'STAFF', label: ROLE_LABELS.STAFF },
+            { value: 'AUTHOR', label: ROLE_LABELS.AUTHOR },
+            { value: 'LIBRARIAN', label: ROLE_LABELS.LIBRARIAN },
           ]}
           allowDeselect={false}
           w={150}
@@ -261,9 +268,9 @@ export const ManageAllUsers = () => {
           value={statusFilter}
           onChange={(value) => setStatusFilter(value || 'ALL')}
           data={[
-            { value: 'ALL', label: 'All Status' },
-            { value: 'ACTIVE', label: 'Active' },
-            { value: 'INACTIVE', label: 'Deactivated' },
+            { value: 'ALL', label: '全部状态' },
+            { value: 'ACTIVE', label: '正常' },
+            { value: 'INACTIVE', label: '已停用' },
           ]}
           allowDeselect={false}
           w={150}

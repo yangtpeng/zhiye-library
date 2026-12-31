@@ -147,7 +147,7 @@ export const ManageOwnProfile = () => {
           color: 'forest',
         })
         logout()
-        navigate('/librarian/login')
+        navigate('/student/login')
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to update profile')

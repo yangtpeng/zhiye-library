@@ -1,14 +1,12 @@
 import { Suspense, lazy } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Center, Loader } from '@mantine/core'
 import { RequireRole } from './auth/RequireRole.jsx'
 import { ErrorBoundary } from './components/common/ErrorBoundary.jsx'
 import { LandingPage } from './pages/LandingPage.jsx'
 import { NotFoundPage } from './pages/NotFoundPage.jsx'
 
-const StudentAuthPage = lazy(() => import('./features/student/StudentAuthPage.jsx'))
-const AuthorAuthPage = lazy(() => import('./features/author/AuthorAuthPage.jsx'))
-const LibrarianAuthPage = lazy(() => import('./features/librarian/LibrarianAuthPage.jsx'))
+const UnifiedAuthPage = lazy(() => import('./features/auth/UnifiedAuthPage.jsx'))
 
 const StudentPortal = lazy(() => import('./features/student/StudentPortal.jsx'))
 const AuthorPortal = lazy(() => import('./features/author/AuthorPortal.jsx'))
@@ -28,9 +26,10 @@ function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
 
-            <Route path="/student/login" element={<StudentAuthPage />} />
-            <Route path="/author/login" element={<AuthorAuthPage />} />
-            <Route path="/librarian/login" element={<LibrarianAuthPage />} />
+            <Route path="/login" element={<Navigate replace to="/student/login" />} />
+            <Route path="/student/login" element={<UnifiedAuthPage />} />
+            <Route path="/author/login" element={<UnifiedAuthPage />} />
+            <Route path="/librarian/login" element={<UnifiedAuthPage />} />
 
             <Route
               path="/student"

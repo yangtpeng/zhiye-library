@@ -106,7 +106,7 @@ export const AuthorPortal = () => {
   const handlePasswordChanged = () => {
     clearPortalSession(SESSION_KEY)
     logout()
-    navigate('/author/login')
+    navigate('/student/login')
   }
 
   const notificationsPanel = (

@@ -3,10 +3,10 @@ import { Button, Group, Modal, PasswordInput, Select, Stack, Text, TextInput, Te
 import { ConfirmModal } from '../../components/common/ConfirmModal.jsx'
 
 const ROLE_DATA = [
-  { value: 'STUDENT', label: 'Student' },
-  { value: 'STAFF', label: 'Staff' },
-  { value: 'AUTHOR', label: 'Author' },
-  { value: 'LIBRARIAN', label: 'Librarian' },
+  { value: 'STUDENT', label: '读者（基础权限）' },
+  { value: 'STAFF', label: '教职工（内部权限）' },
+  { value: 'AUTHOR', label: '作者（创作权限）' },
+  { value: 'LIBRARIAN', label: '馆员（管理权限）' },
 ]
 
 const roleUsesEmployeeId = (role) => role === 'STAFF' || role === 'LIBRARIAN'
@@ -52,14 +52,14 @@ export const UserFormModal = ({ opened, mode, user, onClose, onSubmit, loading }
 
   const validate = () => {
     const next = {}
-    if (!form.fullName.trim()) next.fullName = 'Full Name is required'
-    if (!form.email.trim()) next.email = 'Email is required'
+    if (!form.fullName.trim()) next.fullName = '请输入姓名'
+    if (!form.email.trim()) next.email = '请输入邮箱'
     if (mode === 'CREATE') {
-      if (!form.username.trim()) next.username = 'Username is required'
-      if (!form.password) next.password = 'Temporary password is required'
-      if (needsEmployeeId && !form.employeeId.trim()) next.employeeId = 'Employee ID is required for this role'
+      if (!form.username.trim()) next.username = '请输入用户名'
+      if (!form.password) next.password = '请输入初始密码'
+      if (needsEmployeeId && !form.employeeId.trim()) next.employeeId = '该权限等级需要工号'
     }
-    if (needsBio && form.bio.trim().length > 2000) next.bio = 'Bio must not exceed 2000 characters'
+    if (needsBio && form.bio.trim().length > 2000) next.bio = '个人简介不能超过 2000 个字符'
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -93,35 +93,35 @@ export const UserFormModal = ({ opened, mode, user, onClose, onSubmit, loading }
       <Modal
         opened={opened && !confirming}
         onClose={onClose}
-        title={mode === 'CREATE' ? 'Add new user' : `Edit user: ${user?.username || ''}`}
+        title={mode === 'CREATE' ? '添加用户' : `编辑用户：${user?.username || ''}`}
         size="md"
       >
         <Stack gap="sm">
           {mode === 'CREATE' ? (
             <TextInput
-              label="Username"
+              label="用户名"
               value={form.username}
               onChange={(e) => set('username', e.currentTarget.value)}
               error={errors.username}
             />
           ) : (
-            <TextInput label="Username" value={form.username} disabled />
+            <TextInput label="用户名" value={form.username} disabled />
           )}
           <TextInput
-            label="Full Name"
+            label="姓名"
             value={form.fullName}
             onChange={(e) => set('fullName', e.currentTarget.value)}
             error={errors.fullName}
           />
           <TextInput
-            label="Email"
+            label="邮箱"
             type="email"
             value={form.email}
             onChange={(e) => set('email', e.currentTarget.value)}
             error={errors.email}
           />
           <Select
-            label="Role"
+            label="权限等级"
             data={ROLE_DATA}
             value={form.role}
             allowDeselect={false}
@@ -129,8 +129,8 @@ export const UserFormModal = ({ opened, mode, user, onClose, onSubmit, loading }
           />
           {needsEmployeeId ? (
             <TextInput
-              label="Employee ID"
-              placeholder="Required for Staff and Librarian accounts"
+              label="工号"
+              placeholder="教职工和馆员账号必填"
               value={form.employeeId}
               onChange={(e) => set('employeeId', e.currentTarget.value)}
               error={errors.employeeId}
@@ -138,8 +138,8 @@ export const UserFormModal = ({ opened, mode, user, onClose, onSubmit, loading }
           ) : null}
           {needsBio ? (
             <Textarea
-              label="Biography"
-              placeholder="Short biography for the author"
+              label="个人简介"
+              placeholder="填写作者简介"
               rows={4}
               maxLength={2000}
               value={form.bio}
@@ -149,15 +149,15 @@ export const UserFormModal = ({ opened, mode, user, onClose, onSubmit, loading }
           ) : null}
           {mode === 'CREATE' ? (
             <PasswordInput
-              label="Temporary password"
+              label="初始密码"
               value={form.password}
               onChange={(e) => set('password', e.currentTarget.value)}
               error={errors.password}
             />
           ) : null}
           <Group justify="flex-end" gap="xs" mt="sm">
-            <Button variant="default" onClick={onClose}>Cancel</Button>
-            <Button onClick={handleSaveClick}>{mode === 'CREATE' ? 'Create user' : 'Save changes'}</Button>
+            <Button variant="default" onClick={onClose}>取消</Button>
+            <Button onClick={handleSaveClick}>{mode === 'CREATE' ? '创建用户' : '保存修改'}</Button>
           </Group>
         </Stack>
       </Modal>
@@ -167,13 +167,13 @@ export const UserFormModal = ({ opened, mode, user, onClose, onSubmit, loading }
         onClose={() => setConfirming(false)}
         onConfirm={handleConfirm}
         loading={loading}
-        title={mode === 'CREATE' ? 'Create account?' : 'Save changes?'}
-        confirmLabel={mode === 'CREATE' ? 'Create' : 'Save'}
+        title={mode === 'CREATE' ? '确认创建账号？' : '确认保存修改？'}
+        confirmLabel={mode === 'CREATE' ? '确认创建' : '确认保存'}
       >
         <Text size="sm">
           {mode === 'CREATE'
-            ? `Create a new ${form.role.toLowerCase()} account for ${form.username || 'this user'}?`
-            : `Save changes for ${user?.username}?`}
+            ? `为 ${form.username || '该用户'} 创建${form.role === 'STUDENT' ? '读者' : form.role === 'STAFF' ? '教职工' : form.role === 'AUTHOR' ? '作者' : '馆员'}账号？`
+            : `保存 ${user?.username} 的修改？`}
         </Text>
       </ConfirmModal>
     </>

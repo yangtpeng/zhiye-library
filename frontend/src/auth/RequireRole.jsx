@@ -4,8 +4,8 @@ import { portalPathForRole } from './AuthContext.jsx'
 import { useAuth } from './useAuth'
 
 /**
- * Gate for the portal routes. Missing auth sends the visitor to the login page
- * of the portal they aimed at; a signed-in user with the wrong role is sent to
+ * Gate for the portal routes. Missing auth sends the visitor to the unified login
+ * page; a signed-in user with the wrong role is sent to
  * their own portal rather than a 403 dead-end.
  */
 export const RequireRole = ({ roles, children }) => {
@@ -13,7 +13,7 @@ export const RequireRole = ({ roles, children }) => {
   const location = useLocation()
 
   if (!isAuthenticated) {
-    const target = loginPathForLocation(location.pathname) ?? '/'
+    const target = loginPathForLocation(location.pathname) ?? '/student/login'
     return <Navigate to={target} replace state={{ from: location.pathname }} />
   }
 

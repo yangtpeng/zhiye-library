@@ -64,7 +64,7 @@ public class SecurityConfig {
     private void applyAuthorizationMatrix(HttpSecurity http) throws Exception {
         http.authorizeRequests()
             .antMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/favicon.svg",
-                    "/student", "/author", "/librarian", "/student/login", "/author/login", "/librarian/login").permitAll()
+          "/student", "/author", "/librarian", "/login", "/student/login", "/author/login", "/librarian/login").permitAll()
             .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
             .antMatchers(HttpMethod.POST,

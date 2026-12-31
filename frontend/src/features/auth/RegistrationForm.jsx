@@ -86,6 +86,10 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
     }
   }
 
+  const handleTextChange = (name, event) => {
+    form.setFieldValue(name, event.currentTarget.value.replace(/^\s+/, ''))
+  }
+
   if (success) {
     return (
       <Alert icon={<IconCircleCheck size={16} stroke={1.5} />} color="green" variant="light">
@@ -109,6 +113,8 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
           autoComplete="username"
           disabled={loading}
           {...form.getInputProps('username')}
+          onChange={(event) => handleTextChange('username', event)}
+          onBlur={(event) => form.setFieldValue('username', event.currentTarget.value.trim())}
         />
         <TextInput
           label="邮箱"
@@ -117,6 +123,7 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
           autoComplete="email"
           disabled={loading}
           {...form.getInputProps('email')}
+          onChange={(event) => handleTextChange('email', event)}
         />
         <TextInput
           label="姓名"
@@ -124,6 +131,7 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
           autoComplete="name"
           disabled={loading}
           {...form.getInputProps('fullName')}
+          onChange={(event) => handleTextChange('fullName', event)}
         />
 
         {variant === 'student' ? (
@@ -169,6 +177,7 @@ export const RegistrationForm = ({ variant, onRegistered, onCancel }) => {
             placeholder="请输入工号"
             disabled={loading}
             {...form.getInputProps('employeeId')}
+            onChange={(event) => handleTextChange('employeeId', event)}
           />
         ) : null}
 
